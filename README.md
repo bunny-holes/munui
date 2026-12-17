@@ -14,6 +14,25 @@
 
 [English](#english) · [한국어](#한국어) · [Website](https://munui.xiyo.dev) · [Try it](https://munui.xiyo.dev/#try)
 
+<br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero.dark.svg" />
+  <img src="docs/readme/hero.light.svg" width="720" alt="PowerPoint 창. 오른쪽 무늬 작업창에서 하트 아이콘을 찾아 고르고 굵기를 올린 뒤 두 번 누르면, 하트가 슬라이드에 들어가고 크게 늘어난다. / A PowerPoint window: in the munui pane on the right, a heart icon is searched, picked, made bolder, then double-clicked into the slide and scaled up." />
+</picture>
+
+<sub><b>Search → pick → set the weight → double-click → it's on the slide, as SVG.</b><br />
+찾고 → 고르고 → 굵기를 정하고 → 두 번 누르면 → 슬라이드에 SVG로 들어갑니다.</sub>
+
+<br /><br />
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/sets.dark.svg" />
+  <img src="docs/readme/sets.light.svg" width="880" alt="세트 열 개의 같은 뜻 견본 여섯(집, 검색, 별, 하트, 설정, 사람): Material Symbols, Tabler Icons, Phosphor, Lucide, Heroicons, Material Design Icons, Fluent UI Color, Fluent Emoji, SVG Logos, Circle Flags. / Six matching samples from ten of the 29 sets." />
+</picture>
+
+<sub>The same six icons across ten of the 29 sets · 29개 세트 가운데 열 개의 같은 견본 여섯</sub>
+
 </div>
 
 ---
@@ -269,16 +288,17 @@ vp run sideload:mac:dev   # 주소를 localhost로 바꾼 manifest를 넣는다.
 
 Vite+(`vp`)로 개발, 검사, 시험, 빌드를 한다. Node 판은 `package.json`의 `devEngines`가 정한다.
 
-| 명령              | 하는 일                                                                                         |
-| ----------------- | ----------------------------------------------------------------------------------------------- |
-| `vp run sets`     | 등록된 세트마다 원본에서 목록을 받아 `static/sets/<세트>.json`을 만든다                         |
-| `vp run types`    | `wrangler.jsonc`로 Worker 타입 `worker/worker-configuration.d.ts`를 만든다. `vp install`도 한다 |
-| `vp run db:local` | 로컬 D1에 마이그레이션을 적용한다                                                               |
-| `vp dev`          | 개발 서버. `vp run certs`의 인증서가 있으면 https로 뜬다. `/api/*`는 Worker 코드가 받는다       |
-| `vp run check`    | `svelte-check`, 포맷, 린트, 타입 검사(Worker 포함)                                              |
-| `vp test`         | 시험. 순수 함수와 Worker는 node, 화면은 Playwright Chromium 브라우저 모드                       |
-| `vp run build`    | 목록을 받고 `build/`에 정적 파일을 만든 뒤, 압축한 CSS에 소개 그림의 움직임이 남았는지 본다     |
-| `vp run deploy`   | 빌드, 원격 D1 마이그레이션, Cloudflare 배포                                                     |
+| 명령                | 하는 일                                                                                         |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| `vp run sets`       | 등록된 세트마다 원본에서 목록을 받아 `static/sets/<세트>.json`을 만든다                         |
+| `vp run types`      | `wrangler.jsonc`로 Worker 타입 `worker/worker-configuration.d.ts`를 만든다. `vp install`도 한다 |
+| `vp run db:local`   | 로컬 D1에 마이그레이션을 적용한다                                                               |
+| `vp dev`            | 개발 서버. `vp run certs`의 인증서가 있으면 https로 뜬다. `/api/*`는 Worker 코드가 받는다       |
+| `vp run check`      | `svelte-check`, 포맷, 린트, 타입 검사(Worker 포함)                                              |
+| `vp test`           | 시험. 순수 함수와 Worker는 node, 화면은 Playwright Chromium 브라우저 모드                       |
+| `vp run build`      | 목록을 받고 `build/`에 정적 파일을 만든 뒤, 압축한 CSS에 소개 그림의 움직임이 남았는지 본다     |
+| `vp run deploy`     | 빌드, 원격 D1 마이그레이션, Cloudflare 배포                                                     |
+| `vp run readme-art` | README 머리의 세트 견본 그림(`docs/readme/sets.*.svg`)을 만든다                                 |
 
 화면 시험은 화면을 찍지 않고 텍스트 스냅숏을 남긴다. 화면이 바뀌면 이 파일들의 diff로 확인한다(`src/routes/__snapshots__/`).
 
@@ -286,6 +306,10 @@ Vite+(`vp`)로 개발, 검사, 시험, 빌드를 한다. Node 판은 `package.js
 - `*.contrast.md`: 글자마다 글자색, 배경색, 대비. AA(4.5) 미달이면 시험이 실패한다.
 - `HeroMotion.scene.txt`, `RibbonMotion.scene.txt`: 소개 페이지 두 그림의 마지막 장면에서 보이는 도형마다 그림 좌표의
   박스와 칠·선 색. 작업창 배치가 바뀌면 그림도 맞춰 고친다.
+
+README 머리의 그림은 `docs/readme/`에 있다. 사용 장면(`hero.light.svg`, `hero.dark.svg`)은 `readme-art.svelte.spec.ts`가
+소개 페이지 첫 화면 그림을 움직임과 색까지 담아 떼어 낸 것이라, 그림이 바뀌면 시험이 알리고 `vp test run -u`로 같이 고친다.
+세트 견본(`sets.light.svg`, `sets.dark.svg`)은 `vp run sets` 뒤에 `vp run readme-art`로 다시 만든다.
 
 작업창(`IconPicker.*`)은 320×720, 소개 페이지(`Landing.*`)와 건의 페이지(`Suggestions.*`)는 1280px과 390px에서 남긴다. Worker
 시험(`worker/suggestions.spec.ts`)은 wrangler의 로컬 workerd에서 메모리 D1과 요청 수 제한으로 돈다.

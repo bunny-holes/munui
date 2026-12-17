@@ -212,7 +212,13 @@
       <path d="M392 220.5l2.5 2.5 2.5-2.5" />
       <rect x="456" y="218" width="8" height="8" class={["stroke-surface-300-700"]} />
 
-      <rect x="342" y="239" width="120" height="2" class={["fill-surface-500-400 stroke-none"]} />
+      <rect
+        x="342"
+        y="239"
+        width="120"
+        height="2"
+        class={["fill-[light-dark(var(--color-surface-500),var(--color-surface-400))] stroke-none"]}
+      />
       <rect
         x="342"
         y="239"
@@ -220,7 +226,10 @@
         height="2"
         class={["m filled fill-surface-950-50 stroke-none"]}
       />
-      <path d={ticks.map((x) => `M${x} 246v4`).join("")} class={["stroke-surface-500-400"]} />
+      <path
+        d={ticks.map((x) => `M${x} 246v4`).join("")}
+        class={["stroke-[light-dark(var(--color-surface-500),var(--color-surface-400))]"]}
+      />
       <rect
         x="459"
         y="230"
