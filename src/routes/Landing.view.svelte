@@ -10,6 +10,10 @@
   import type { TrialInsert } from "./office-host.svelte.js";
 
   const site = "https://munui.xiyo.dev";
+  const repo = "https://github.com/bunny-holes/munui";
+  /** GitHub 마크(Octicons `mark-github`, MIT). */
+  const githubMark =
+    "M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z";
 
   /** 설치·쓰는 법의 한 단계. 그림이 뜻을 말하고 글은 짧게, 누를 키나 리본 경로는 상자로 보인다. */
   type Step = {
@@ -339,7 +343,7 @@
   {/if}
 </div>
 
-<div class={["min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
+<div class={["landing min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
   <div class={["mx-auto max-w-6xl border-x border-surface-200-800"]}>
     <header
       class={[
@@ -384,6 +388,19 @@
             focusRing,
           ]}>묻는 것</a
         >
+        <a
+          href={repo}
+          aria-label="GitHub 저장소"
+          title="GitHub 저장소"
+          class={[
+            "flex w-14 items-center justify-center border-l border-surface-200-800 hover:bg-surface-100-900",
+            focusRing,
+          ]}
+        >
+          <svg viewBox="0 0 16 16" aria-hidden="true" class={["size-5 fill-current"]}>
+            <path d={githubMark} />
+          </svg>
+        </a>
       </nav>
     </header>
 
@@ -686,7 +703,7 @@
       </section>
     </main>
 
-    <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-4"]}>
+    <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-5"]}>
       <a
         href={resolve("/suggestions")}
         class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}>건의하기</a
@@ -712,6 +729,18 @@
           focusRing,
         ]}>라이선스</a
       >
+      <a
+        href={repo}
+        class={[
+          "flex h-12 items-center gap-2 border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
+          focusRing,
+        ]}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true" class={["size-4 shrink-0 fill-current"]}>
+          <path d={githubMark} />
+        </svg>
+        GitHub
+      </a>
     </footer>
   </div>
 </div>
@@ -722,6 +751,19 @@
     animation-timeline을 지원하는 브라우저에서만 돈다(지원하지 않으면 대체 코드 없이 정적인 마지막 모습).
     스크롤 연동 규칙은 longhand로 적는다. 이름 없는 animation 축약형은 빌드의 CSS 압축이 none으로 줄인다.
   */
+  /*
+    쪽 안 링크(#features 같은 것)로 옮길 때 위에 붙은 머리줄(3.5rem) 아래에 멈춘다. 움직임 줄이기 설정이 없으면 부드럽게
+    미끄러진다. 소개 페이지가 열려 있을 때만 문서에 건다.
+  */
+  :global(html:has(.landing)) {
+    scroll-padding-block-start: 3.5rem;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:has(.landing)) {
+      scroll-behavior: smooth;
+    }
+  }
+
   @property --spot {
     syntax: "<length>";
     inherits: true;

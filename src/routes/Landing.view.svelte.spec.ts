@@ -174,6 +174,26 @@ describe("Landing.view", () => {
       .toHaveAttribute("href", "/privacy");
   });
 
+  it("쪽 안 링크는 머리줄 아래에 멈추고, 움직임 줄이기 설정이 없을 때만 부드럽게 옮긴다", async () => {
+    await render(Landing);
+    const root = getComputedStyle(document.documentElement);
+    expect(root.scrollPaddingTop).toBe("56px");
+    expect(root.scrollBehavior).toBe("smooth");
+    await reduceMotion(true);
+    expect(getComputedStyle(document.documentElement).scrollBehavior).toBe("auto");
+  });
+
+  it("머리줄과 아래 줄에서 GitHub 저장소로 간다", async () => {
+    await render(Landing);
+    const repo = "https://github.com/bunny-holes/munui";
+    await expect
+      .element(page.getByRole("banner").getByRole("link", { name: "GitHub 저장소" }))
+      .toHaveAttribute("href", repo);
+    await expect
+      .element(page.getByRole("contentinfo").getByRole("link", { name: "GitHub" }))
+      .toHaveAttribute("href", repo);
+  });
+
   it("체험 작업창이 보낸 아이콘을 체험 슬라이드에 얹고, 비우기로 치운다", async () => {
     const { container } = await render(Landing);
     const svg =
