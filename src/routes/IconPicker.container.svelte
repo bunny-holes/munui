@@ -1,0 +1,190 @@
+<!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. -->
+<script lang="ts">
+  import {
+    catalogUrl,
+    defaultValues,
+    fetchCatalog,
+    fetchDrawings,
+    fetchIndex,
+    iconifySpecs,
+    fetchSamples,
+    iconSets,
+    svgDataUrl,
+  } from "#lib/entities/icon-set/index.js";
+  import IconPicker from "./IconPicker.view.svelte";
+  import SuggestBox from "./SuggestBox.container.svelte";
+  import { IconPickerState } from "./icon-picker.svelte.js";
+  import { OfficeHost } from "./office-host.svelte.js";
+  import { RecentIcons } from "./recent-icons.svelte.js";
+
+  const picker = new IconPickerState(iconSets, defaultValues);
+  /** 넣거나 복사한 아이콘의 기록. */
+  const recent = new RecentIcons();
+  /** 넣기나 복사가 된 아이콘을 그때의 세트 값과 함께 기록에 남긴다. */
+  function remember(): void {
+    const picked = picker.picked;
+    if (picked && !office.error) recent.add({ ...picked, values: picker.values });
+  }
+
+  /** 세트 고르기의 견본. 처음 열 때 받는다. 받지 못하면 견본 자리만 비고 세트는 고를 수 있다. */
+  let samples = $state<Awaited<ReturnType<typeof fetchSamples>>>();
+  /** 모든 세트의 찾기 목록. 지금 세트에 맞는 아이콘이 없을 때 처음 받는다. */
+  let searchIndex = $state<Awaited<ReturnType<typeof fetchIndex>>>();
+  function loadIndex(): void {
+    fetchIndex().then(
+      (loaded) => (searchIndex = loaded),
+      () => {},
+    );
+  }
+
+  /** 전체 세트 격자의 그림 조각. 받을 때마다 drawn을 올려 격자를 다시 그린다. */
+  let drawn = $state(0);
+  const withBodies = new Set(iconifySpecs.map((spec) => spec.prefix));
+  function loadDrawings(keys: { setId: string; name: string }[]): void {
+    fetchDrawings(keys, (setId) => withBodies.has(setId)).then(
+      (fresh) => {
+        if (fresh > 0) drawn += 1;
+      },
+      () => {},
+    );
+  }
+
+  function loadSamples(): void {
+    if (samples) return;
+    fetchSamples().then(
+      (loaded) => (samples = loaded),
+      () => {},
+    );
+  }
+  const office = new OfficeHost();
+
+  $effect(() => {
+    office.connect();
+  });
+
+  /**
+   * 미리보기 그림. 템플릿에서 await하면 그림이 올 때까지 고른 칸, 이름, 굵기까지 화면 전체가 멈춘다(사용성 시험에서
+   * 키보드로 고른 뒤 몇 초씩 넣기 단추가 꺼져 있었다). 그래서 따로 받아 두고, 다른 아이콘의 그림은 보이지 않는다.
+   */
+  let shown = $state<{ name: string; svg: string } | null>(null);
+  $effect(() => {
+    const name = picker.selected;
+    // composed()는 await 앞에서 주소와 모양을 읽으므로, 그 둘이 바뀌면 이 효과가 다시 돈다.
+    const job = picker.composed();
+    let stale = false;
+    void job.then((svg) => {
+      if (!stale) shown = name && svg ? { name, svg } : null;
+    });
+    return () => {
+      stale = true;
+    };
+  });
+  const preview = $derived(shown && shown.name === picker.selected ? svgDataUrl(shown.svg) : null);
+
+  /** 누르는 순간의 모양으로 SVG를 만든다. 받지 못하면 까닭을 알린다. */
+  async function current(): Promise<string | null> {
+    const svg = await picker.composed();
+    if (!svg) office.error = "아이콘 그림을 받지 못했습니다. 인터넷 연결을 확인하세요.";
+    return svg;
+  }
+
+  async function insert(): Promise<void> {
+    if (office.busy) return;
+    const svg = await current();
+    if (!svg) return;
+    await office.insert(svg);
+    remember();
+  }
+
+  async function copy(): Promise<void> {
+    const svg = await current();
+    if (!svg) return;
+    await office.copy(svg);
+    remember();
+  }
+
+  /** 두 번 누른 아이콘을 지금 모양으로 바로 넣는다. PowerPoint 밖이면 복사한다. */
+  async function pick(name: string): Promise<void> {
+    picker.select(name);
+    if (office.canInsert) await insert();
+    else await copy();
+  }
+
+  // 찾기 목록, 견본, 조각 수는 shared에 넣지 않고 따로 넘긴다. shared에 넣으면 하나만 바뀌어도 모든 값이 바뀐 것으로
+  // 보여, 조각을 받을 때마다 전체 세트 검색(5만여 개)이 다시 돈다.
+  const shared = $derived({
+    sets: iconSets,
+    set: picker.set,
+    query: picker.query,
+    values: picker.values,
+    look: picker.look,
+    selected: picker.selected,
+    limit: picker.limit,
+    columns: picker.columns,
+    canInsert: office.canInsert,
+    busy: office.busy,
+    error: office.error,
+    copied: office.copied,
+    onSetChange: picker.chooseSet,
+    onSetsOpen: loadSamples,
+    onNeedIndex: loadIndex,
+    scope: picker.scope,
+    onNeedDrawings: loadDrawings,
+    recent: recent.items,
+    onRestore: (icon: { setId: string; name: string; values: typeof picker.values }) =>
+      picker.restore(icon.setId, icon.name, icon.values),
+    onClearRecent: recent.clear,
+    onQuery: picker.search,
+    onOption: picker.setOption,
+    onLook: picker.setLook,
+    onSelect: picker.select,
+    onPick: pick,
+    onMore: picker.more,
+    onColumns: picker.setColumns,
+    preview,
+    onInsert: insert,
+    onCopy: copy,
+    suggest,
+  });
+</script>
+
+{#snippet suggest()}
+  <SuggestBox />
+{/snippet}
+
+<svelte:boundary>
+  {@const catalog = await fetchCatalog(catalogUrl(picker.setId))}
+  <IconPicker
+    {...shared}
+    {samples}
+    {searchIndex}
+    {drawn}
+    {catalog}
+    failure={null}
+    onRetry={() => {}}
+  />
+
+  {#snippet pending()}
+    <IconPicker
+      {...shared}
+      {samples}
+      {searchIndex}
+      {drawn}
+      catalog={undefined}
+      failure={null}
+      onRetry={() => {}}
+    />
+  {/snippet}
+
+  {#snippet failed(error, reset)}
+    <IconPicker
+      {...shared}
+      {samples}
+      {searchIndex}
+      {drawn}
+      catalog={undefined}
+      failure={String(error)}
+      onRetry={reset}
+    />
+  {/snippet}
+</svelte:boundary>

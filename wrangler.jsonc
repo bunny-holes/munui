@@ -1,0 +1,29 @@
+// 화면은 정적 파일(build/)이고, Worker(worker/index.ts)는 /api/*만 받는다. 건의는 D1에 저장한다.
+{
+  "name": "bunny-holes-munui",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./build",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"],
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "bunny-holes-munui",
+      "database_id": "eac870c5-610d-4fb4-9174-d079920b4203",
+    },
+  ],
+  // 건의 보내기는 IP마다 1분에 5번까지다. IP는 세기만 하고 저장하지 않는다.
+  "ratelimits": [
+    {
+      "name": "SUGGEST_LIMIT",
+      "namespace_id": "1201",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  "routes": [{ "pattern": "munui.xiyo.dev", "custom_domain": true }],
+}

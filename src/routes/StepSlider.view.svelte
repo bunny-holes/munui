@@ -1,0 +1,51 @@
+<!-- @component 단계 중 하나를 고르는 셀렉트 슬라이더. 기본 range에 단계마다 짧은 눈금을 긋고, 지금 단계의 이름을 오른쪽에 보인다. 화면 낭독기도 같은 이름을 읽는다. -->
+<script lang="ts">
+  import type { ChoiceOption, OptionChoice } from "#lib/entities/icon-set/index.js";
+
+  type Props = {
+    option: ChoiceOption;
+    value: OptionChoice["value"] | undefined;
+    onChange: (value: OptionChoice["value"]) => void;
+  };
+
+  let { option, value, onChange }: Props = $props();
+
+  const choices = $derived(option.choices);
+  const index = $derived(
+    Math.max(
+      0,
+      choices.findIndex((choice) => choice.value === (value ?? option.default)),
+    ),
+  );
+  const gaps = $derived(Math.max(1, choices.length - 1));
+  const current = $derived(choices[index].label);
+</script>
+
+<label class={["flex items-center gap-3 bg-surface-50-950 px-3"]}>
+  <span class={["text-xs whitespace-nowrap"]}>{option.label}</span>
+  <span class={["relative flex min-w-0 flex-1 items-center"]}>
+    <!-- 눈금은 손잡이 가운데가 서는 자리에 긋는다: 양 끝에서 손잡이 폭의 절반만큼 들어간다. -->
+    <span
+      aria-hidden="true"
+      class={["pointer-events-none absolute inset-x-[2.5px] flex justify-between"]}
+    >
+      {#each choices as choice (choice.value)}
+        <span class={["h-2.5 w-px bg-surface-500 dark:bg-surface-400"]}></span>
+      {/each}
+    </span>
+    <input
+      type="range"
+      min="0"
+      max={choices.length - 1}
+      step="1"
+      value={index}
+      aria-valuetext={current}
+      class={["relative step-slider w-full"]}
+      style:--step-ratio={index / gaps}
+      oninput={(event) => onChange(choices[Number(event.currentTarget.value)].value)}
+    />
+  </span>
+  <span aria-hidden="true" class={["w-22 text-right text-xs whitespace-nowrap tabular-nums"]}
+    >{current}</span
+  >
+</label>

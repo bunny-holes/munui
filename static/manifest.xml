@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  무늬 PowerPoint 추가 기능 manifest. 배포 주소 https://munui.xiyo.dev 를 가리킨다. 작업창은 /pane, 소개 페이지는 / 이다.
+  개발 서버로 열 때는 vp run sideload:mac:dev 가 주소를 localhost로 바꿔 등록한다.
+-->
+<OfficeApp
+  xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+  xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+  xsi:type="TaskPaneApp">
+  <Id>4de1bc15-43ea-482c-9565-ed15a8c4cd37</Id>
+  <Version>1.3.0.0</Version>
+  <ProviderName>bunny-holes</ProviderName>
+  <DefaultLocale>ko-KR</DefaultLocale>
+  <DisplayName DefaultValue="무늬"/>
+  <Description DefaultValue="아이콘 세트를 검색해 색과 배경, 크기를 정하고 슬라이드에 SVG로 넣는다."/>
+  <IconUrl DefaultValue="https://munui.xiyo.dev/icons/icon-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://munui.xiyo.dev/icons/icon-64.png"/>
+  <SupportUrl DefaultValue="https://munui.xiyo.dev/support"/>
+  <AppDomains>
+    <AppDomain>https://munui.xiyo.dev</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Presentation"/>
+  </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="ImageCoercion" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://munui.xiyo.dev/pane"/>
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title"/>
+            <Description resid="GetStarted.Description"/>
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
+          </GetStarted>
+          <FunctionFile resid="Commands.Url"/>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabInsert">
+              <Group id="Munui.Group">
+                <Label resid="Group.Label"/>
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16"/>
+                  <bt:Image size="32" resid="Icon.32"/>
+                  <bt:Image size="80" resid="Icon.80"/>
+                </Icon>
+                <Control xsi:type="Button" id="Munui.OpenPane">
+                  <Label resid="OpenPane.Label"/>
+                  <Supertip>
+                    <Title resid="OpenPane.Label"/>
+                    <Description resid="OpenPane.Tooltip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16"/>
+                    <bt:Image size="32" resid="Icon.32"/>
+                    <bt:Image size="80" resid="Icon.80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>Munui.Pane</TaskpaneId>
+                    <SourceLocation resid="Pane.Url"/>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16" DefaultValue="https://munui.xiyo.dev/icons/icon-16.png"/>
+        <bt:Image id="Icon.32" DefaultValue="https://munui.xiyo.dev/icons/icon-32.png"/>
+        <bt:Image id="Icon.80" DefaultValue="https://munui.xiyo.dev/icons/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://munui.xiyo.dev/support"/>
+        <bt:Url id="Pane.Url" DefaultValue="https://munui.xiyo.dev/pane"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://munui.xiyo.dev/commands.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="무늬로 아이콘 넣기"/>
+        <bt:String id="Group.Label" DefaultValue="무늬"/>
+        <bt:String id="OpenPane.Label" DefaultValue="아이콘"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="삽입 탭의 무늬 > 아이콘을 누르면 작업창이 열린다."/>
+        <bt:String id="OpenPane.Tooltip" DefaultValue="아이콘 세트를 검색해 지금 슬라이드에 넣는다."/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

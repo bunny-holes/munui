@@ -1,0 +1,35 @@
+node_modules
+
+# Output
+.output
+.vercel
+.netlify
+.wrangler
+.cloudflare
+/.svelte-kit
+/build
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Env
+.env
+.env.*
+!.env.example
+!.env.test
+
+# Vite
+vite.config.js.timestamp-*
+vite.config.ts.timestamp-*
+
+# 생성물: `vp run sets`가 만드는 아이콘 세트 목록
+/static/sets/
+
+# 생성물: `vp install`(prepare)이 wrangler.jsonc로 만드는 Worker 타입
+/worker/worker-configuration.d.ts
+
+# 시험
+/coverage
+__screenshots__/
+.vitest/

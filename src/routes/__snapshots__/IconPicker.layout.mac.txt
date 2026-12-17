@@ -1,0 +1,38 @@
+banner @ 0,0 320×81
+  searchbox "아이콘 검색" [value=] @ 0,0 232×44
+  button "기록" @ 232,0 44×44
+  button "도움말" @ 276,0 44×44
+  button "아이콘 세트: Material Symbols" @ 0,45 224×35
+  radiogroup "격자 칸 수" @ 224,45 96×35
+    radio "2칸" @ 225,45 31×35
+    radio "3칸" @ 257,45 31×35
+    radio "4칸" [checked] @ 289,45 31×35
+main @ 0,81 320×364
+  region "아이콘" @ 0,81 320×162
+    list @ 0,81 321×161
+      button @ 0,81 79×79
+        img "home" @ 22,103 35×35
+      button [pressed] @ 80,81 79×79
+        img "search" @ 102,103 35×35
+      button @ 161,81 79×79
+        img "settings" @ 183,103 35×35
+      button @ 241,81 79×79
+        img "favorite" @ 263,103 35×35
+      button @ 0,161 79×79
+        img "delete" @ 22,183 35×35
+      button @ 80,161 79×79
+        img "add" @ 102,183 35×35
+region "넣기" @ 0,445 320×275
+  img "search 미리보기" @ 52,466 56×56
+  paragraph "search" @ 161,446 160×48
+  color "색" [value=#1f1f1f] @ 288,508 20×20
+  radio "배경 없음" [checked] @ 54,544 53×39
+  radio "사각형 배경" @ 107,544 53×39
+  radio "둥근 사각형 배경" @ 161,544 53×39
+  radio "원 배경" @ 214,544 53×39
+  color "배경색" [disabled, value=#ffffff] @ 278,554 32×20
+  combobox "스타일" [value=outlined] @ 0,606 160×32
+  checkbox "채움" @ 292,603 16×16
+  slider "굵기" [value=3 "400 Regular"] @ 45,639 163×40
+  button "슬라이드에 넣기" @ 0,680 160×40
+  button "SVG 복사" @ 161,680 160×40

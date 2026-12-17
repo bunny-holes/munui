@@ -1,0 +1,7 @@
+{
+  "enforcement": "strict",
+  "layers": {
+    "pages": false
+  },
+  "exceptions": []
+}

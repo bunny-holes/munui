@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" data-theme="meok">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="text-scale" content="scale" />
+    <link rel="icon" href="%sveltekit.assets%/icons/icon-32.png" />
+    <!--
+      PowerPoint가 작업창을 열 때 필요한 Office.js. PowerPoint가 여는 작업창(/pane)에만 싣는다. 소개 페이지와
+      소개 페이지에 끼운 체험 작업창(/pane?try)은 PowerPoint 밖이라 싣지 않는다. 작업창 코드가 열 때 바로 Office를 찾으므로 document.write로 순서대로 불러온다.
+      Office.js는 불러올 때 history.pushState와 replaceState를 지운다. SvelteKit 라우터가 둘을 쓰므로 앞에서 보관하고
+      뒤에서 되돌린다.
+    -->
+    <!--
+      manifest 1.0.0.0은 작업창을 / 로 열었다. 그때 열어 둔 작업창이나 저장한 문서는 PowerPoint를 다시 켤 때 / 를
+      다시 연다. / 는 Office.js가 없는 소개 페이지라 PowerPoint가 "추가 기능 로드 중 오류"를 낸다. PowerPoint가 연
+      것(주소에 _host_Info)이면 작업창으로 보낸다.
+    -->
+    <script>
+      if (location.pathname === "/" && /[?&]_host_Info=/.test(location.search)) {
+        location.replace("/pane" + location.search + location.hash);
+      }
+    </script>
+    <script>
+      if (
+        location.pathname.startsWith("/pane") &&
+        !new URLSearchParams(location.search).has("try")
+      ) {
+        window.__munuiHistory = {
+          pushState: window.history.pushState,
+          replaceState: window.history.replaceState,
+        };
+        document.write(
+          '<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"><\/script>',
+        );
+      }
+    </script>
+    <script>
+      if (window.__munuiHistory) {
+        window.history.pushState = window.__munuiHistory.pushState;
+        window.history.replaceState = window.__munuiHistory.replaceState;
+        delete window.__munuiHistory;
+      }
+    </script>
+    %sveltekit.head%
+  </head>
+  <body data-sveltekit-preload-data="hover">
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
