@@ -217,6 +217,8 @@ describe("Landing.view", () => {
     [390, 844],
   ] as const) {
     it(`배치와 색 대비 (${width}×${height}, 라이트)`, async () => {
+      // 처음 열 때 떠오르는 움직임과 스크롤 연출 없이, 다 그려진 정적인 모습을 잰다.
+      await reduceMotion(true);
       await page.viewport(width, height);
       const { container } = await render(Landing);
       await page.getByRole("tab", { name: "Windows" }).click();
