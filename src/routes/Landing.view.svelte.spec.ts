@@ -183,6 +183,19 @@ describe("Landing.view", () => {
     expect(getComputedStyle(document.documentElement).scrollBehavior).toBe("auto");
   });
 
+  for (const width of [1280, 1024, 768, 390, 320]) {
+    it(`숫자 띠의 숫자가 칸 안에 다 든다 (${width}px)`, async () => {
+      await page.viewport(width, 800);
+      const { container } = await render(Landing);
+      const numbers = [...container.querySelectorAll<HTMLElement>(".stat")];
+      expect(numbers.map((item) => item.textContent)).toContain("57,000+");
+      for (const item of numbers) {
+        const box = item.parentElement!;
+        expect(box.scrollWidth, item.textContent!).toBeLessThanOrEqual(box.clientWidth);
+      }
+    });
+  }
+
   it("머리줄과 아래 줄에서 GitHub 저장소로 간다", async () => {
     await render(Landing);
     const repo = "https://github.com/bunny-holes/munui";

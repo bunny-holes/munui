@@ -490,10 +490,11 @@
         ]}
       >
         {#each stats as stat (stat.label)}
-          <div class={["flex flex-col gap-2 bg-surface-50-950 p-6 md:p-10"]}>
+          <!-- 숫자는 칸 너비에 맞춰 작아진다(17cqi). "57,000+"처럼 긴 값도 칸 안에 든다. -->
+          <div class={["@container flex flex-col gap-2 bg-surface-50-950 p-6 md:p-10"]}>
             <p
               class={[
-                "overflow-clip text-4xl font-black tracking-tighter tabular-nums md:text-6xl",
+                "overflow-clip text-[clamp(1.25rem,17cqi,3rem)] leading-tight font-black tracking-tighter whitespace-nowrap tabular-nums",
               ]}
             >
               <span class={["stat block"]}>{stat.value}</span>
