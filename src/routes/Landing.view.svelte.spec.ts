@@ -174,6 +174,39 @@ describe("Landing.view", () => {
       .toHaveAttribute("href", "/privacy");
   });
 
+  it("쪽 안 링크는 머리줄 아래에 멈추고, 움직임 줄이기 설정이 없을 때만 부드럽게 옮긴다", async () => {
+    await render(Landing);
+    const root = getComputedStyle(document.documentElement);
+    expect(root.scrollPaddingTop).toBe("56px");
+    expect(root.scrollBehavior).toBe("smooth");
+    await reduceMotion(true);
+    expect(getComputedStyle(document.documentElement).scrollBehavior).toBe("auto");
+  });
+
+  for (const width of [1280, 1024, 768, 390, 320]) {
+    it(`숫자 띠의 숫자가 칸 안에 다 든다 (${width}px)`, async () => {
+      await page.viewport(width, 800);
+      const { container } = await render(Landing);
+      const numbers = [...container.querySelectorAll<HTMLElement>(".stat")];
+      expect(numbers.map((item) => item.textContent)).toContain("57,000+");
+      for (const item of numbers) {
+        const box = item.parentElement!;
+        expect(box.scrollWidth, item.textContent!).toBeLessThanOrEqual(box.clientWidth);
+      }
+    });
+  }
+
+  it("머리줄과 아래 줄에서 GitHub 저장소로 간다", async () => {
+    await render(Landing);
+    const repo = "https://github.com/bunny-holes/munui";
+    await expect
+      .element(page.getByRole("banner").getByRole("link", { name: "GitHub 저장소" }))
+      .toHaveAttribute("href", repo);
+    await expect
+      .element(page.getByRole("contentinfo").getByRole("link", { name: "GitHub" }))
+      .toHaveAttribute("href", repo);
+  });
+
   it("체험 작업창이 보낸 아이콘을 체험 슬라이드에 얹고, 비우기로 치운다", async () => {
     const { container } = await render(Landing);
     const svg =
@@ -217,6 +250,8 @@ describe("Landing.view", () => {
     [390, 844],
   ] as const) {
     it(`배치와 색 대비 (${width}×${height}, 라이트)`, async () => {
+      // 처음 열 때 떠오르는 움직임과 스크롤 연출 없이, 다 그려진 정적인 모습을 잰다.
+      await reduceMotion(true);
       await page.viewport(width, height);
       const { container } = await render(Landing);
       await page.getByRole("tab", { name: "Windows" }).click();
