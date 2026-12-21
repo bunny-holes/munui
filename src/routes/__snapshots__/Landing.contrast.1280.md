@@ -10,9 +10,9 @@
 | a "설치하기→" | #fafafa | #101010 | 18.23 | 통과 |
 | span "→" | #fafafa | #101010 | 18.23 | 통과 |
 | p "작업창에서 아이콘을 고르고 굵기를 정한 뒤 " | #424242 | #fbfbfb | 9.71 | 통과 |
-| span "29" | #101010 | #fafafa | 18.23 | 통과 |
+| span "58" | #101010 | #fafafa | 18.23 | 통과 |
 | p "아이콘 세트" | #424242 | #fafafa | 9.63 | 통과 |
-| span "57,000+" | #101010 | #fafafa | 18.23 | 통과 |
+| span "81,000+" | #101010 | #fafafa | 18.23 | 통과 |
 | p "아이콘" | #424242 | #fafafa | 9.63 | 통과 |
 | span "0원" | #101010 | #fafafa | 18.23 | 통과 |
 | p "값, 계정도 없이" | #424242 | #fafafa | 9.63 | 통과 |
@@ -47,8 +47,37 @@
 | span "Fluent UI Color (컬러 아이콘)" | #fafafa | #101010 | 18.23 | 통과 |
 | span "Fluent Emoji (컬러 이모지)" | #fafafa | #101010 | 18.23 | 통과 |
 | span "Circle Flags (국기)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Ionicons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Radix Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Ant Design Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Clarity" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Flowbite Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Lineicons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Mage Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Stash Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "ProIcons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Humbleicons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Pixelarticons (픽셀 아이콘)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Sargam Icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Teenyicons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "coolicons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "with icons" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Health Icons (보건·의료)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Maki (지도 기호)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Temaki (지도 기호)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Pinhead (지도 기호)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "IconPark Color (컬러 아이콘)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "with icons Color (컬러 아이콘" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Cryptocurrency (암호화폐 로고)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Cryptocurrency Color (컬러" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Skill Icons (개발 도구 로고)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "VSCode Icons (파일 형식 로고)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Noto Emoji (컬러 이모지)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Iconito Food (음식 그림)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Flag Icons (사각 국기)" | #fafafa | #101010 | 18.23 | 통과 |
+| span "Flagpack (국기)" | #fafafa | #101010 | 18.23 | 통과 |
 | span "01" | #424242 | #fafafa | 9.63 | 통과 |
-| p "아이콘·로고·이모지·국기 29개 세트 5만 " | #424242 | #fafafa | 9.63 | 통과 |
+| p "아이콘·로고·이모지·국기 58개 세트 8만 " | #424242 | #fafafa | 9.63 | 통과 |
 | p "세트를 디자인(선·면·두 톤·컬러·로고)으로" | #424242 | #fafafa | 9.63 | 통과 |
 | p "두 번 누르거나 넣기 단추로 지금 모양 그대" | #424242 | #fafafa | 9.63 | 통과 |
 | p "넣거나 복사한 아이콘을 이 기기에 남겨 두고" | #424242 | #fafafa | 9.63 | 통과 |

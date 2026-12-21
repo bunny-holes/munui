@@ -28,10 +28,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/sets.dark.svg" />
-  <img src="docs/readme/sets.light.svg" width="880" alt="세트 열 개의 같은 뜻 견본 여섯(집, 검색, 별, 하트, 설정, 사람): Material Symbols, Tabler Icons, Phosphor, Lucide, Heroicons, Material Design Icons, Fluent UI Color, Fluent Emoji, SVG Logos, Circle Flags. / Six matching samples from ten of the 29 sets." />
+  <img src="docs/readme/sets.light.svg" width="880" alt="세트 열 개의 같은 뜻 견본 여섯(집, 검색, 별, 하트, 설정, 사람): Material Symbols, Tabler Icons, Phosphor, Lucide, Heroicons, Material Design Icons, Fluent UI Color, Fluent Emoji, SVG Logos, Circle Flags. / Six matching samples from ten of the 58 sets." />
 </picture>
 
-<sub>The same six icons across ten of the 29 sets · 29개 세트 가운데 열 개의 같은 견본 여섯</sub>
+<sub>The same six icons across ten of the 58 sets · 58개 세트 가운데 열 개의 같은 견본 여섯</sub>
 
 </div>
 
@@ -47,7 +47,7 @@ export-import round trip through a design tool.
 
 |                                 |                                                                                                                     |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **57,000+ icons, 29 sets**      | Material Symbols, Tabler, Phosphor, Lucide, Fluent UI, Heroicons, brand logos, Fluent Emoji, circle flags and more. |
+| **81,000+ icons, 58 sets**      | Material Symbols, Tabler, Phosphor, Lucide, Fluent UI, Heroicons, brand logos, Fluent Emoji, circle flags and more. |
 | **Search in Korean or English** | Every set is searchable in both languages, on device. Search all sets at once and compare them side by side.        |
 | **Pick by design**              | Filter sets by look — line, fill, two-tone, color, logo — and compare the same six samples across sets.             |
 | **Weight, color, background**   | Step through weights, pick any color, and lay a square, rounded or circle background behind the icon.               |
@@ -115,15 +115,15 @@ Send ideas or problems at <https://munui.xiyo.dev/suggestions> — no sign-up ne
 
 ### 하는 일
 
-|                             |                                                                                                       |
-| --------------------------- | ----------------------------------------------------------------------------------------------------- |
-| **29개 세트, 5만 7천여 개** | 아이콘 세트 24개, 로고 세트 3개, 이모지·국기 세트 2개. Material Symbols, Tabler, Phosphor, Lucide 등. |
-| **한글·영어 검색**          | 모든 세트를 한글과 영어로 기기 안에서 찾는다. 전체 세트에서 한꺼번에 찾아 세트끼리 견준다.            |
-| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                |
-| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                 |
-| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.            |
-| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                       |
-| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                          |
+|                             |                                                                                                            |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등. |
+| **한글·영어 검색**          | 모든 세트를 한글과 영어로 기기 안에서 찾는다. 전체 세트에서 한꺼번에 찾아 세트끼리 견준다.                 |
+| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                     |
+| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                      |
+| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.                 |
+| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                            |
+| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                               |
 
 ### 설치
 

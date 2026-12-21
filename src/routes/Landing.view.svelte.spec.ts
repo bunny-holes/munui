@@ -203,7 +203,7 @@ describe("Landing.view", () => {
       await page.viewport(width, 800);
       const { container } = await render(Landing);
       const numbers = [...container.querySelectorAll<HTMLElement>(".stat")];
-      expect(numbers.map((item) => item.textContent)).toContain("57,000+");
+      expect(numbers.map((item) => item.textContent)).toContain("81,000+");
       for (const item of numbers) {
         const box = item.parentElement!;
         expect(box.scrollWidth, item.textContent!).toBeLessThanOrEqual(box.clientWidth);

@@ -67,7 +67,7 @@
   const features = [
     {
       title: "검색",
-      body: "아이콘·로고·이모지·국기 29개 세트 5만 7천여 개를 한글이나 영어로 찾습니다. 전체 세트에서 한꺼번에 찾아 세트끼리 견줍니다.",
+      body: "아이콘·로고·이모지·국기 58개 세트 8만 1천여 개를 한글이나 영어로 찾습니다. 전체 세트에서 한꺼번에 찾아 세트끼리 견줍니다.",
     },
     {
       title: "굵기·색·배경",
@@ -195,7 +195,7 @@
   /** 숫자 띠. 세트 수는 목록에서 센다. */
   const stats = [
     { value: String(iconSets.length), label: "아이콘 세트" },
-    { value: "57,000+", label: "아이콘" },
+    { value: "81,000+", label: "아이콘" },
     { value: "0원", label: "값, 계정도 없이" },
     { value: "SVG", label: "늘려도 선명" },
   ];
@@ -490,7 +490,7 @@
         ]}
       >
         {#each stats as stat (stat.label)}
-          <!-- 숫자는 칸 너비에 맞춰 작아진다(17cqi). "57,000+"처럼 긴 값도 칸 안에 든다. -->
+          <!-- 숫자는 칸 너비에 맞춰 작아진다(17cqi). "81,000+"처럼 긴 값도 칸 안에 든다. -->
           <div class={["@container flex flex-col gap-2 bg-surface-50-950 p-6 md:p-10"]}>
             <p
               class={[

@@ -11,6 +11,12 @@
 
 ### Added
 
+- 세트를 29개 더해 58개 세트, 8만 1천여 개가 되었다. 아이콘은 Ionicons, Radix Icons, Ant Design Icons, Clarity, Flowbite
+  Icons, Lineicons, Mage Icons, Stash Icons, ProIcons, Humbleicons, Pixelarticons, Sargam Icons, Teenyicons, coolicons, with
+  icons, Health Icons, 지도 기호 Maki·Temaki·Pinhead, 컬러 아이콘 IconPark Color와 with icons Color(Suite·Sticker·Bauhaus·Kawaii를
+  갈래로 합침)다. 로고는 Cryptocurrency Icons(단색, 컬러), Skill Icons, VSCode Icons를, 그림은 Noto Emoji(피부색 갈래 뺌),
+  Iconito Food, Flag Icons(4:3·1:1), Flagpack을 더했다. Unicons에 Monochrome·Thinline을 합치고, Boxicons는 3판(1,884개)으로
+  바꿨다. 세트 고르기 견본(`samples.json`)에는 기본 갈래와 디자인이 가리키는 갈래의 그림만 싣는다.
 - 소개 페이지 설치하기의 Windows 탭에 실제 화면을 찍은 설치 영상(33초, 소리 없음, 눌러서 재생)을 둔다. 설치 명령 붙여 넣기부터
   공유 폴더에서 추가, 삽입 › 무늬 › 아이콘, 두 번 눌러 넣기까지다. 단계마다 어디를 볼지 짚는 그림은 그대로 둔다.
 - README 머리에 그림 두 장을 둔다(#3): 무늬를 쓰는 장면(소개 페이지 첫 화면 그림을 움직임까지 담아 떼어 낸 SVG)과 세트 열

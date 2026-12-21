@@ -106,7 +106,7 @@ for (const set of iconSets) {
     if (entry && Object.keys(entry).length > 0) icon.inert = entry;
   }
   if (set.id === "material-symbols") material = icons;
-  else if (set.id === "circle-flags") icons = nameFlags(icons);
+  else if (["circle-flags", "flag", "flagpack"].includes(set.id)) icons = nameFlags(icons);
   // 로고는 이름이 상표라 낱말 뜻을 빌리지 않는다.
   else if (set.kind !== "logo") icons = borrowFromMaterial(material, icons);
   const catalog: IconCatalog = { set: set.id, source: source.url, icons, ...drawings };
@@ -120,7 +120,17 @@ for (const set of iconSets) {
   ]);
   // 전체 세트 검색은 세트 목록을 통째로 받지 않고, 보이는 아이콘이 든 조각만 받는다.
   if (catalog.bodies) await writeShards(set.id, catalog);
-  samples[set.id] = pickSamples(catalog, spec?.variants?.map((variant) => variant.suffix) ?? [""]);
+  // 세트 고르기는 기본 갈래와 디자인(looks)이 가리키는 갈래로만 견본을 그린다. 다른 갈래 그림은 견본에 싣지 않는다.
+  const drawn = new Set([
+    spec?.variants?.[0]?.value,
+    ...set.looks.map((look) => look.values.style),
+  ]);
+  samples[set.id] = pickSamples(
+    catalog,
+    spec?.variants
+      ?.filter((variant) => drawn.has(variant.value))
+      .map((variant) => variant.suffix) ?? [""],
+  );
   const korean = icons.filter((icon) => icon.ko).length;
   console.log(`${set.id}: 아이콘 ${icons.length}개, 한글 검색어 ${korean}개`);
 }
