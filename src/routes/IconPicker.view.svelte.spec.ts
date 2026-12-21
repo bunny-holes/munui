@@ -316,7 +316,7 @@ describe("IconPicker.view", () => {
     const dialog = page.getByRole("dialog", { name: "기록" });
     await expect.element(dialog.getByText("넣거나 복사한 아이콘이 여기에 남습니다.")).toBeVisible();
     await dialog.getByRole("button", { name: "닫기" }).click();
-    empty.unmount();
+    await empty.unmount();
 
     const tabler: IconSetDefinition = { ...set, id: "tabler", title: "Tabler Icons" };
     const recent = [{ setId: "tabler", name: "star", values: { style: "filled" } }];

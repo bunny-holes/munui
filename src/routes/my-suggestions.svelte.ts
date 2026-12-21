@@ -1,3 +1,4 @@
+import { t } from "#lib/shared/i18n/index.js";
 import {
   clientKey,
   fetchMySuggestions,
@@ -50,7 +51,7 @@ export class MySuggestions {
     try {
       this.items = (await this.#api.mine(this.#api.client())).items;
     } catch (error) {
-      this.failure = reason(error, "내 건의를 받지 못했습니다.");
+      this.failure = reason(error, t("suggest.loadFailed"));
     } finally {
       this.loading = false;
     }
@@ -68,7 +69,7 @@ export class MySuggestions {
       this.sent = sent.visibility;
       return true;
     } catch (error) {
-      this.error = reason(error, "건의를 보내지 못했습니다. 인터넷 연결을 확인하세요.");
+      this.error = reason(error, t("suggest.sendFailed"));
       return false;
     } finally {
       this.sending = false;

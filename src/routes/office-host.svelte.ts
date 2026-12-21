@@ -1,4 +1,5 @@
 import { svgBox } from "#lib/entities/icon-set/index.js";
+import { setLocale, t } from "#lib/shared/i18n/index.js";
 
 /**
  * 작업창이 열린 곳. PowerPoint 안이면 넣고, 밖(브라우저)이면 복사만 한다.
@@ -33,6 +34,9 @@ export class OfficeHost {
       return;
     }
     void Office.onReady((info) => {
+      // 화면과 검색어는 Office 표시 언어를 따른다. 브라우저 언어와 다를 수 있다.
+      const language = Office.context?.displayLanguage;
+      if (language) void setLocale(language);
       const supported =
         info.host === Office.HostType.PowerPoint &&
         Office.context.requirements.isSetSupported("ImageCoercion", "1.2");
@@ -67,7 +71,7 @@ export class OfficeHost {
         );
       });
     } catch (error) {
-      this.error = `넣지 못했습니다: ${String(error)}`;
+      this.error = t("error.insert", { reason: String(error) });
     } finally {
       this.busy = false;
     }
@@ -81,7 +85,7 @@ export class OfficeHost {
       clearTimeout(this.#copiedTimer);
       this.#copiedTimer = setTimeout(() => (this.copied = false), COPIED_MS);
     } catch (error) {
-      this.error = `복사하지 못했습니다: ${String(error)}`;
+      this.error = t("error.copy", { reason: String(error) });
     }
   };
 }

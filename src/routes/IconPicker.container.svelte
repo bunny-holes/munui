@@ -1,16 +1,16 @@
 <!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. -->
 <script lang="ts">
   import {
-    catalogUrl,
     defaultValues,
-    fetchCatalog,
     fetchDrawings,
     fetchIndex,
+    fetchLocalCatalog,
     iconifySpecs,
     fetchSamples,
     iconSets,
     svgDataUrl,
   } from "#lib/entities/icon-set/index.js";
+  import { locale, t } from "#lib/shared/i18n/index.js";
   import IconPicker from "./IconPicker.view.svelte";
   import SuggestBox from "./SuggestBox.container.svelte";
   import { IconPickerState } from "./icon-picker.svelte.js";
@@ -28,14 +28,28 @@
 
   /** 세트 고르기의 견본. 처음 열 때 받는다. 받지 못하면 견본 자리만 비고 세트는 고를 수 있다. */
   let samples = $state<Awaited<ReturnType<typeof fetchSamples>>>();
-  /** 모든 세트의 찾기 목록. 지금 세트에 맞는 아이콘이 없을 때 처음 받는다. */
+  /**
+   * 모든 세트의 찾기 목록. 지금 세트에 맞는 아이콘이 없을 때 처음 받는다. 사용자 언어의 검색어를 끼우므로, 언어가
+   * 바뀌면(Office 표시 언어가 늦게 오면) 비우고 다시 받는다.
+   */
   let searchIndex = $state<Awaited<ReturnType<typeof fetchIndex>>>();
+  let indexLanguage = "";
   function loadIndex(): void {
-    fetchIndex().then(
-      (loaded) => (searchIndex = loaded),
+    const language = locale.wanted;
+    indexLanguage = language;
+    fetchIndex(language).then(
+      (loaded) => {
+        if (language === locale.wanted) searchIndex = loaded;
+      },
       () => {},
     );
   }
+  $effect(() => {
+    if (searchIndex && locale.wanted !== indexLanguage) {
+      searchIndex = undefined;
+      loadIndex();
+    }
+  });
 
   /** 전체 세트 격자의 그림 조각. 받을 때마다 drawn을 올려 격자를 다시 그린다. */
   let drawn = $state(0);
@@ -84,7 +98,7 @@
   /** 누르는 순간의 모양으로 SVG를 만든다. 받지 못하면 까닭을 알린다. */
   async function current(): Promise<string | null> {
     const svg = await picker.composed();
-    if (!svg) office.error = "아이콘 그림을 받지 못했습니다. 인터넷 연결을 확인하세요.";
+    if (!svg) office.error = t("error.drawing");
     return svg;
   }
 
@@ -153,7 +167,7 @@
 {/snippet}
 
 <svelte:boundary>
-  {@const catalog = await fetchCatalog(catalogUrl(picker.setId))}
+  {@const catalog = await fetchLocalCatalog(picker.setId, locale.wanted)}
   <IconPicker
     {...shared}
     {samples}

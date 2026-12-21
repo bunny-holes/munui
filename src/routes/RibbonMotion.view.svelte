@@ -5,6 +5,7 @@
   단계는 소개 페이지가 정해 넘긴다. 장식이라 화면 낭독기에는 숨긴다. 좌표는 viewBox(480×220) 단위다.
 -->
 <script lang="ts">
+  import { locale, t } from "#lib/shared/i18n/index.js";
   import { stepPaths } from "./StepIcon.view.svelte";
 
   type Props = {
@@ -16,12 +17,21 @@
 
   let { phase, platform = "mac" }: Props = $props();
 
-  const tabs = [
-    { label: "파일", x: 16 },
-    { label: "홈", x: 52 },
-    { label: "삽입", x: 80 },
-    { label: "디자인", x: 116 },
-  ];
+  /** 글자 폭(글자 크기 10)의 어림: 한글·한자·가나는 10, 나머지는 6. 탭 밑줄과 다른 언어의 탭 자리에 쓴다. */
+  const textWidth = (text: string) =>
+    [...text].reduce((sum, char) => sum + (/[\u1100-\uffdc]/.test(char) ? 10 : 6), 0);
+  /** 탭. 한국어는 그려 둔 자리 그대로, 다른 언어는 글자 폭에 맞춰 차례로 놓는다. */
+  const tabs = $derived.by(() => {
+    const labels = [t("ribbon.file"), t("ribbon.home"), t("ribbon.insert"), t("ribbon.design")];
+    if (locale.language === "ko")
+      return labels.map((label, at) => ({ label, x: [16, 52, 80, 116][at] }));
+    let x = 16;
+    return labels.map((label) => {
+      const tab = { label, x };
+      x += textWidth(label) + 16;
+      return tab;
+    });
+  });
   /*
    * 한 단계 안의 시각(초). 커서가 걸음(walk, 3.8초)의 22%·52%·85%에 누른다(tapA·tapB·tapC).
    * 화면의 바뀜은 모두 누른 뒤에 일어난다: 누르기 전에는 앞 모습, 누른 뒤에는 새 모습.
@@ -77,30 +87,30 @@
   const captions = $derived<[number, string][][]>([
     platform === "windows"
       ? [
-          [0, "홈 탭을 누르고"],
-          [tapA + 0.1, "추가 기능 › 더 많은 추가 기능"],
-          [tapB + 0.1, "공유 폴더에서 무늬를 추가합니다"],
-          [tapC + 0.15, "✓ 무늬를 추가했습니다 (처음 한 번)"],
+          [0, t("caption.home")],
+          [tapA + 0.1, t("caption.moreAddIns")],
+          [tapB + 0.1, t("caption.sharedFolder")],
+          [tapC + 0.15, t("caption.added")],
         ]
       : [
-          [0, "홈 탭을 누르고"],
-          [tapA + 0.1, "추가 기능을 열어"],
-          [tapB + 0.1, "목록에서 무늬를 고릅니다"],
-          [tapC + 0.15, "✓ 무늬를 켰습니다 (처음 한 번)"],
+          [0, t("caption.home")],
+          [tapA + 0.1, t("caption.openAddIns")],
+          [tapB + 0.1, t("caption.pick")],
+          [tapC + 0.15, t("caption.on")],
         ],
     [
-      [0, "삽입 탭을 누르고"],
-      [tapA + 0.1, "무늬 › 아이콘을 누르면"],
-      [tapB + 0.3, "✓ 작업창이 열립니다"],
+      [0, t("caption.insert")],
+      [tapA + 0.1, t("caption.icons")],
+      [tapB + 0.3, t("caption.opened")],
     ],
     [
-      [0, "검색 칸을 누르고"],
-      [tapA + 0.1, "찾을 말을 칩니다"],
-      [typedAll, "마음에 드는 아이콘을 고르고"],
+      [0, t("caption.searchBox")],
+      [tapA + 0.1, t("caption.type")],
+      [typedAll, t("caption.choose")],
     ],
     [
-      [0, "두 번 누르면"],
-      [dbl[1] + 0.25, "✓ 슬라이드에 들어갑니다"],
+      [0, t("caption.double")],
+      [dbl[1] + 0.25, t("caption.inserted")],
     ],
   ]);
   const caption = $derived(captions[phase] ?? captions[0]);
@@ -174,7 +184,7 @@
           <rect
             x={active.tab.x - 2}
             y="6"
-            width={active.tab.label.length * 10 + 4}
+            width={textWidth(active.tab.label) + 4}
             height="16"
             class={["fill-surface-50-950 stroke-none"]}
           />
@@ -184,7 +194,7 @@
           <rect
             x={active.tab.x}
             y="23"
-            width={active.tab.label.length * 10}
+            width={textWidth(active.tab.label)}
             height="2"
             class={["fill-surface-950-50 stroke-none"]}
           />
@@ -207,7 +217,7 @@
           <path d={stepPaths.extension} class={["fill-surface-50-950 stroke-none"]} />
         </svg>
         <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}
-          >추가 기능</text
+          >{t("ribbon.addIns")}</text
         >
       </g>
 
@@ -224,13 +234,13 @@
         <rect x="366.5" y="32.5" width="51" height="41" class={["stroke-surface-300-700"]} />
         <image href="/icons/icon.svg" x="382" y="36" width="20" height="20" />
         <text x="392" y="68" text-anchor="middle" class={["fill-surface-950-50 stroke-none"]}
-          >아이콘</text
+          >{t("ribbon.icons")}</text
         >
         <g class={pressed.class} style={pressed.style}>
           <rect x="366" y="32" width="52" height="42" class={["fill-surface-950-50 stroke-none"]} />
           <image href="/icons/icon.svg" x="382" y="36" width="20" height="20" />
           <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}
-            >아이콘</text
+            >{t("ribbon.icons")}</text
           >
         </g>
       </g>
@@ -283,7 +293,9 @@
           <path d={stepPaths.search} class={["fill-surface-950-50 stroke-none"]} />
         </svg>
         <g class={placeholder.class} style={placeholder.style}>
-          <text x="356" y="98" class={["fill-surface-700-300 stroke-none"]}>아이콘 검색</text>
+          <text x="356" y="98" class={["fill-surface-700-300 stroke-none"]}
+            >{t("ribbon.search")}</text
+          >
         </g>
         {#each query as char, index (index)}
           {@const state = letter(index)}
@@ -405,7 +417,9 @@
       <g class={drop.class} style={drop.style}>
         <g class={dropClose.class} style={dropClose.style}>
           <rect x="330.5" y="76.5" width="130" height="52" class={["fill-surface-50-950"]} />
-          <text x="338" y="91" class={["fill-surface-700-300 stroke-none"]}>내 추가 기능</text>
+          <text x="338" y="91" class={["fill-surface-700-300 stroke-none"]}
+            >{t("ribbon.myAddIns")}</text
+          >
           <rect x="334" y="101" width="123" height="24" class={["stroke-surface-300-700"]} />
           <g class={dropHover.class} style={dropHover.style}>
             <rect
@@ -417,7 +431,8 @@
             />
           </g>
           <image href="/icons/icon.svg" x="340" y="105" width="16" height="16" />
-          <text x="362" y="117" class={["fill-surface-950-50 stroke-none font-semibold"]}>무늬</text
+          <text x="362" y="117" class={["fill-surface-950-50 stroke-none font-semibold"]}
+            >{t("brand")}</text
           >
         </g>
       </g>

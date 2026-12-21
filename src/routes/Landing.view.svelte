@@ -2,6 +2,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { iconSets, insertSize, svgSize } from "#lib/entities/icon-set/index.js";
+  import { locale, t, tOr } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import HeroMotion from "./HeroMotion.view.svelte";
   import RibbonMotion from "./RibbonMotion.view.svelte";
@@ -34,16 +35,21 @@
     /** 누를 단추를 실제 모양 그대로 작게 보인다. */
     press?: "copy";
   };
-  const platforms = [
+  // 단계 글은 언어가 바뀌면 다시 만든다(Office 표시 언어가 늦게 오는 작업창과 같은 판단을 쓴다).
+  const platforms = $derived([
     {
       id: "windows",
       label: "Windows",
       steps: [
-        { icon: "terminal", label: "PowerShell 열기", path: ["시작", "PowerShell"] },
-        { icon: "content_copy", label: "명령어 복사", press: "copy" },
-        { icon: "content_paste", label: "붙여 넣기", keys: ["Ctrl", "V"] },
-        { icon: "keyboard_return", label: "실행", keys: ["Enter"] },
-        { icon: "restart_alt", label: "PowerPoint 다시 열기", hint: "완전히 끄고" },
+        {
+          icon: "terminal",
+          label: t("step.openPowerShell"),
+          path: [t("step.start"), "PowerShell"],
+        },
+        { icon: "content_copy", label: t("step.copy"), press: "copy" },
+        { icon: "content_paste", label: t("step.paste"), keys: ["Ctrl", "V"] },
+        { icon: "keyboard_return", label: t("step.run"), keys: ["Enter"] },
+        { icon: "restart_alt", label: t("step.restart"), hint: t("step.restartHint") },
       ],
       install: `irm ${site}/install.ps1 | iex`,
       remove: `irm ${site}/uninstall.ps1 | iex`,
@@ -52,55 +58,42 @@
       id: "mac",
       label: "Mac",
       steps: [
-        { icon: "terminal", label: "터미널 열기", hint: "PowerPoint를 한 번 연 뒤" },
-        { icon: "content_copy", label: "명령어 복사", press: "copy" },
-        { icon: "content_paste", label: "붙여 넣기", keys: ["⌘", "V"] },
-        { icon: "keyboard_return", label: "실행", keys: ["return"], hint: "접근을 물으면 허용" },
-        { icon: "restart_alt", label: "PowerPoint 다시 열기", hint: "완전히 끄고" },
+        { icon: "terminal", label: t("step.openTerminal"), hint: t("step.openTerminalHint") },
+        { icon: "content_copy", label: t("step.copy"), press: "copy" },
+        { icon: "content_paste", label: t("step.paste"), keys: ["⌘", "V"] },
+        {
+          icon: "keyboard_return",
+          label: t("step.run"),
+          keys: ["return"],
+          hint: t("step.allowHint"),
+        },
+        { icon: "restart_alt", label: t("step.restart"), hint: t("step.restartHint") },
       ],
       install: `curl -fsSL ${site}/install.sh | sh`,
       remove: `curl -fsSL ${site}/install.sh | sh -s -- remove`,
     },
-  ] as const;
-  type Platform = (typeof platforms)[number]["id"];
+  ] as const satisfies readonly {
+    id: string;
+    label: string;
+    steps: readonly Step[];
+    install: string;
+    remove: string;
+  }[]);
+  type Platform = "windows" | "mac";
 
-  const features = [
-    {
-      title: "검색",
-      body: "아이콘·로고·이모지·국기 29개 세트 5만 7천여 개를 한글이나 영어로 찾습니다. 전체 세트에서 한꺼번에 찾아 세트끼리 견줍니다.",
-    },
-    {
-      title: "굵기·색·배경",
-      body: "세트를 디자인(선·면·두 톤·컬러·로고)으로 골라 굵기와 색을 정하고 사각형이나 원 배경을 깝니다.",
-    },
-    {
-      title: "넣기와 복사",
-      body: "두 번 누르거나 넣기 단추로 지금 모양 그대로 슬라이드에 넣습니다. SVG라 크게 늘려도 선명하고, 복사해 다른 곳에 붙일 수도 있습니다.",
-    },
-    {
-      title: "기록",
-      body: "넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고릅니다.",
-    },
-  ];
+  const features = $derived([
+    { title: t("features.search"), body: t("features.searchBody", { sets: iconSets.length }) },
+    { title: t("features.look"), body: t("features.lookBody") },
+    { title: t("features.insert"), body: t("features.insertBody") },
+    { title: t("features.history"), body: t("features.historyBody") },
+  ]);
 
-  const faq = [
-    {
-      q: "인터넷이 필요한가요?",
-      a: "네. 작업창과 아이콘 그림을 열 때 받아 옵니다. 이미 넣은 아이콘은 파일 안에 저장되어 인터넷 없이도 보입니다.",
-    },
-    {
-      q: "어떻게 지우나요?",
-      a: "설치하기의 지우기 명령을 실행하고 PowerPoint를 다시 엽니다.",
-    },
-    {
-      q: "어떤 PowerPoint에서 되나요?",
-      a: "SVG 넣기를 지원하는 최신 Microsoft 365 PowerPoint입니다. Windows에서 확인했고, Mac과 웹은 시험하는 중입니다.",
-    },
-    {
-      q: "전에 설치했는데 열리지 않습니다.",
-      a: "설치 방식이 바뀌었습니다. 설치 한 줄을 다시 실행하고 PowerPoint를 다시 여세요. Windows는 그다음 홈 > 추가 기능 > 더 많은 추가 기능 > 공유 폴더에서 무늬를 한 번 추가합니다.",
-    },
-  ];
+  const faq = $derived([
+    { q: t("faq.internet"), a: t("faq.internetAnswer") },
+    { q: t("faq.remove"), a: t("faq.removeAnswer") },
+    { q: t("faq.which"), a: t("faq.whichAnswer") },
+    { q: t("faq.broken"), a: t("faq.brokenAnswer") },
+  ]);
 
   let platform = $state<Platform>("windows");
   const current = $derived(platforms.find((item) => item.id === platform)!);
@@ -112,15 +105,26 @@
   const usage = $derived<readonly Step[]>([
     {
       icon: "extension",
-      label: "처음 한 번",
+      label: t("step.first"),
       path:
         platform === "windows"
-          ? ["홈", "추가 기능", "더 많은 추가 기능", "공유 폴더", "무늬", "추가"]
-          : ["홈", "추가 기능", "무늬"],
+          ? [
+              t("ribbon.home"),
+              t("ribbon.addIns"),
+              t("ribbon.moreAddIns"),
+              t("ribbon.sharedFolder"),
+              t("brand"),
+              t("ribbon.add"),
+            ]
+          : [t("ribbon.home"), t("ribbon.addIns"), t("brand")],
     },
-    { icon: "add_box", label: "그다음부터", path: ["삽입", "무늬", "아이콘"] },
-    { icon: "search", label: "찾기", hint: "한글·영어로" },
-    { icon: "ads_click", label: "두 번 눌러 넣기", hint: "SVG로 들어갑니다" },
+    {
+      icon: "add_box",
+      label: t("step.after"),
+      path: [t("ribbon.insert"), t("brand"), t("ribbon.icons")],
+    },
+    { icon: "search", label: t("step.find"), hint: t("step.findHint") },
+    { icon: "ads_click", label: t("step.double"), hint: t("step.doubleHint") },
   ]);
 
   $effect(() => {
@@ -193,14 +197,14 @@
   }
 
   /** 숫자 띠. 세트 수는 목록에서 센다. */
-  const stats = [
-    { value: String(iconSets.length), label: "아이콘 세트" },
-    { value: "57,000+", label: "아이콘" },
-    { value: "0원", label: "값, 계정도 없이" },
-    { value: "SVG", label: "늘려도 선명" },
-  ];
+  const stats = $derived([
+    { value: String(iconSets.length), label: t("stats.sets") },
+    { value: "57,000+", label: t("stats.icons") },
+    { value: t("stats.price"), label: t("stats.priceLabel") },
+    { value: "SVG", label: t("stats.svg") },
+  ]);
   /** 세트 이름 띠. 스크롤하면 옆으로 흐른다. 끊김 없이 이어지게 두 번 잇는다. */
-  const setNames = iconSets.map((set) => set.title);
+  const setNames = $derived(iconSets.map((set) => tOr(`setTitle.${set.id}`, set.title)));
 
   /** 첫 화면의 포인터 빛: 포인터 자리를 CSS 변수로 넘기면 그 둘레의 격자만 짙어진다. 장식이라 키보드와 상관없다. */
   function onHeroPointer(event: PointerEvent): void {
@@ -273,13 +277,13 @@
           {#if step.press === "copy"}
             <button
               type="button"
-              aria-label="명령어 복사하기"
-              title="눌러서 복사"
+              aria-label={t("copy.command")}
+              title={t("copy.tooltip")}
               class={["flex w-fit cursor-copy flex-col items-start gap-1", focusRing]}
               onclick={() => copy(current.install)}
             >
               {@render copyFace("small", copied === current.install)}
-              <span class={["text-xs text-surface-700-300"]}>클릭하세요!</span>
+              <span class={["text-xs text-surface-700-300"]}>{t("copy.click")}</span>
             </button>
           {/if}
         </span>
@@ -297,15 +301,15 @@
     ]}
   >
     <Glyph name={done ? "check" : "copy"} />
-    {done ? "복사함" : "복사"}
+    {done ? t("copy.done") : t("copy.idle")}
   </span>
 {/snippet}
 
 {#snippet command(text: string, label: string)}
   <button
     type="button"
-    aria-label={`${label} 복사`}
-    title="눌러서 복사"
+    aria-label={t("copy.label", { label })}
+    title={t("copy.tooltip")}
     class={[
       "group flex w-full cursor-copy items-stretch border border-surface-950-50 bg-surface-950-50 text-left text-surface-50-950",
       focusRing,
@@ -337,7 +341,7 @@
       ]}
     >
       <Glyph name="check" />
-      <span class={["shrink-0 font-semibold"]}>복사했습니다</span>
+      <span class={["shrink-0 font-semibold"]}>{t("copy.toast")}</span>
       <code class={["min-w-0 truncate bg-transparent text-sm text-surface-950"]}>{copied}</code>
     </div>
   {/if}
@@ -357,41 +361,41 @@
       ></div>
       <a href={resolve("/")} class={["flex items-center gap-2 px-4 font-semibold", focusRing]}>
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
-        무늬
+        {t("brand")}
       </a>
-      <nav aria-label="쪽 안" class={["ml-auto flex items-stretch text-sm"]}>
+      <nav aria-label={t("nav.label")} class={["ms-auto flex items-stretch text-sm"]}>
         <a
           href="#features"
           class={[
             "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
             focusRing,
-          ]}>하는 일</a
+          ]}>{t("nav.features")}</a
         >
         <a
           href="#try"
           class={[
             "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
             focusRing,
-          ]}>체험하기</a
+          ]}>{t("nav.try")}</a
         >
         <a
           href="#install"
           class={[
             "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
             focusRing,
-          ]}>설치하기</a
+          ]}>{t("nav.install")}</a
         >
         <a
           href="#faq"
           class={[
             "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
             focusRing,
-          ]}>묻는 것</a
+          ]}>{t("nav.faq")}</a
         >
         <a
           href={repo}
-          aria-label="GitHub 저장소"
-          title="GitHub 저장소"
+          aria-label={t("nav.github")}
+          title={t("nav.github")}
           class={[
             "flex w-14 items-center justify-center border-l border-surface-200-800 hover:bg-surface-100-900",
             focusRing,
@@ -425,7 +429,7 @@
           aria-hidden="true"
           class={["hero-word absolute -right-[0.04em] -bottom-[0.2em] -z-10"]}
         >
-          무늬
+          {t("brand")}
         </div>
         <div
           aria-hidden="true"
@@ -446,13 +450,13 @@
               <span class={["h-px w-8 bg-surface-950-50"]}></span>PowerPoint add-in · SVG
             </div>
             <h1 id="intro" class={["ink-title text-7xl font-black tracking-tighter md:text-9xl"]}>
-              무늬
+              {t("brand")}
             </h1>
             <p class={["lift max-w-md text-xl md:text-2xl"]} style:--d="420ms">
-              PowerPoint에서 아이콘을 찾아 바로 슬라이드에 넣습니다.
+              {t("hero.lead")}
             </p>
             <p class={["lift text-surface-700-300"]} style:--d="540ms">
-              무료이고 계정이 필요 없습니다.
+              {t("hero.free")}
             </p>
           </div>
           <div class={["lift flex flex-wrap items-stretch"]} style:--d="660ms">
@@ -461,14 +465,14 @@
               class={[
                 "cta group flex h-12 items-center gap-3 border border-surface-950-50 bg-surface-950-50 px-6 font-semibold text-surface-50-950",
                 focusRing,
-              ]}>설치하기<span aria-hidden="true" class={["arrow"]}>→</span></a
+              ]}>{t("nav.install")}<span aria-hidden="true" class={["arrow"]}>→</span></a
             >
             <a
               href="#try"
               class={[
                 "wipe flex h-12 items-center border border-l-0 border-surface-950-50 px-6",
                 focusRing,
-              ]}>체험하기</a
+              ]}>{t("nav.try")}</a
             >
           </div>
         </div>
@@ -484,7 +488,7 @@
       </section>
 
       <section
-        aria-label="숫자로 보는 무늬"
+        aria-label={t("stats.label")}
         class={[
           "grid grid-cols-2 gap-px border-b border-surface-950-50 bg-surface-200-800 lg:grid-cols-4",
         ]}
@@ -530,7 +534,7 @@
         aria-labelledby="features-title"
         class={["border-b border-surface-950-50"]}
       >
-        {@render head("01", "features-title", "하는 일")}
+        {@render head("01", "features-title", t("features.title"))}
         <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-4"]}>
           {#each features as feature, index (feature.title)}
             <li
@@ -553,7 +557,7 @@
       </section>
 
       <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
-        {@render head("02", "try-title", "체험하기")}
+        {@render head("02", "try-title", t("try.title"))}
         <div class={["rise grid grid-cols-[minmax(0,1fr)_auto] gap-px bg-surface-200-800"]}>
           <div class={["flex flex-col justify-center gap-4 bg-surface-100-900 p-3 md:p-10"]}>
             <div
@@ -579,7 +583,7 @@
                 >
                   <StepIcon name="ads_click" />
                   <p class={["hidden px-4 text-center text-sm md:block"]}>
-                    작업창에서 아이콘을 두 번 누르면 여기에 들어갑니다
+                    {t("try.empty")}
                   </p>
                 </div>
               {/each}
@@ -589,7 +593,7 @@
                 "flex flex-wrap items-center justify-between gap-4 text-sm text-surface-700-300",
               ]}
             >
-              <p class={["hidden md:block"]}>PowerPoint 없이 브라우저에서 그대로 써 봅니다.</p>
+              <p class={["hidden md:block"]}>{t("try.note")}</p>
               <button
                 type="button"
                 disabled={placed.length === 0}
@@ -597,14 +601,14 @@
                   "h-9 shrink-0 border border-surface-950-50 px-4 font-semibold text-surface-950-50 hover:bg-surface-200-800 disabled:opacity-40",
                   focusRing,
                 ]}
-                onclick={() => (placed = [])}>비우기</button
+                onclick={() => (placed = [])}>{t("try.clear")}</button
               >
             </div>
           </div>
           <div class={["flex justify-center bg-surface-50-950 p-3 md:p-10"]}>
             <iframe
-              src="/pane?try"
-              title="무늬 작업창 체험"
+              src={`/pane?try&lang=${encodeURIComponent(locale.wanted)}`}
+              title={t("try.frame")}
               loading="lazy"
               allow="clipboard-write"
               class={["h-[640px] w-[clamp(220px,40vw,360px)] border border-surface-950-50"]}
@@ -624,7 +628,7 @@
             class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>03</span
           >
           <h2 id="install-title" class={["flex-1 text-4xl font-bold tracking-tight md:text-6xl"]}>
-            설치하기
+            {t("install.title")}
           </h2>
           {#if !still}
             <button
@@ -633,14 +637,19 @@
                 "h-9 shrink-0 border border-surface-950-50 px-4 text-sm hover:bg-surface-100-900",
                 focusRing,
               ]}
-              aria-label={`설치 그림 ${paused ? "다시 보기" : "멈추기"}`}
-              onclick={() => (paused = !paused)}>{paused ? "다시 보기" : "멈추기"}</button
+              aria-label={paused ? t("install.resume") : t("install.pause")}
+              onclick={() => (paused = !paused)}
+              >{paused ? t("install.resumeShort") : t("motion.pause")}</button
             >
           {/if}
         </div>
         <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
         <div class={["flex flex-col gap-4 p-6 md:p-10"]}>
-          <div role="tablist" aria-label="운영체제" class={["flex border border-surface-950-50"]}>
+          <div
+            role="tablist"
+            aria-label={t("install.os")}
+            class={["flex border border-surface-950-50"]}
+          >
             {#each platforms as item (item.id)}
               <button
                 type="button"
@@ -683,30 +692,30 @@
                   poster="/install-windows.jpg"
                   width="1280"
                   height="880"
-                  aria-label="Windows에서 설치 명령을 실행하고 PowerPoint에 무늬를 추가해 아이콘을 넣는 실제 화면"
+                  aria-label={t("install.video")}
                   class={["block h-auto w-full"]}
                 >
                   <source src="/install-windows.mp4" type="video/mp4" />
                 </video>
                 <figcaption class={["border-t border-surface-950-50 px-4 py-2 text-sm"]}>
-                  <span class={["text-surface-700-300"]}>실제 화면 · 33초 · 소리 없음</span>
+                  <span class={["text-surface-700-300"]}>{t("install.videoCaption")}</span>
                 </figcaption>
               </figure>
             {/if}
-            {@render steps(current.steps, `${current.label}에 설치하는 단계`, installPhase)}
-            {@render command(current.install, `${current.label} 설치 명령`)}
+            {@render steps(current.steps, t("install.steps", { os: current.label }), installPhase)}
+            {@render command(current.install, t("install.command", { os: current.label }))}
             <TerminalMotion platform={current.id} command={current.install} phase={installPhase} />
-            <h3 class={["pt-4 font-semibold"]}>PowerPoint에서</h3>
-            {@render steps(usage, "PowerPoint에서 쓰는 단계", usePhase)}
+            <h3 class={["pt-4 font-semibold"]}>{t("install.usage")}</h3>
+            {@render steps(usage, t("install.usageSteps"), usePhase)}
             <RibbonMotion phase={usePhase} platform={current.id} />
-            <h3 class={["pt-4 font-semibold"]}>지우기</h3>
-            {@render command(current.remove, `${current.label} 지우기 명령`)}
+            <h3 class={["pt-4 font-semibold"]}>{t("install.remove")}</h3>
+            {@render command(current.remove, t("install.removeCommand", { os: current.label }))}
           </div>
         </div>
       </section>
 
       <section id="faq" aria-labelledby="faq-title">
-        {@render head("04", "faq-title", "자주 묻는 것")}
+        {@render head("04", "faq-title", t("faq.title"))}
         <div class={["flex flex-col"]}>
           {#each faq as item (item.q)}
             <details name="faq" class={["rise group border-b border-surface-200-800"]}>
@@ -731,28 +740,29 @@
     <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-5"]}>
       <a
         href={resolve("/suggestions")}
-        class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}>건의하기</a
+        class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}
+        >{t("footer.suggest")}</a
       >
       <a
         href={resolve("/support")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>지원</a
+        ]}>{t("footer.support")}</a
       >
       <a
         href={resolve("/privacy")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>개인정보처리방침</a
+        ]}>{t("footer.privacy")}</a
       >
       <a
         href={resolve("/license")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>라이선스</a
+        ]}>{t("footer.license")}</a
       >
       <a
         href={repo}

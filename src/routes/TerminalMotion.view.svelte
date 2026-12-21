@@ -5,6 +5,7 @@
   좌표는 viewBox(480×200) 단위다. 글자 폭은 textLength로 고정해 붙여 넣는 자리와 커서가 글꼴과 상관없이 맞는다.
 -->
 <script lang="ts">
+  import { t } from "#lib/shared/i18n/index.js";
   import { stepPaths } from "./StepIcon.view.svelte";
 
   type Props = {
@@ -19,7 +20,7 @@
   /** 고정폭 글자 한 칸의 폭(글자 크기 11). */
   const cell = 6.4;
   const left = 34;
-  const title = $derived(platform === "windows" ? "Windows PowerShell" : "터미널 — zsh");
+  const title = $derived(platform === "windows" ? "Windows PowerShell" : t("terminal.mac"));
   const prompt = $derived(platform === "windows" ? "PS C:\\>" : "~ %");
   const promptWidth = $derived(prompt.length * cell);
   const commandX = $derived(left + promptWidth + cell);
@@ -109,7 +110,9 @@
       <svg x="302" y="148" width="18" height="18" viewBox="0 -960 960 960">
         <path d={stepPaths.content_copy} class={["fill-surface-950-50 stroke-none"]} />
       </svg>
-      <text x="328" y="161" class={["fill-surface-950-50 stroke-none font-semibold"]}>복사함</text>
+      <text x="328" y="161" class={["fill-surface-950-50 stroke-none font-semibold"]}
+        >{t("copy.done")}</text
+      >
       <text
         x="368"
         y="161"
@@ -151,7 +154,7 @@
         x="240"
         y="122"
         text-anchor="middle"
-        class={["fill-surface-950-50 stroke-none font-semibold"]}>PowerPoint 다시 열기</text
+        class={["fill-surface-950-50 stroke-none font-semibold"]}>{t("terminal.restart")}</text
       >
     </g>
   </svg>

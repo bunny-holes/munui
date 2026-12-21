@@ -21,6 +21,7 @@
     type SearchIndex,
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
+  import { formatNumber, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import IconGrid from "./IconGrid.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
@@ -148,12 +149,14 @@
   const columnChoices: Columns[] = [2, 3, 4];
 
   /** 이름 대신 도형으로 보인다. 없음은 선, 나머지는 면이다. */
-  const backgrounds: { value: BackgroundShape; label: string; shape: string }[] = [
-    { value: "none", label: "배경 없음", shape: "border border-dashed border-current" },
-    { value: "square", label: "사각형 배경", shape: "bg-current" },
-    { value: "rounded", label: "둥근 사각형 배경", shape: "rounded-[20%] bg-current" },
-    { value: "circle", label: "원 배경", shape: "rounded-full bg-current" },
+  const backgrounds: { value: BackgroundShape; label: MessageKey; shape: string }[] = [
+    { value: "none", label: "background.none", shape: "border border-dashed border-current" },
+    { value: "square", label: "background.square", shape: "bg-current" },
+    { value: "rounded", label: "background.rounded", shape: "rounded-[20%] bg-current" },
+    { value: "circle", label: "background.circle", shape: "rounded-full bg-current" },
   ];
+  /** 세트 이름. 한국어로 붙인 설명(예: "(브랜드 로고)")은 지금 언어로 바꾼다. */
+  const titleOf = (target: IconSetDefinition) => tOr(`setTitle.${target.id}`, target.title);
   /** 도움말 대화 상자. 뒤를 흐리게 덮고, X나 Esc나 바깥을 누르면 닫는다. */
   let help: HTMLDialogElement | undefined = $state();
   /** 건의 대화 상자. 열려 있는 동안만 안을 그려, 열 때마다 내 건의를 새로 받는다. */
@@ -231,7 +234,7 @@
   const crossLabel = (key: string) => {
     const found = setOf(key);
     // 같은 이름이 여러 세트에서 나오므로 세트를 앞에 둔다.
-    return found ? `${found.owner.title} · ${found.name}` : key;
+    return found ? `${titleOf(found.owner)} · ${found.name}` : key;
   };
   $effect(() => {
     if (!everywhere) return;
@@ -272,6 +275,7 @@
             }
           : option,
       )
+      .map((option) => ({ ...option, label: tOr(`option.${option.key}`, option.label) }))
       .filter((option) =>
         option.kind === "choice" ? option.choices.length > 1 : works(option.key, !option.default),
       ),
@@ -283,11 +287,11 @@
 {#snippet lookSettings()}
   <div class={["grid h-10 grid-cols-6 gap-px border-t border-surface-200-800 bg-surface-200-800"]}>
     <span class={["flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
-      >배경</span
+      >{t("background.label")}</span
     >
     {#each backgrounds as background (background.value)}
       <label
-        title={background.label}
+        title={t(background.label)}
         class={[
           "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
           look.background === background.value
@@ -298,7 +302,7 @@
         <input
           type="radio"
           name="background"
-          aria-label={background.label}
+          aria-label={t(background.label)}
           class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
           value={background.value}
           checked={look.background === background.value}
@@ -308,10 +312,10 @@
       </label>
     {/each}
     <label class={["flex items-center justify-center bg-surface-50-950"]}>
-      <span class={["sr-only"]}>배경색</span>
+      <span class={["sr-only"]}>{t("background.color")}</span>
       <input
         type="color"
-        title="배경색"
+        title={t("background.color")}
         class={["swatch h-5 w-8", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
         value={look.backgroundColor}
         disabled={look.background === "none"}
@@ -341,7 +345,9 @@
               }}
             >
               {#each option.choices as choice (choice.value)}
-                <option value={choice.value}>{choice.label}</option>
+                <option value={choice.value}
+                  >{tOr(`choice.${option.key}.${choice.value}`, choice.label)}</option
+                >
               {/each}
             </select>
           </label>
@@ -367,13 +373,14 @@
   <header class={["border-b border-surface-950-50"]}>
     <div class={["flex h-11 items-stretch"]}>
       <label class={["flex min-w-0 flex-1"]}>
-        <span class={["sr-only"]}>아이콘 검색</span>
+        <span class={["sr-only"]}>{t("search.label")}</span>
         <input
           type="search"
+          dir="auto"
           class={[
             "w-full border-0 bg-transparent px-3 text-base -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
           ]}
-          placeholder="아이콘 검색 (한글·영어)"
+          placeholder={t("search.placeholder")}
           value={query}
           oninput={(event) => typed(event.currentTarget.value)}
           onkeydown={(event) => {
@@ -384,11 +391,11 @@
       </label>
       <button
         type="button"
-        aria-label="기록"
-        title="기록: 넣거나 복사한 아이콘"
+        aria-label={t("history.button")}
+        title={t("history.tooltip")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={openHistory}
       >
@@ -396,11 +403,11 @@
       </button>
       <button
         type="button"
-        aria-label="도움말"
-        title="도움말"
+        aria-label={t("help.button")}
+        title={t("help.button")}
         aria-haspopup="dialog"
         class={[
-          "w-11 shrink-0 border-l border-surface-200-800 text-sm font-semibold -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "w-11 shrink-0 border-s border-surface-200-800 text-sm font-semibold -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={() => help?.showModal()}
       >
@@ -411,21 +418,23 @@
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={`아이콘 세트: ${everywhere ? "전체 세트" : set.title}`}
+        aria-label={t("set.button", { set: everywhere ? t("set.all") : titleOf(set) })}
         class={[
           "flex min-w-0 flex-1 items-center justify-between gap-2 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={openSets}
       >
-        <span class={["truncate"]}>{everywhere ? `전체 세트 (${sets.length}개)` : set.title}</span>
-        <span class={["shrink-0 text-surface-700-300"]}>세트 · 디자인</span>
+        <span class={["truncate"]}
+          >{everywhere ? t("set.allCount", { count: sets.length }) : titleOf(set)}</span
+        >
+        <span class={["shrink-0 text-surface-700-300"]}>{t("set.open")}</span>
       </button>
-      <div role="radiogroup" aria-label="격자 칸 수" class={["flex"]}>
+      <div role="radiogroup" aria-label={t("columns.label")} class={["flex"]}>
         {#each columnChoices as choice (choice)}
           <label
-            title={`${choice}칸`}
+            title={t("columns.choice", { count: choice })}
             class={[
-              "relative flex w-8 items-center justify-center border-l border-surface-200-800 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+              "relative flex w-8 items-center justify-center border-s border-surface-200-800 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
               choice === columns
                 ? "bg-surface-950-50 text-surface-50-950"
                 : "text-surface-600-400 hover:bg-surface-100-900",
@@ -434,7 +443,7 @@
             <input
               type="radio"
               name="columns"
-              aria-label={`${choice}칸`}
+              aria-label={t("columns.choice", { count: choice })}
               class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
               value={choice}
               checked={choice === columns}
@@ -453,21 +462,22 @@
 
   <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
     {#if catalog && nothingHere}
-      <section aria-label="다른 세트" class={["flex flex-col"]}>
+      {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}
+      <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
         <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
-          {set.title}에는 <strong>‘{query.trim()}’</strong>에 맞는 아이콘이 없습니다.
+          {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
         </p>
         {#if !elsewhere}
           <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
-            다른 세트에서 찾는 중…
+            {t("elsewhere.searching")}
           </p>
         {:else if elsewhere.length === 0}
           <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
-            다른 세트에도 없습니다. 영어나 비슷한 말로 찾아 보세요.
+            {t("elsewhere.none")}
           </p>
         {:else}
           <p class={["px-3 pb-3 text-center text-xs text-surface-700-300"]}>
-            다른 세트에는 있습니다.
+            {t("elsewhere.found")}
           </p>
           <ul class={["divide-y divide-surface-200-800 border-y border-surface-200-800"]}>
             <li>
@@ -478,11 +488,11 @@
                 ]}
                 onclick={() => onSetChange("*")}
               >
-                <span>전체 세트에서 보기</span>
+                <span>{t("elsewhere.all")}</span>
                 <span class={["shrink-0 text-xs font-normal text-surface-700-300 tabular-nums"]}
-                  >{elsewhere
-                    .reduce((sum, other) => sum + other.count, 0)
-                    .toLocaleString("ko")}개</span
+                  >{t("count", {
+                    count: formatNumber(elsewhere.reduce((sum, other) => sum + other.count, 0)),
+                  })}</span
                 >
               </button>
             </li>
@@ -497,9 +507,9 @@
                     ]}
                     onclick={() => onSetChange(target.id)}
                   >
-                    <span class={["truncate"]}>{target.title}</span>
+                    <span class={["truncate"]}>{titleOf(target)}</span>
                     <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}
-                      >{other.count.toLocaleString("ko")}개 보기</span
+                      >{t("elsewhere.view", { count: formatNumber(other.count) })}</span
                     >
                   </button>
                 </li>
@@ -511,7 +521,7 @@
     {:else if everywhere}
       {#if !searchIndex}
         <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-          모든 세트의 목록을 받는 중입니다.
+          {t("loading.index")}
         </p>
       {:else}
         <IconGrid
@@ -541,19 +551,19 @@
       />
     {:else if failure}
       <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
-        <p class={["font-semibold"]}>아이콘 목록을 받지 못했습니다.</p>
+        <p class={["font-semibold"]}>{t("failure.catalog")}</p>
         <p class={["text-xs break-all text-surface-700-300"]}>{failure}</p>
         <button
           type="button"
           class={[
             "mt-2 h-10 bg-surface-950-50 text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500",
           ]}
-          onclick={onRetry}>다시 받기</button
+          onclick={onRetry}>{t("retry")}</button
         >
       </div>
     {:else}
       <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-        아이콘 목록을 받는 중입니다.
+        {t("loading.catalog")}
       </p>
     {/if}
   </main>
@@ -589,13 +599,15 @@
   }}
 >
   <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
-    <h2 id="help-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>도움말</h2>
+    <h2 id="help-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
+      {t("help.title")}
+    </h2>
     <button
       type="button"
-      aria-label="닫기"
-      title="닫기"
+      aria-label={t("close")}
+      title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
       ]}
       onclick={() => help?.close()}
     >
@@ -607,32 +619,32 @@
       "grid grid-cols-[auto_1fr] gap-px border-b border-surface-200-800 bg-surface-200-800 text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
     ]}
   >
-    <dt class={["font-semibold"]}>한 번 누르기</dt>
-    <dd>고릅니다. 색, 배경, 스타일은 미리보기 아래에서 정합니다.</dd>
-    <dt class={["font-semibold"]}>화살표</dt>
-    <dd>격자에서 아이콘 사이를 옮깁니다. Tab 한 번이면 격자에 들어가고 Enter로 고릅니다.</dd>
-    <dt class={["font-semibold"]}>두 번 누르기</dt>
-    <dd>지금 모양 그대로 바로 슬라이드에 넣습니다.</dd>
+    <dt class={["font-semibold"]}>{t("help.click")}</dt>
+    <dd>{t("help.clickBody")}</dd>
+    <dt class={["font-semibold"]}>{t("help.arrows")}</dt>
+    <dd>{t("help.arrowsBody")}</dd>
+    <dt class={["font-semibold"]}>{t("help.double")}</dt>
+    <dd>{t("help.doubleBody")}</dd>
     <dt class={["justify-center"]}>
-      <Glyph name="insert" /><span class={["sr-only"]}>넣기 단추</span>
+      <Glyph name="insert" /><span class={["sr-only"]}>{t("help.insert")}</span>
     </dt>
-    <dd>고른 아이콘을 슬라이드에 넣습니다.</dd>
+    <dd>{t("help.insertBody")}</dd>
     <dt class={["justify-center"]}>
-      <Glyph name="copy" /><span class={["sr-only"]}>복사 단추</span>
+      <Glyph name="copy" /><span class={["sr-only"]}>{t("help.copy")}</span>
     </dt>
-    <dd>SVG 코드를 복사합니다. 체크로 바뀌면 복사된 것입니다.</dd>
+    <dd>{t("help.copyBody")}</dd>
     <dt class={["justify-center"]}>
       <span aria-hidden="true" class={["flex h-3 w-4 gap-px"]}>
         <span class={["flex-1 bg-current"]}></span>
         <span class={["flex-1 bg-current"]}></span>
       </span>
-      <span class={["sr-only"]}>칸 수 단추</span>
+      <span class={["sr-only"]}>{t("help.columns")}</span>
     </dt>
-    <dd>칸 수를 고릅니다. 적을수록 크게 보이고, 3칸부터 이름이 나옵니다.</dd>
-    <dt class={["font-semibold"]}>세트</dt>
-    <dd>맨 위 세트 단추로 고릅니다. 선, 면, 두 톤, 컬러, 로고로 거르고 견본으로 견줍니다.</dd>
-    <dt class={["font-semibold"]}>검색</dt>
-    <dd>한글이나 영어로 찾습니다. 뜻으로도 됩니다. 예: 집, 저장, 화살표, chart</dd>
+    <dd>{t("help.columnsBody")}</dd>
+    <dt class={["font-semibold"]}>{t("help.sets")}</dt>
+    <dd>{t("help.setsBody")}</dd>
+    <dt class={["font-semibold"]}>{t("help.search")}</dt>
+    <dd>{t("help.searchBody")}</dd>
   </dl>
   <button
     type="button"
@@ -641,20 +653,20 @@
     ]}
     onclick={openSuggest}
   >
-    건의하기
-    <span class={["text-xs font-normal text-surface-700-300"]}>가입 없이, 비공개도 됩니다</span>
+    {t("help.suggest")}
+    <span class={["text-xs font-normal text-surface-700-300"]}>{t("help.suggestNote")}</span>
   </button>
   <p class={["flex h-9 border-t border-surface-200-800 items-center justify-between px-3 text-xs"]}>
-    <span class={["text-surface-700-300"]}>아이콘</span>
+    <span class={["text-surface-700-300"]}>{t("help.icons")}</span>
     <a
       class={["flex h-full items-center underline"]}
       href={set.homepage}
       target="_blank"
-      rel="noreferrer">{set.title}</a
+      rel="noreferrer">{titleOf(set)}</a
     >
   </p>
   <p class={["flex h-9 border-t border-surface-200-800 items-center justify-between px-3 text-xs"]}>
-    <span class={["text-surface-700-300"]}>라이선스</span>
+    <span class={["text-surface-700-300"]}>{t("help.license")}</span>
     <a
       class={["flex h-full items-center underline"]}
       href={set.license.url}
@@ -663,13 +675,12 @@
     >
   </p>
   <p class={["flex h-9 items-center justify-between border-t border-surface-200-800 px-3 text-xs"]}>
-    <span class={["text-surface-700-300"]}>버전</span>
+    <span class={["text-surface-700-300"]}>{t("help.version")}</span>
     <span class={["tabular-nums select-all"]}>{version}</span>
   </p>
   {#if set.kind === "logo"}
     <p class={["border-t border-surface-200-800 px-3 py-2 text-xs text-surface-700-300"]}>
-      로고는 각 회사의 상표입니다. 그 회사나 제품을 가리킬 때 쓰고, 회사의 로고 사용 지침을
-      따르세요.
+      {t("help.logo")}
     </p>
   {/if}
 </dialog>
@@ -689,24 +700,26 @@
       "sticky top-0 z-10 flex h-11 items-stretch border-b border-surface-950-50 bg-surface-50-950",
     ]}
   >
-    <h2 id="history-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>기록</h2>
+    <h2 id="history-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
+      {t("history.title")}
+    </h2>
     {#if recent.length > 0}
       <button
         type="button"
         class={[
-          "border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "border-s border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={() => onClearRecent?.()}
       >
-        지우기
+        {t("history.clear")}
       </button>
     {/if}
     <button
       type="button"
-      aria-label="닫기"
-      title="닫기"
+      aria-label={t("close")}
+      title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
       ]}
       onclick={() => historyBox?.close()}
     >
@@ -715,11 +728,11 @@
   </div>
   {#if recent.length === 0}
     <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-      넣거나 복사한 아이콘이 여기에 남습니다.
+      {t("history.empty")}
     </p>
   {:else}
     <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
-      누르면 그때의 세트와 모양으로 다시 고릅니다.
+      {t("history.hint")}
     </p>
     <IconGrid
       icons={recentKeys}
@@ -750,14 +763,14 @@
   <div class={["sticky top-0 z-10 bg-surface-50-950"]}>
     <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
       <h2 id="sets-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-        세트 고르기
+        {t("sets.title")}
       </h2>
       <button
         type="button"
-        aria-label="닫기"
-        title="닫기"
+        aria-label={t("close")}
+        title={t("close")}
         class={[
-          "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={() => setsBox?.close()}
       >
@@ -791,14 +804,14 @@
 >
   <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
     <h2 id="suggest-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      건의하기
+      {t("suggest.title")}
     </h2>
     <button
       type="button"
-      aria-label="닫기"
-      title="닫기"
+      aria-label={t("close")}
+      title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
       ]}
       onclick={() => suggestBox?.close()}
     >

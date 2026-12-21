@@ -8,6 +8,7 @@
   } from "#lib/entities/icon-set/index.js";
   import type { Snippet } from "svelte";
   import { insertSize, svgSize } from "#lib/entities/icon-set/index.js";
+  import { t } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import StepSlider from "./StepSlider.view.svelte";
 
@@ -63,7 +64,7 @@
   );
 </script>
 
-<section aria-label="넣기" class={["border-t border-surface-950-50"]}>
+<section aria-label={t("insert.label")} class={["border-t border-surface-950-50"]}>
   <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-surface-200-800"]}>
     <div
       class={[
@@ -74,28 +75,30 @@
         <!-- 아이콘은 늘 56px. 배경이 있으면 그림이 둘레만큼 커서 칸 높이를 미리 그만큼 잡아 둔다. -->
         <img
           src={preview}
-          alt={`${name} 미리보기`}
+          alt={t("insert.preview", { name: name ?? "" })}
           width={previewSize}
           height={previewSize}
           style:width={`${previewSize}px`}
           style:height={`${previewSize}px`}
         />
       {:else if !name}
-        <p class={["px-2 text-center text-xs text-surface-700"]}>두 번 누르면<br />바로 넣습니다</p>
+        <p class={["px-2 text-center text-xs text-surface-700"]}>
+          {t("insert.hint1")}<br />{t("insert.hint2")}
+        </p>
       {/if}
     </div>
     <p class={["col-span-2 flex items-center bg-surface-50-950 px-3 text-sm font-semibold"]}>
-      <span class={["truncate"]}>{name ?? "아이콘을 고르세요"}</span>
+      <span class={["truncate"]}>{name ?? t("insert.pick")}</span>
     </p>
     {#if fixedColor}
       <p
         class={["col-span-2 flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
       >
-        원래 색을 그대로 씁니다
+        {t("insert.fixedColor")}
       </p>
     {:else}
       <label class={["col-span-2 flex items-center justify-between bg-surface-50-950 px-3"]}>
-        <span class={["text-xs"]}>색</span>
+        <span class={["text-xs"]}>{t("insert.color")}</span>
         <span class={["flex items-center gap-2"]}>
           <span aria-hidden="true" class={["text-xs text-surface-700-300 uppercase tabular-nums"]}
             >{look.color}</span
@@ -126,8 +129,8 @@
 
     <button
       type="button"
-      aria-label="슬라이드에 넣기"
-      title="슬라이드에 넣기"
+      aria-label={t("insert.button")}
+      title={t("insert.button")}
       class={[
         "col-span-2 flex items-center justify-center bg-surface-950-50 text-surface-50-950 outline-offset-[-4px] hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500",
       ]}
@@ -138,8 +141,8 @@
     </button>
     <button
       type="button"
-      aria-label="SVG 복사"
-      title="SVG 복사"
+      aria-label={t("insert.copy")}
+      title={t("insert.copy")}
       class={[
         "col-span-2 flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500",
       ]}
@@ -150,7 +153,7 @@
     </button>
   </div>
 
-  <p role="status" class={["sr-only"]}>{copied ? "복사됨" : ""}</p>
+  <p role="status" class={["sr-only"]}>{copied ? t("insert.copied") : ""}</p>
   {#if error}
     <p
       role="alert"
@@ -160,7 +163,7 @@
     </p>
   {:else if !canInsert}
     <p class={["border-t border-surface-200-800 px-3 py-1.5 text-xs text-surface-700-300"]}>
-      PowerPoint 밖에서는 복사만 할 수 있습니다.
+      {t("insert.outside")}
     </p>
   {/if}
 </section>

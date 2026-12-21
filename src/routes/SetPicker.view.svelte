@@ -7,6 +7,7 @@
     SetSamples,
   } from "#lib/entities/icon-set/index.js";
   import { defaultValues } from "#lib/entities/icon-set/index.js";
+  import { formatNumber, t, tOr, type MessageKey } from "#lib/shared/i18n/index.js";
 
   type Filter = DesignLook | "all";
 
@@ -23,13 +24,13 @@
 
   let { sets, current, samples, filter, onFilter, onChoose }: Props = $props();
 
-  const filters: { value: Filter; label: string }[] = [
-    { value: "all", label: "전체" },
-    { value: "line", label: "선" },
-    { value: "fill", label: "면" },
-    { value: "duotone", label: "두 톤" },
-    { value: "color", label: "컬러" },
-    { value: "brand", label: "로고" },
+  const filters: { value: Filter; label: MessageKey }[] = [
+    { value: "all", label: "look.all" },
+    { value: "line", label: "look.line" },
+    { value: "fill", label: "look.fill" },
+    { value: "duotone", label: "look.duotone" },
+    { value: "color", label: "look.color" },
+    { value: "brand", label: "look.brand" },
   ];
 
   const shown = $derived(
@@ -47,13 +48,13 @@
 
 <div
   role="radiogroup"
-  aria-label="디자인"
+  aria-label={t("sets.design")}
   class={["grid grid-cols-6 border-b border-surface-950-50"]}
 >
   {#each filters as choice (choice.value)}
     <label
       class={[
-        "relative flex h-9 items-center justify-center border-l border-surface-200-800 text-xs first:border-l-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+        "relative flex h-9 items-center justify-center border-s border-surface-200-800 text-xs first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
         choice.value === filter
           ? "bg-surface-950-50 font-semibold text-surface-50-950"
           : "hover:bg-surface-100-900",
@@ -67,34 +68,36 @@
         checked={choice.value === filter}
         onchange={() => onFilter(choice.value)}
       />
-      {choice.label}
+      {t(choice.label)}
     </label>
   {/each}
 </div>
-<ul aria-label="세트" class={["divide-y divide-surface-200-800"]}>
+<ul aria-label={t("sets.list")} class={["divide-y divide-surface-200-800"]}>
   {#if filter === "all"}
     <li>
       <button
         type="button"
         aria-current={current === "*" ? "true" : undefined}
         class={[
-          "flex w-full flex-col gap-1 px-3 py-2.5 text-left -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-full flex-col gap-1 px-3 py-2.5 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
           current === "*" && "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
         ]}
         onclick={() => onChoose("*", {})}
       >
         <span class={["flex w-full items-baseline justify-between gap-2"]}>
-          <span class={["truncate text-sm font-semibold"]}>전체 세트</span>
+          <span class={["truncate text-sm font-semibold"]}>{t("set.all")}</span>
           <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}>
-            {#if current === "*"}<span class={["mr-1.5"]}>지금</span>{/if}{samples
-              ? `${Object.values(samples)
-                  .reduce((sum, sample) => sum + sample.count, 0)
-                  .toLocaleString("ko")}개`
+            {#if current === "*"}<span class={["me-1.5"]}>{t("sets.current")}</span>{/if}{samples
+              ? t("count", {
+                  count: formatNumber(
+                    Object.values(samples).reduce((sum, sample) => sum + sample.count, 0),
+                  ),
+                })
               : ""}
           </span>
         </span>
         <span class={["text-xs text-surface-700-300"]}
-          >{sets.length}개 세트에서 한꺼번에 찾고 세트별 모양을 견줍니다.</span
+          >{t("sets.allBody", { count: sets.length })}</span
         >
       </button>
     </li>
@@ -107,16 +110,18 @@
         type="button"
         aria-current={set.id === current ? "true" : undefined}
         class={[
-          "flex w-full flex-col gap-2 px-3 py-2.5 text-left -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-full flex-col gap-2 px-3 py-2.5 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
           set.id === current && "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
         ]}
         onclick={() => onChoose(set.id, filter === "all" ? {} : values)}
       >
         <span class={["flex w-full items-baseline justify-between gap-2"]}>
-          <span class={["truncate text-sm font-semibold"]}>{set.title}</span>
+          <span class={["truncate text-sm font-semibold"]}
+            >{tOr(`setTitle.${set.id}`, set.title)}</span
+          >
           <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}>
-            {#if set.id === current}<span class={["mr-1.5"]}>지금</span>{/if}{sample
-              ? `${sample.count.toLocaleString("ko")}개`
+            {#if set.id === current}<span class={["me-1.5"]}>{t("sets.current")}</span>{/if}{sample
+              ? t("count", { count: formatNumber(sample.count) })
               : ""}
           </span>
         </span>

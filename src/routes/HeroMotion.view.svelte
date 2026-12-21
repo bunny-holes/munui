@@ -13,6 +13,8 @@
   - 좌표는 viewBox(480×300) 단위다. 선은 크기와 상관없이 1px로 그린다.
 -->
 <script lang="ts">
+  import { t } from "#lib/shared/i18n/index.js";
+
   const uid = $props.id();
 
   let paused = $state(false);
@@ -296,8 +298,7 @@
   </div>
   <figcaption class={["flex items-start justify-between gap-4"]}>
     <p class={["max-w-md text-sm text-surface-700-300"]}>
-      작업창에서 아이콘을 고르고 굵기를 정한 뒤 두 번 누르면 슬라이드에 들어갑니다. 크게 늘려도 선이
-      깨지지 않습니다.
+      {t("hero.motion")}
     </p>
     <button
       type="button"
@@ -307,7 +308,7 @@
       ]}
       onclick={() => (paused = !paused)}
     >
-      {paused ? "이어 보기" : "멈추기"}
+      {paused ? t("motion.resume") : t("motion.pause")}
     </button>
   </figcaption>
 </figure>
