@@ -108,23 +108,30 @@ function edgeColor(pixels: Pixels): [number, number, number] {
 
 /**
  * 컬러 그림의 바탕을 투명하게 한다. 가장자리의 색을 바탕색으로 보고, 가장자리에서 시작해 바탕색과 거의 같은 칸만
- * 지운다(flood fill). 그래서 그림 안의 흰 곳과 아주 연한 파스텔 면은 남는다. 지운 곳에 닿은 칸은 바탕색에 가까운
- * 만큼 비쳐 보이게 해 테두리가 하얗게 뜨지 않게 한다. `tolerance`는 채널마다 바탕색과 벌어져도 되는 값이다.
+ * 지운다(flood fill). 그래서 그림 안의 흰 곳과 연한 면은 남는다. `tolerance`는 채널마다 바탕색과 벌어져도 되는 값이다
+ * (그림 모델의 흰 바탕은 가장자리에서 많아야 7쯤 흔들린다, 2026-12-21 시험).
+ *
+ * 지운 곳에서 두 칸 안쪽은 바탕과 그림 테두리가 섞인 색이다(안티에일리어싱). 그대로 두면 어두운 슬라이드에서 흰 테가
+ * 뜬다. 그래서 둘레(5×5) 칸 가운데 바탕과 가장 먼 색을 그림 색으로 보고, 바탕과 벌어진 만큼만 보이게 하고(알파)
+ * 섞인 바탕을 빼 색을 되돌린다.
  */
 export function clearBackground(pixels: Pixels, tolerance = 10): Pixels {
   const { width, height } = pixels;
-  const data = new Uint8ClampedArray(pixels.data);
-  const [red, green, blue] = edgeColor(pixels);
-  const distance = (at: number) =>
-    Math.max(
-      Math.abs(data[at] - red),
-      Math.abs(data[at + 1] - green),
-      Math.abs(data[at + 2] - blue),
+  const source = pixels.data;
+  const data = new Uint8ClampedArray(source);
+  const background = edgeColor(pixels);
+  const distance = (index: number) => {
+    const at = index * 4;
+    return Math.max(
+      Math.abs(source[at] - background[0]),
+      Math.abs(source[at + 1] - background[1]),
+      Math.abs(source[at + 2] - background[2]),
     );
+  };
   const cleared = new Uint8Array(width * height);
   const stack: number[] = [];
   const visit = (index: number) => {
-    if (cleared[index] || distance(index * 4) > tolerance) return;
+    if (cleared[index] || distance(index) > tolerance) return;
     cleared[index] = 1;
     stack.push(index);
   };
@@ -144,23 +151,39 @@ export function clearBackground(pixels: Pixels, tolerance = 10): Pixels {
     if (index >= width) visit(index - width);
     if (index < width * (height - 1)) visit(index + width);
   }
-  /** 이만큼 벌어지면 다 보인다. 그 사이는 벌어진 만큼 비친다. */
-  const feather = 24;
-  for (let index = 0; index < cleared.length; index++) {
-    const at = index * 4;
-    if (cleared[index]) {
-      data[at + 3] = 0;
-      continue;
+  /** 섞인 색으로 보는 두께(칸). */
+  const reach = 2;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const index = y * width + x;
+      const at = index * 4;
+      if (cleared[index]) {
+        data[at + 3] = 0;
+        continue;
+      }
+      let near = false;
+      let far = 0;
+      for (let dy = -reach; dy <= reach; dy++) {
+        const ny = y + dy;
+        if (ny < 0 || ny >= height) continue;
+        for (let dx = -reach; dx <= reach; dx++) {
+          const nx = x + dx;
+          if (nx < 0 || nx >= width) continue;
+          const other = ny * width + nx;
+          if (cleared[other]) near = true;
+          else far = Math.max(far, distance(other));
+        }
+      }
+      if (!near) continue;
+      const own = distance(index);
+      const share =
+        far > tolerance ? Math.min(1, Math.max(0, (own - tolerance) / (far - tolerance))) : 0;
+      data[at + 3] = Math.round(source[at + 3] * share);
+      if (share <= 0) continue;
+      for (let channel = 0; channel < 3; channel++)
+        data[at + channel] =
+          background[channel] + (source[at + channel] - background[channel]) / share;
     }
-    const x = index % width;
-    const touches =
-      (x > 0 && cleared[index - 1]) ||
-      (x < width - 1 && cleared[index + 1]) ||
-      (index >= width && cleared[index - width]) ||
-      (index < width * (height - 1) && cleared[index + width]);
-    if (!touches) continue;
-    const share = Math.min(1, (distance(at) - tolerance) / feather);
-    data[at + 3] = Math.round(data[at + 3] * share);
   }
   return { data, width, height };
 }
