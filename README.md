@@ -239,17 +239,22 @@ vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id 
 
 작업창 맨 위의 만들기 탭에서 주제로 아이콘 8개짜리 세트를 Cloudflare Workers AI로 만든다. 가입은 없다.
 
-- 흐름: 주제 → 글 모델(`@cf/qwen/qwen2.5-coder-32b-instruct`)이 이름 8개를 제안 → 사용자가 고침 → 단색 SVG나 컬러 PNG를
-  고름 → 만들기. 주제와 이름은 먼저 `@cf/meta/llama-guard-3-8b`로 거른다. 그림은 `@cf/black-forest-labs/flux-2-klein-4b`가
-  512px로 칸마다 그리고(같은 seed, 같은 꼬리말), 원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를 직접
-  쓰게 하면 그림이 형편없어 쓰지 않는다.
+- 흐름: 주제 → 글 모델(`@cf/google/gemma-4-26b-a4b-it`, 생각 끔·JSON 스키마)이 그리기 쉬운 사물 이름 8개를 제안
+  → 사용자가 고침 → 단색 SVG나 컬러 PNG를 고름 → 만들기. 주제와 이름은 먼저 `@cf/meta/llama-guard-3-8b`로 거른다. 만들 때
+  글 모델이 이름을 주제 맥락으로 읽어 칸마다 그릴 사물 하나의 영어 묘사와 세트의 팔레트(색 셋)를 준다. 그림은
+  `@cf/black-forest-labs/flux-2-klein-4b`가 512px로 칸마다 그리고(같은 seed, 같은 틀의 프롬프트, 컬러는 같은 팔레트),
+  원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를 직접 쓰게 하면 그림이 형편없어 쓰지 않는다. 모델을
+  고른 근거는 `worker/ai-models.ts` 머리에 있다.
+- 칸 다시 그리기: 만든 작업창은 칸을 골라 다시 그린다(`POST /api/ai/sets/<id>/icons/<n>/redraw`). 칸의 seed를 하나 옮겨
+  그리고, 칸의 판(`tries`)을 올려 그림 주소에 `?v=<판>`을 붙인다.
 - 다듬기는 작업창(브라우저)이 한다. Workers 무료 플랜은 요청마다 CPU 10ms까지인데 512px 그림 하나를 풀어 따는 데만
   10~35ms가 든다. 단색은 imagetracerjs(Unlicense)로 SVG 패스를 따고(Potrace는 GPL이라 쓰지 않는다), 컬러는 가장자리 색과
   이어진 바탕을 지운다. 올라온 SVG는 Worker가 `viewBox`와 `<path d>`만 남겨 다시 쓰고, PNG는 머리(정사각형)를 본다.
 - 넣기: 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 그림(`CoercionType.Image`)으로 넣는다.
 - 공유: 세트는 `/s/<id>`로 누구나 보고, 작업창 만들기 탭의 "공유 주소 붙여 넣기"로 내 AI 세트에 더한다. 공유 페이지에서
   신고하면 `ai_reports`에 남고, 그날 다른 IP 3곳이 신고하면 세트를 내린다(`hidden`).
-- 한도: IP마다 하루(UTC) 5세트, 서비스 전체 하루 `AI_DAILY_SETS`(`wrangler.jsonc`의 `vars`)세트. D1 `ai_usage`에 날짜와
+- 한도: IP마다 하루(UTC) 5세트와 다시 그리기 20칸, 서비스 전체 하루 `AI_DAILY_SETS`(`wrangler.jsonc`의 `vars`)세트와 그
+  두 배 칸의 다시 그리기. 그림 하나가 약 26 neuron이라 세트 하나는 약 230 neuron이다(무료 하루 10,000). D1 `ai_usage`에 날짜와
   함께 해시한 IP로만 센다(비밀 값 `IP_HASH_SALT`를 두면 섞는다). 판단은 `worker/ai-quota.ts` 한곳이라 계정별 한도는 거기에
   더한다. 이름 제안·만들기·신고는 IP마다 1분에 20번(`AI_LIMIT`)이다.
 
