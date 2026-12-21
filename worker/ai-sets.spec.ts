@@ -5,8 +5,8 @@ import { getPlatformProxy } from "wrangler";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
 import type { AiIdeas, AiQuota, AiSet } from "../src/lib/entities/ai-set/model/types.js";
 import { aiModels, type AiRunner } from "./ai-models.js";
-import { perIpDailySets } from "./ai-quota.js";
-import { hideAfterReports } from "./ai-sets.js";
+import { perIpDailyRedraws, perIpDailySets } from "./ai-quota.js";
+import { cellSeed, hideAfterReports } from "./ai-sets.js";
 import worker, { handleApi } from "./index.js";
 
 const origin = "https://munui.xiyo.dev";
@@ -46,9 +46,10 @@ function pngHead(width: number, height: number): Uint8Array {
 }
 const drawn = pngHead(512, 512);
 
-/** 가짜 Workers AI. 막을 낱말이 든 글은 unsafe라 답한다. 부른 모델을 적어 둔다. */
+/** 가짜 Workers AI. 막을 낱말이 든 글은 unsafe라 답한다. 부른 모델과 그림의 seed·프롬프트를 적어 둔다. */
 function fakeAi(blocked = "폭탄") {
   const calls: string[] = [];
+  const drawings: { seed: number; prompt: string }[] = [];
   const ai: AiRunner = {
     async run(model, inputs) {
       calls.push(model);
@@ -57,14 +58,29 @@ function fakeAi(blocked = "폭탄") {
       if (model === aiModels.guard)
         return { response: text.includes(blocked) ? "\n\nunsafe\nS9" : "\n\nsafe" };
       if (model === aiModels.text) {
-        if (text.includes("translate")) return { response: names.map((name) => `${name} icon`) };
-        return { response: `[${names.map((name) => `"${name}"`).join(", ")}]` };
+        // 바인딩은 JSON 답을 객체로 풀어 준다. 이름 제안은 코드 울타리가 붙은 글로 와도 읽는다.
+        const items = names.map((name) => ({ name, object: `${name} icon` }));
+        if (text.includes("Names:"))
+          return { response: { items, palette: "teal, cream and coral" } };
+        return { response: `\`\`\`json\n${JSON.stringify({ items, palette: "x" })}\n\`\`\`` };
       }
-      if (model === aiModels.image) return { image: btoa(String.fromCharCode(...drawn)) };
+      if (model === aiModels.image) {
+        const form = await new Response(
+          (inputs as { multipart: { body: ReadableStream; contentType: string } }).multipart.body,
+          {
+            headers: {
+              "Content-Type": (inputs as { multipart: { contentType: string } }).multipart
+                .contentType,
+            },
+          },
+        ).formData();
+        drawings.push({ seed: Number(form.get("seed")), prompt: form.get("prompt") as string });
+        return { image: btoa(String.fromCharCode(...drawn)) };
+      }
       throw new Error(`모르는 모델 ${model}`);
     },
   };
-  return { ai, calls };
+  return { ai, calls, drawings };
 }
 
 let fake = fakeAi();
@@ -158,12 +174,15 @@ describe("POST /api/ai/sets", () => {
     expect(set).toMatchObject({ topic: "커피 가게", style: "glyph", names, mine: true });
     expect(set.id).toMatch(/^[0-9A-Za-z]{12}$/);
     expect(set.ready).toEqual(Array(8).fill(false));
-    const row = await env.DB.prepare("SELECT owner, subjects FROM ai_sets").first<{
+    expect(set.versions).toEqual(Array(8).fill(0));
+    const row = await env.DB.prepare("SELECT owner, subjects, palette FROM ai_sets").first<{
       owner: string;
       subjects: string;
+      palette: string;
     }>();
     expect(row?.owner).toMatch(/^[0-9a-f]{64}$/);
     expect(JSON.parse(row!.subjects)).toEqual(names.map((name) => `${name} icon`));
+    expect(row?.palette).toBe("teal, cream and coral");
     expect(fake.calls).toEqual([aiModels.guard, aiModels.text]);
   });
 
@@ -204,7 +223,12 @@ describe("POST /api/ai/sets", () => {
     const { results } = await env.DB.prepare("SELECT who FROM ai_usage").run<{ who: string }>();
     expect(results.some((row) => row.who.includes("10.200"))).toBe(false);
     const quota = await call("/api/ai/quota", { ip: from });
-    expect((await quota.json()) as AiQuota).toEqual({ left: 0, limit: perIpDailySets });
+    expect((await quota.json()) as AiQuota).toEqual({
+      left: 0,
+      limit: perIpDailySets,
+      redrawLeft: perIpDailyRedraws,
+      redrawLimit: perIpDailyRedraws,
+    });
   });
 
   it("서비스 전체 한도(AI_DAILY_SETS)에 걸리면 429이고 그 IP의 몫은 되돌린다", async () => {
@@ -285,6 +309,89 @@ describe("칸 그리기와 올리기", () => {
     const icon = await call(path, { client: null });
     expect(icon.headers.get("Content-Type")).toBe("image/png");
     expect(new Uint8Array(await icon.arrayBuffer())).toEqual(pngHead(400, 400));
+  });
+});
+
+describe("칸 다시 그리기", () => {
+  const svg = '<svg viewBox="0 0 10 10"><path d="M0 0 L10 0 L10 10 Z"/></svg>';
+  const redraw = (id: string, index: number, init: { ip?: string; client?: string | null } = {}) =>
+    call(`/api/ai/sets/${id}/icons/${index}/redraw`, { method: "POST", ...init });
+
+  it("만든 작업창만 다시 그리고, 새 seed로 그려 판을 올리고 다 됨 표시를 지운다", async () => {
+    const set = await makeSet("color");
+    const path = `/api/ai/sets/${set.id}/icons/2`;
+    await call(path, { method: "POST" });
+    const put = () =>
+      call(path, {
+        method: "PUT",
+        headers: { "Content-Type": "image/png" },
+        body: pngHead(64, 64),
+      });
+    expect((await put()).status).toBe(204);
+    const seed = await env.DB.prepare("SELECT seed FROM ai_sets").first<number>("seed");
+    expect(fake.drawings.map((drawing) => drawing.seed)).toEqual([seed]);
+    expect(fake.drawings[0].prompt).toContain("teal, cream and coral");
+
+    expect((await redraw(set.id, 2, { client: other })).status).toBe(403);
+    const again = await redraw(set.id, 2);
+    expect(again.status).toBe(200);
+    expect(again.headers.get("X-Munui-Version")).toBe("1");
+    expect(new Uint8Array(await again.arrayBuffer())).toEqual(drawn);
+    expect(fake.drawings.map((drawing) => drawing.seed)).toEqual([seed, cellSeed(seed!, 1)]);
+    const shared: AiSet = await (await call(`/api/ai/sets/${set.id}`)).json();
+    expect(shared.ready[2]).toBe(false);
+    expect(shared.versions).toEqual([0, 0, 1, 0, 0, 0, 0, 0]);
+    // 다듬은 그림을 다시 올린다.
+    expect((await put()).status).toBe(204);
+    expect((await redraw(set.id, 2)).headers.get("X-Munui-Version")).toBe("2");
+    expect((await redraw(set.id, 8)).status).toBe(404);
+    expect((await call(`${path}/redraw`)).status).toBe(405);
+  });
+
+  it(`같은 IP는 하루 ${perIpDailyRedraws}칸까지 다시 그리고, 실패하면 몫을 되돌린다`, async () => {
+    const from = "10.210.0.1";
+    const set = await makeSet("glyph", from);
+    await call(`/api/ai/sets/${set.id}/icons/0`, { method: "POST", ip: from });
+    await call(`/api/ai/sets/${set.id}/icons/0`, {
+      method: "PUT",
+      ip: from,
+      headers: { "Content-Type": "image/svg+xml" },
+      body: svg,
+    });
+    const down = env;
+    env = {
+      ...env,
+      AI: {
+        run: async () => {
+          throw new Error("down");
+        },
+      } as unknown as Ai,
+    };
+    expect((await redraw(set.id, 0, { ip: from })).status).toBe(503);
+    env = down;
+    const left = async () =>
+      ((await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota).redrawLeft;
+    expect(await left()).toBe(perIpDailyRedraws);
+    // 실패한 다시 그리기는 칸을 건드리지 않는다.
+    expect(((await (await call(`/api/ai/sets/${set.id}`)).json()) as AiSet).ready[0]).toBe(true);
+    for (let n = 0; n < perIpDailyRedraws; n++)
+      expect((await redraw(set.id, n % 8, { ip: from })).status).toBe(200);
+    expect(await left()).toBe(0);
+    const over = await redraw(set.id, 1, { ip: from });
+    expect(over.status).toBe(429);
+    expect(((await over.json()) as { error: string }).error).toContain("내일");
+    // 다른 IP는 다시 그린다.
+    expect((await redraw(set.id, 1, { ip: "10.210.0.2" })).status).toBe(200);
+  });
+
+  it("서비스 전체의 다시 그리기는 하루 세트 상한의 두 배 칸까지다", async () => {
+    env = { ...env, AI_DAILY_SETS: "1" as Env["AI_DAILY_SETS"] };
+    const set = await makeSet();
+    expect((await redraw(set.id, 0)).status).toBe(200);
+    expect((await redraw(set.id, 1)).status).toBe(200);
+    const over = await redraw(set.id, 2);
+    expect(over.status).toBe(429);
+    expect(((await over.json()) as { error: string }).error).toContain("무늬 전체");
   });
 });
 

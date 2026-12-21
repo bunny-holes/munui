@@ -107,6 +107,12 @@ export default {
   "option.fill": "채움",
   "option.weight": "굵기",
 
+  // AI 세트의 칸 다시 그리기
+  "aiRedraw.cell": "{name} 다시 그리기",
+  "aiRedraw.busy": "다시 그리는 중…",
+  "aiRedraw.left": "오늘 {left}/{limit}칸",
+  "aiRedraw.fail": "칸을 다시 그리지 못했습니다.",
+
   // 건의
   "suggest.title": "건의하기",
   "suggest.body": "건의 내용",
@@ -436,6 +442,10 @@ export default {
   "apiError.quota_exceeded": "오늘은 세트를 {limit}개까지 만들 수 있습니다. 내일 다시 와 주세요.",
   "apiError.service_quota_exceeded":
     "오늘 무늬 전체에서 만들 수 있는 세트가 다 찼습니다. 내일 다시 와 주세요.",
+  "apiError.redraw_quota_exceeded":
+    "오늘은 칸을 {limit}번까지 다시 그릴 수 있습니다. 내일 다시 와 주세요.",
+  "apiError.service_redraw_quota_exceeded":
+    "오늘 무늬 전체에서 다시 그릴 수 있는 칸이 다 찼습니다. 내일 다시 와 주세요.",
   "apiError.set_not_saved": "세트를 저장하지 못했습니다.",
   "apiError.set_not_found": "없는 세트입니다.",
   "apiError.set_hidden": "신고가 쌓여 내린 세트입니다.",

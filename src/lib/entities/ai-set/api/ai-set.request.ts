@@ -1,6 +1,6 @@
 import { apiErrorOf, t, type MessageKey } from "../../../shared/i18n/index.js";
 import { aiApi, aiIconUrl, clientHeader } from "../lib/ai-set.util.js";
-import type { AiIdeas, AiQuota, AiSet, AiSetDraft, AiStyle } from "../model/types.js";
+import type { AiIdeas, AiQuota, AiRedraw, AiSet, AiSetDraft, AiStyle } from "../model/types.js";
 
 /** 실패 응답을 ApiError로. Worker가 준 오류 코드가 있으면 화면이 지금 언어로 옮긴다. */
 const failure = (response: Response, fallback: MessageKey) => apiErrorOf(response, t(fallback));
@@ -68,6 +68,27 @@ export async function drawAiIcon(
   return response.blob();
 }
 
+/**
+ * 칸 하나를 새 seed로 다시 그려 원본 PNG와 새 판을 받는다. 하루 다시 그리기 몫을 하나 쓴다. 받은 원본은 다듬어 다시
+ * 올린다(uploadAiIcon). 만든 사람만 부른다.
+ */
+export async function redrawAiIcon(
+  id: string,
+  index: number,
+  client: string,
+  fetcher: typeof fetch = fetch,
+): Promise<AiRedraw> {
+  const response = await fetcher(`${aiIconUrl(id, index)}/redraw`, {
+    method: "POST",
+    headers: { [clientHeader]: client },
+  });
+  if (!response.ok) throw await failure(response, "aiRedraw.fail");
+  return {
+    png: await response.blob(),
+    version: Number(response.headers.get("X-Munui-Version")) || 0,
+  };
+}
+
 /** 다듬은 그림을 올린다. 단색은 SVG 글, 컬러는 PNG다. 한 칸에 한 번만 올린다. */
 export async function uploadAiIcon(
   id: string,
@@ -88,24 +109,26 @@ export async function uploadAiIcon(
   if (!response.ok) throw await failure(response, "ai.fail.upload");
 }
 
-/** 다듬은 단색 그림(SVG 글). */
+/** 다듬은 단색 그림(SVG 글). `version`은 칸의 판이다. */
 export async function fetchAiGlyph(
   id: string,
   index: number,
+  version = 0,
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
-  const response = await fetcher(aiIconUrl(id, index));
+  const response = await fetcher(aiIconUrl(id, index, version));
   if (!response.ok) throw await failure(response, "ai.fail.picture");
   return response.text();
 }
 
-/** 다듬은 컬러 그림(PNG). */
+/** 다듬은 컬러 그림(PNG). `version`은 칸의 판이다. */
 export async function fetchAiPicture(
   id: string,
   index: number,
+  version = 0,
   fetcher: typeof fetch = fetch,
 ): Promise<Blob> {
-  const response = await fetcher(aiIconUrl(id, index));
+  const response = await fetcher(aiIconUrl(id, index, version));
   if (!response.ok) throw await failure(response, "ai.fail.picture");
   return response.blob();
 }

@@ -1,6 +1,7 @@
 // AI 아이콘 세트. 주제로 이름을 제안하고(글 모델), 세트를 열고(하루 한도), 칸마다 그림 모델로 그린 원본 PNG를 R2에
 // 둔다. 작업창이 원본을 다듬어(단색은 SVG로 따고, 컬러는 흰 바탕을 지워) 올리면 다시 검사해 저장하고, 공유 주소로 누구나
-// 본다. 주제와 이름은 먼저 Llama Guard로 거른다. 세트를 만든 작업창은 열쇠(SHA-256)로 알아본다.
+// 본다. 주제와 이름은 먼저 Llama Guard로 거른다. 세트를 만든 작업창은 열쇠(SHA-256)로 알아본다. 만든 작업창은 칸 하나를
+// 새 seed로 다시 그릴 수 있다(하루 다시 그리기 한도).
 import {
   aiLimits,
   aiSetSize,
@@ -12,8 +13,15 @@ import {
   pngSize,
 } from "../src/lib/entities/ai-set/lib/ai-set.util.js";
 import type { AiIdeas, AiSet, AiStyle } from "../src/lib/entities/ai-set/model/types.js";
-import { drawImage, imagePrompt, isSafe, runnerOf, suggestNames, toSubjects } from "./ai-models.js";
-import { dayOf, giveBack, keyOf, quotaLeft, requesterOf, takeSet } from "./ai-quota.js";
+import {
+  drawImage,
+  imagePrompt,
+  isSafe,
+  planSubjects,
+  runnerOf,
+  suggestNames,
+} from "./ai-models.js";
+import { dayOf, giveBack, keyOf, quotaLeft, requesterOf, takeRedraw, takeSet } from "./ai-quota.js";
 import { clientOf, fail, json, refused } from "./suggestions.js";
 
 interface Row {
@@ -22,7 +30,11 @@ interface Row {
   style: AiStyle;
   names: string;
   subjects: string;
+  /** 컬러 세트가 칸마다 같이 쓰는 색 셋. 예전 세트는 빈 글이다. */
+  palette: string;
   seed: number;
+  /** 칸마다 다시 그린 횟수(JSON 수 배열). */
+  tries: string;
   owner: string;
   ready: number;
   hidden: number;
@@ -47,6 +59,28 @@ function objectKey(id: string, index: number, kind: "raw" | AiStyle): string {
   return `sets/${id}/${index}.${kind === "glyph" ? "svg" : "png"}`;
 }
 
+/** 칸마다 다시 그린 횟수. 읽지 못하면 0이다. */
+function triesOf(row: Row): number[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(row.tries);
+  } catch {
+    parsed = null;
+  }
+  return Array.from({ length: aiSetSize }, (_, index) => {
+    const value = Array.isArray(parsed) ? Number(parsed[index]) : 0;
+    return Number.isInteger(value) && value > 0 ? value : 0;
+  });
+}
+
+/**
+ * 칸의 그림 seed. 처음에는 세트의 seed이고, 다시 그릴 때마다 하나씩 옮긴 seed다. seed가 가깝다고 그림이 닮지는
+ * 않지만, 칸과 횟수만 알면 같은 그림을 다시 얻을 수 있다. 세트의 고른 모양은 같은 틀의 프롬프트와 팔레트가 맡는다.
+ */
+export function cellSeed(seed: number, tries: number): number {
+  return (seed + tries) % 2_147_483_647;
+}
+
 function toSet(row: Row, client: string | null): AiSet {
   return {
     id: row.id,
@@ -54,6 +88,7 @@ function toSet(row: Row, client: string | null): AiSet {
     style: row.style,
     names: JSON.parse(row.names) as string[],
     ready: Array.from({ length: aiSetSize }, (_, index) => (row.ready & (1 << index)) !== 0),
+    versions: triesOf(row),
     createdAt: row.created_at,
     mine: client !== null && client === row.owner,
   };
@@ -136,10 +171,10 @@ async function create(request: Request, env: Env): Promise<Response> {
 
   const { topic, names, style } = draft.value;
   const ai = runnerOf(env);
-  let subjects: string[];
+  let plan: Awaited<ReturnType<typeof planSubjects>>;
   try {
     if (!(await isSafe(ai, `${topic}\n${names.join(", ")}`))) return unsafe();
-    subjects = await toSubjects(ai, topic, names);
+    plan = await planSubjects(ai, topic, names);
   } catch {
     return busy();
   }
@@ -149,15 +184,16 @@ async function create(request: Request, env: Env): Promise<Response> {
   if (!quota.ok) return refused(429, quota);
   try {
     const row = await env.DB.prepare(
-      `INSERT INTO ai_sets (id, topic, style, names, subjects, seed, owner)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) RETURNING *`,
+      `INSERT INTO ai_sets (id, topic, style, names, subjects, palette, seed, owner)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) RETURNING *`,
     )
       .bind(
         newId(),
         topic,
         style,
         JSON.stringify(names),
-        JSON.stringify(subjects),
+        JSON.stringify(plan.subjects),
+        plan.palette,
         newSeed(),
         owner,
       )
@@ -218,15 +254,59 @@ async function draw(env: Env, row: Row, index: number): Promise<Response> {
   const headers = { "Content-Type": "image/png", "Cache-Control": "no-store" };
   const saved = await env.AI_ICONS.get(key);
   if (saved) return new Response(saved.body, { headers });
-  const subjects = JSON.parse(row.subjects) as string[];
   let png: Uint8Array;
   try {
-    png = await drawImage(runnerOf(env), imagePrompt(subjects[index], row.style), row.seed);
+    png = await drawCell(env, row, index, triesOf(row)[index]);
   } catch {
     return busy();
   }
   await env.AI_ICONS.put(key, png, { httpMetadata: { contentType: "image/png" } });
   return new Response(png, { headers });
+}
+
+/** 칸 하나를 그 칸의 seed로 그린다. */
+function drawCell(env: Env, row: Row, index: number, tries: number): Promise<Uint8Array> {
+  const subjects = JSON.parse(row.subjects) as string[];
+  return drawImage(
+    runnerOf(env),
+    imagePrompt(subjects[index], row.style, row.palette),
+    cellSeed(row.seed, tries),
+  );
+}
+
+/**
+ * `POST …/icons/<n>/redraw`: 칸 하나를 새 seed로 다시 그린다. 하루 다시 그리기 몫을 하나 쓰고, 원본을 바꾸고, 칸의
+ * 판을 올리고 다 됨 표시를 지운다. 작업창이 받은 원본을 다듬어 다시 올린다(PUT). 그리다 실패하면 몫을 되돌리고 칸은
+ * 그대로 둔다. 새 판은 `X-Munui-Version` 머리에 싣는다.
+ */
+async function redraw(request: Request, env: Env, row: Row, index: number): Promise<Response> {
+  const requester = requesterOf(request);
+  const quota = await takeRedraw(env, requester);
+  if (!quota.ok) return refused(429, quota);
+  const tries = triesOf(row)[index] + 1;
+  let png: Uint8Array;
+  try {
+    png = await drawCell(env, row, index, tries);
+  } catch {
+    await giveBack(env, requester, "redraws");
+    return busy();
+  }
+  await env.AI_ICONS.put(objectKey(row.id, index, "raw"), png, {
+    httpMetadata: { contentType: "image/png" },
+  });
+  await env.DB.prepare(
+    `UPDATE ai_sets SET tries = json_set(tries, ?1, ?2), ready = ready & ~?3
+     WHERE id = ?4`,
+  )
+    .bind(`$[${index}]`, tries, 1 << index, row.id)
+    .run();
+  return new Response(png, {
+    headers: {
+      "Content-Type": "image/png",
+      "Cache-Control": "no-store",
+      "X-Munui-Version": String(tries),
+    },
+  });
 }
 
 /** `PUT …/icons/<n>`: 작업창이 다듬은 그림을 검사해 저장한다. 칸마다 한 번만 받는다. */
@@ -261,7 +341,7 @@ async function upload(request: Request, env: Env, row: Row, index: number): Prom
   return new Response(null, { status: 204 });
 }
 
-const setPath = /^\/api\/ai\/sets\/([0-9A-Za-z]{12})(?:\/(report|icons\/(\d+)))?$/;
+const setPath = /^\/api\/ai\/sets\/([0-9A-Za-z]{12})(?:\/(report|icons\/(\d+)(\/redraw)?))?$/;
 
 /** `/api/ai/*`를 받는다. */
 export async function handleAi(request: Request, env: Env): Promise<Response> {
@@ -282,7 +362,7 @@ export async function handleAi(request: Request, env: Env): Promise<Response> {
 
   const match = setPath.exec(pathname);
   if (!match) return fail(404, "not_found");
-  const [, id, part, at] = match;
+  const [, id, part, at, again] = match;
   const index = at === undefined ? -1 : Number(at);
   if (part?.startsWith("icons") && !(index >= 0 && index < aiSetSize))
     return fail(404, "icon_not_found");
@@ -303,9 +383,15 @@ export async function handleAi(request: Request, env: Env): Promise<Response> {
     if (method !== "POST") return methods("POST");
     return report(request, env, row);
   }
-  if (read) return icon(env, row, index);
-  if (method !== "POST" && method !== "PUT") return methods("GET, POST, PUT");
-  // 그리기와 올리기는 만든 작업창만 한다.
+  if (again) {
+    if (method !== "POST") return methods("POST");
+  } else {
+    if (read) return icon(env, row, index);
+    if (method !== "POST" && method !== "PUT") return methods("GET, POST, PUT");
+  }
+  // 그리기와 다시 그리기, 올리기는 만든 작업창만 한다.
   if ((await clientOf(request)) !== row.owner) return fail(403, "not_owner");
+  // 다시 그리기는 하루 몫(ai-quota.ts)이 막으므로 분당 요청 수 제한을 따로 두지 않는다(칸 그리기와 같다).
+  if (again) return redraw(request, env, row, index);
   return method === "POST" ? draw(env, row, index) : upload(request, env, row, index);
 }

@@ -1,4 +1,12 @@
-export type { AiIdeas, AiQuota, AiSet, AiSetDraft, AiStyle, SavedAiSet } from "./model/types.js";
+export type {
+  AiIdeas,
+  AiQuota,
+  AiRedraw,
+  AiSet,
+  AiSetDraft,
+  AiStyle,
+  SavedAiSet,
+} from "./model/types.js";
 export {
   createAiSet,
   drawAiIcon,
@@ -7,6 +15,7 @@ export {
   fetchAiQuota,
   fetchAiSet,
   fetchIdeas,
+  redrawAiIcon,
   reportAiSet,
   uploadAiIcon,
 } from "./api/ai-set.request.js";

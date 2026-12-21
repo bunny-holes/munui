@@ -71,9 +71,10 @@ export function aiShareUrl(origin: string, id: string): string {
   return `${origin}/s/${id}`;
 }
 
-/** 칸 하나의 다듬은 그림 주소. 단색은 SVG, 컬러는 PNG가 온다. */
-export function aiIconUrl(id: string, index: number): string {
-  return `${aiApi}/sets/${id}/icons/${index}`;
+/** 칸 하나의 다듬은 그림 주소. 단색은 SVG, 컬러는 PNG가 온다. 다시 그린 칸은 판(`?v=`)을 붙여 캐시를 피한다. */
+export function aiIconUrl(id: string, index: number, version = 0): string {
+  const url = `${aiApi}/sets/${id}/icons/${index}`;
+  return version > 0 ? `${url}?v=${version}` : url;
 }
 
 /** 패스 데이터에 들어갈 수 있는 글자: 명령, 수, 구분. 다른 것이 있으면 받지 않는다. */

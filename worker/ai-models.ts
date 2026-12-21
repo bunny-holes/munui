@@ -1,12 +1,19 @@
-// Workers AI 부르기: 안전 검사, 이름 제안, 그림 모델에 줄 영어 낱말, 그림. 모델 이름과 프롬프트를 여기에 모은다.
+// Workers AI 부르기: 안전 검사, 이름 제안, 그림 모델에 줄 영어 묘사, 그림. 모델 이름과 프롬프트를 여기에 모은다.
 // 글 모델이 SVG를 직접 쓰게 하면 그림이 형편없어(2026-12 사전 시험) 그림은 늘 그림 모델이 그린다.
+//
+// 글 모델 고르기(2026-12-21 시험, 주제 7개 × 이름 8개): qwen2.5-coder-32b는 "물뿌리개"를 spray bottle로, "코펠"을
+// 엉뚱한 칸으로 밀어 옮겼고, 이름 제안에 "자이로스코프"(캠핑)·"손님"처럼 그리기 어려운 것을 냈다. gemma-4-26b-a4b-it는
+// 주제를 맥락으로 읽어 모두 맞게 옮기고(화분 → 꽃 화분, 코펠 → 캠핑 냄비) 호출 하나가 5~9 neuron으로 가장 쌌다.
+// gpt-oss-120b도 맞았지만 50~80 neuron에 10~25초, gpt-oss-20b와 llama-3.3-70b는 군데군데 틀렸고(침낭 → inflatable,
+// 코펠 → coffee cup), qwen3.8-27b는 80~90 neuron에 "카페테리어"를 잎사귀로 옮겼다. gemma는 생각(thinking)을 끄고
+// JSON 스키마로 답을 받는다.
 import { aiImageSize, aiLimits, aiSetSize } from "../src/lib/entities/ai-set/lib/ai-set.util.js";
 import type { AiStyle } from "../src/lib/entities/ai-set/model/types.js";
 
 /** 쓰는 모델. 모두 Workers 무료 플랜에서 된다. */
 export const aiModels = {
   guard: "@cf/meta/llama-guard-3-8b",
-  text: "@cf/qwen/qwen2.5-coder-32b-instruct",
+  text: "@cf/google/gemma-4-26b-a4b-it",
   image: "@cf/black-forest-labs/flux-2-klein-4b",
 } as const;
 
@@ -28,21 +35,6 @@ function answerOf(result: unknown): unknown {
   return value?.response ?? value?.choices?.[0]?.message?.content ?? null;
 }
 
-/** 답에서 JSON 배열을 꺼낸다. 앞뒤 말이나 코드 울타리가 붙어 와도 읽는다. */
-export function jsonArrayOf(answer: unknown): unknown[] | null {
-  if (Array.isArray(answer)) return answer;
-  if (typeof answer !== "string") return null;
-  const start = answer.indexOf("[");
-  const end = answer.lastIndexOf("]");
-  if (start < 0 || end <= start) return null;
-  try {
-    const parsed: unknown = JSON.parse(answer.slice(start, end + 1));
-    return Array.isArray(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
 /** Llama Guard에 물어 안전하면 true. 답이 "unsafe"로 시작하거나 읽지 못하면 false(막는 쪽)다. */
 export async function isSafe(ai: AiRunner, text: string): Promise<boolean> {
   const result = await ai.run(aiModels.guard, { messages: [{ role: "user", content: text }] });
@@ -62,72 +54,145 @@ function oneLine(value: unknown, max: number): string {
     .trim();
 }
 
-/** 주제로 아이콘 이름 8개를 제안받는다. 모자라면 빈 이름으로 채워 사용자가 적게 한다. */
-export async function suggestNames(ai: AiRunner, topic: string): Promise<string[]> {
+/** 글 모델이 돌려주는 줄: 사용자 말로 된 이름과, 그릴 사물의 영어 묘사. */
+interface Item {
+  name: string;
+  object: string;
+}
+
+/** 글 모델의 답: 줄들과, 세트 전체에 쓸 컬러 팔레트(영어 색 이름 셋). */
+export interface Plan {
+  items: Item[];
+  palette: string;
+}
+
+const planSchema = {
+  type: "object",
+  properties: {
+    items: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { name: { type: "string" }, object: { type: "string" } },
+        required: ["name", "object"],
+      },
+    },
+    palette: { type: "string" },
+  },
+  required: ["items", "palette"],
+} as const;
+
+/** 답에서 `{ items, palette }`를 꺼낸다. 바인딩이 미리 풀어 준 객체도, 코드 울타리가 붙은 글도 읽는다. */
+export function planOf(answer: unknown): Plan {
+  let value = answer;
+  if (typeof value === "string") {
+    const start = value.indexOf("{");
+    const end = value.lastIndexOf("}");
+    try {
+      value = start >= 0 && end > start ? JSON.parse(value.slice(start, end + 1)) : null;
+    } catch {
+      value = null;
+    }
+  }
+  const plan = (typeof value === "object" && value ? value : {}) as {
+    items?: unknown;
+    palette?: unknown;
+  };
+  const items = Array.isArray(plan.items) ? plan.items : [];
+  return {
+    items: items.map((item) => {
+      const row = (typeof item === "object" && item ? item : {}) as {
+        name?: unknown;
+        object?: unknown;
+      };
+      return { name: oneLine(row.name, aiLimits.name), object: oneLine(row.object, 80) };
+    }),
+    palette: oneLine(plan.palette, 60),
+  };
+}
+
+/** 글 모델에 묻는다. 생각을 끄고 JSON 스키마로 답하게 해 빠르고 싸다. */
+async function ask(ai: AiRunner, system: string, user: string): Promise<Plan> {
   const result = await ai.run(aiModels.text, {
     messages: [
-      {
-        role: "system",
-        content:
-          "You plan icon sets. Reply with a JSON array of strings only, no explanation, no code fences.",
-      },
-      {
-        role: "user",
-        content: `Topic: "${topic}". Suggest ${aiSetSize} distinct, concrete, easy-to-draw icons for this topic. Write each name in the same language as the topic (Korean if the topic is Korean), at most 12 characters, without numbering.`,
-      },
+      { role: "system", content: system },
+      { role: "user", content: user },
     ],
-    max_tokens: 300,
+    max_tokens: 800,
+    temperature: 0.2,
+    chat_template_kwargs: { enable_thinking: false },
+    response_format: { type: "json_schema", json_schema: planSchema },
   });
-  const names = (jsonArrayOf(answerOf(result)) ?? [])
-    .map((item) =>
-      oneLine(
-        typeof item === "object" && item ? (item as { name?: unknown }).name : item,
-        aiLimits.name,
-      ),
-    )
-    .filter(Boolean);
+  return planOf(answerOf(result));
+}
+
+/** 그리기 쉬운 사물을 고르는 기준. 이름 제안과 영어 묘사가 같이 쓴다. */
+const drawable =
+  "one concrete physical object that reads clearly as a small flat icon: a tool, item, device, vehicle, food, plant or building part with a distinctive outline";
+
+/** 주제로 아이콘 이름 8개를 제안받는다. 모자라면 빈 이름으로 채워 사용자가 적게 한다. */
+export async function suggestNames(ai: AiRunner, topic: string): Promise<string[]> {
+  const { items } = await ask(
+    ai,
+    `You plan icon sets for slides. Given a topic, suggest ${aiSetSize} icons. Each icon must be ${drawable}. Avoid people, body parts, actions, feelings, abstract ideas, places, whole scenes, and things that are mostly text (signs, menus, documents with writing). No two icons may be the same kind of object, and their shapes should differ clearly. Write each name in the language of the topic text (English for an English topic, Korean for a Korean topic, Japanese for a Japanese topic), short (at most 12 characters), no numbering. Also give the English object to draw in 3 to 8 words, and a palette of 3 color names for the set.`,
+    `Topic: ${JSON.stringify(topic)}`,
+  );
+  const names = items.map((item) => item.name).filter(Boolean);
   const unique = [...new Set(names)].slice(0, aiSetSize);
   return [...unique, ...Array<string>(aiSetSize - unique.length).fill("")];
 }
 
+/** 세트를 그릴 계획: 칸마다 그림 모델에 줄 영어 묘사와, 컬러 세트가 같이 쓸 팔레트(없으면 빈 글). */
+export interface SubjectPlan {
+  subjects: string[];
+  palette: string;
+}
+
 /**
- * 그림 모델에 줄 영어 낱말. 사용자가 고친 이름을 한 번에 옮긴다. 답을 읽지 못하거나 수가 맞지 않으면 이름을 그대로
- * 쓴다(그림 모델은 한국어도 어느 정도 읽는다).
+ * 그림 모델에 줄 영어 묘사. 사용자가 고친 이름을 주제와 함께 한 번에 옮긴다: 이름을 낱말 그대로 옮기지 않고, 주제
+ * 안에서 그 이름을 가장 잘 보여 주는 사물 하나를 짧게 묘사하게 한다(정원의 "화분"은 요리 냄비가 아니라 꽃 화분).
+ * 같은 답에서 주제에 맞는 색 셋(팔레트)을 받아 컬러 세트의 칸마다 같이 넣는다: 칸마다 색이 제각각이던 것이 한 벌로
+ * 모였다(2026-12-21 시험). 답을 읽지 못하거나 수가 맞지 않으면 이름을 그대로 쓴다(그림 모델은 한국어도 어느 정도
+ * 읽는다).
  */
-export async function toSubjects(ai: AiRunner, topic: string, names: string[]): Promise<string[]> {
+export async function planSubjects(
+  ai: AiRunner,
+  topic: string,
+  names: string[],
+): Promise<SubjectPlan> {
   try {
-    const result = await ai.run(aiModels.text, {
-      messages: [
-        {
-          role: "system",
-          content:
-            "You translate icon names into short English prompts for an image model. Reply with a JSON array of strings only.",
-        },
-        {
-          role: "user",
-          content: `Icon set topic: "${topic}". For each icon name below, write a short English noun phrase (2 to 5 words) naming one concrete object to draw. Keep the same order and count (${names.length}).\n${JSON.stringify(names)}`,
-        },
-      ],
-      max_tokens: 400,
-    });
-    const subjects = (jsonArrayOf(answerOf(result)) ?? []).map((item) => oneLine(item, 60));
-    if (subjects.length === names.length && subjects.every(Boolean)) return subjects;
+    const { items, palette } = await ask(
+      ai,
+      `You write image prompts for an icon generator. The user gives a topic and icon names written in any language. Read each name in the context of the topic and decide the single ${drawable} that best shows it (for example, in a gardening topic "화분" is a potted plant in a flower pot, not a cooking pot). If a name is abstract, a place, a person or an action, pick the one object people use as its symbol. For each name write a short English description of that one object, 2 to 8 words: start with its plain common English name (such as "croissant" or "stethoscope"), then add at most a few words about its most recognizable shape or part. Do not mention faces, text, letters, backgrounds, scenes or several objects. Keep the names in the same order. Also choose one harmonious palette of 3 color names that suits the topic, for drawing every icon of the set in color (for example "teal, soft white and coral red").`,
+      `Topic: ${JSON.stringify(topic)}\nNames: ${JSON.stringify(names)}`,
+    );
+    const subjects = items.map((item) => item.object);
+    if (subjects.length === names.length && subjects.every(Boolean)) return { subjects, palette };
   } catch {
     // 옮기지 못하면 이름을 그대로 쓴다.
   }
-  return names.map((name) => oneLine(name, 60));
+  return { subjects: names.map((name) => oneLine(name, 60)), palette: "" };
 }
 
-/** 갈래마다 같은 꼬리말을 붙여, 같은 seed로 그리면 세트가 고르게 나온다. */
-const styleTails: Record<AiStyle, string> = {
-  glyph:
-    "simple solid black glyph icon, bold flat silhouette, pure black shape on pure white background, no shading, no gradient, no text, centered, thick shapes, minimal detail, icon set style",
-  color:
-    "flat minimal icon, soft pastel colors, plain white background, no text, centered, consistent icon set style",
+/**
+ * 갈래마다 같은 틀에 넣어, 같은 seed로 그리면 세트가 고르게 나온다(2026-12-21 시험, 주제 3개 × 후보 프롬프트).
+ * 단색: 예전 꼬리말은 청진기·체온계·주사기를 가는 선으로 그렸다. "도로 표지판 같은 굵은 그림 문자"로 부르니 선이 굵고
+ * 부품이 큰 덩어리로 줄었다. 컬러: "soft pastel"은 바탕과 거의 같은 색이 나와 바탕을 지우면 흐릿했다. 진한 테두리와
+ * 맑은 면 색을 부르니 슬라이드에서도 또렷하다("vibrant"만 주면 빨강·파랑이 튀어 세트가 들쭉날쭉했다). 팔레트가 있으면
+ * 칸마다 같은 색 셋으로 그리게 한다.
+ *
+ * 첫 칸 그림을 참고 그림(input_image_0)으로 넣어 세트를 맞추는 것도 시험했지만, 색은 고르게 모였으나 컬러 48칸 중
+ * 2칸이 참고 그림의 사물을 그대로 그렸고(장갑 자리에 화분) 단색은 선이 오히려 가늘어져 쓰지 않는다.
+ */
+const styleFrames: Record<AiStyle, (subject: string, palette: string) => string> = {
+  glyph: (subject) =>
+    `bold solid black pictogram of ${subject}, heavy filled silhouette like a road sign symbol, all strokes very thick, simplified to a few big shapes, no thin lines, no tiny parts, pure black on pure white, centered, no text, no shading, consistent icon set style`,
+  color: (subject, palette) =>
+    `${subject} as a flat color icon, ${palette ? `limited palette of ${palette}, ` : ""}bold rich colors (not pale, not washed out), thick dark outline, solid flat fills, simple chunky shapes, plain white background, centered, no text, no shadow, consistent icon set style`,
 };
 
-export function imagePrompt(subject: string, style: AiStyle): string {
-  return `${subject}, ${styleTails[style]}`;
+export function imagePrompt(subject: string, style: AiStyle, palette = ""): string {
+  return styleFrames[style](subject, palette);
 }
 
 /** 그림 모델로 512px PNG를 그린다. 입력은 multipart form이고 답은 base64 PNG다. */

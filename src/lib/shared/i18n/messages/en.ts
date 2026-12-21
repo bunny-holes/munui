@@ -125,6 +125,12 @@ export default {
   "setTitle.flag": "Flag Icons (rectangular flags)",
   "setTitle.flagpack": "Flagpack (flags)",
 
+  // AI set: redraw one cell
+  "aiRedraw.cell": "Redraw {name}",
+  "aiRedraw.busy": "Redrawing…",
+  "aiRedraw.left": "{left}/{limit} left today",
+  "aiRedraw.fail": "Couldn't redraw the icon.",
+
   "suggest.title": "Send feedback",
   "suggest.body": "Feedback",
   "suggest.placeholder": "Tell us about features you want, things that bother you, or bugs.",
@@ -451,6 +457,10 @@ export default {
   "apiError.quota_exceeded": "You can make up to {limit} sets a day. Please come back tomorrow.",
   "apiError.service_quota_exceeded":
     "munui has reached today's limit of sets for all users. Please come back tomorrow.",
+  "apiError.redraw_quota_exceeded":
+    "You can redraw up to {limit} icons a day. Please come back tomorrow.",
+  "apiError.service_redraw_quota_exceeded":
+    "munui has reached today's limit of redraws for all users. Please come back tomorrow.",
   "apiError.set_not_saved": "Could not save the set.",
   "apiError.set_not_found": "This set does not exist.",
   "apiError.set_hidden": "This set was taken down after reports.",

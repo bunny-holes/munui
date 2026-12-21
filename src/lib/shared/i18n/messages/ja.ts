@@ -124,6 +124,12 @@ export default {
   "setTitle.flag": "Flag Icons（長方形の国旗）",
   "setTitle.flagpack": "Flagpack（国旗）",
 
+  // AI セット: マスを描き直す
+  "aiRedraw.cell": "{name}を描き直す",
+  "aiRedraw.busy": "描き直し中…",
+  "aiRedraw.left": "今日あと {left}/{limit}",
+  "aiRedraw.fail": "マスを描き直せませんでした。",
+
   "suggest.title": "要望を送る",
   "suggest.body": "要望の内容",
   "suggest.placeholder": "ほしい機能、不便な点、不具合を書いてください。",
@@ -444,6 +450,10 @@ export default {
   "apiError.quota_exceeded": "今日作成できるセットは{limit}個までです。明日またお越しください。",
   "apiError.service_quota_exceeded":
     "今日 munui 全体で作成できるセットの上限に達しました。明日またお越しください。",
+  "apiError.redraw_quota_exceeded":
+    "今日描き直せるマスは{limit}回までです。明日またお越しください。",
+  "apiError.service_redraw_quota_exceeded":
+    "今日 munui 全体で描き直せるマスの上限に達しました。明日またお越しください。",
   "apiError.set_not_saved": "セットを保存できませんでした。",
   "apiError.set_not_found": "このセットはありません。",
   "apiError.set_hidden": "通報が重なったため公開を停止したセットです。",

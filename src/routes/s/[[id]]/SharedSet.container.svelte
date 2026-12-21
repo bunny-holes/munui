@@ -38,7 +38,7 @@
     if (!set) return;
     error = null;
     try {
-      await navigator.clipboard.writeText(await fetchAiGlyph(set.id, index));
+      await navigator.clipboard.writeText(await fetchAiGlyph(set.id, index, set.versions[index]));
       copied = index;
       setTimeout(() => (copied = null), 1200);
     } catch (caught) {

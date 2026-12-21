@@ -92,6 +92,8 @@
   canMake={maker.canMake}
   reported={maker.reported}
   linkCopied={maker.linkCopied}
+  redrawing={maker.redrawing}
+  canRedraw={maker.canRedraw}
   {cellUrl}
   {look}
   {preview}
@@ -111,6 +113,7 @@
   onSelect={maker.select}
   onPick={pick}
   onRetry={maker.retry}
+  onRedraw={maker.redraw}
   onReport={maker.report}
   onCopyLink={() => maker.copyLink(location.origin)}
   onLook={(change) => (look = { ...look, ...change })}

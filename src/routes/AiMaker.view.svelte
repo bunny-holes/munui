@@ -25,6 +25,9 @@
     canMake: boolean;
     reported: boolean;
     linkCopied: boolean;
+    /** 다시 그리는 칸. */
+    redrawing: number | null;
+    canRedraw: boolean;
     /** 칸의 그림 주소. 아직 없으면 빈 그림. */
     cellUrl: (index: number) => string;
     look: IconLook;
@@ -46,6 +49,7 @@
     onSelect: (index: number) => void;
     onPick: (index: number) => void;
     onRetry: () => void;
+    onRedraw: (index: number) => void;
     onReport: (reason: string) => void;
     onCopyLink: () => void;
     onLook: (change: Partial<IconLook>) => void;
@@ -68,6 +72,8 @@
     canMake,
     reported,
     linkCopied,
+    redrawing,
+    canRedraw,
     cellUrl,
     look,
     preview,
@@ -87,6 +93,7 @@
     onSelect,
     onPick,
     onRetry,
+    onRedraw,
     onReport,
     onCopyLink,
     onLook,
@@ -229,7 +236,30 @@
         fixedColor={current.style === "color"}
         label={cellLabel}
       />
-      {#if done < cells.length && failed.length === 0}
+      {#if current.mine && selected !== null}
+        <div class={["flex h-10 items-stretch border-y border-surface-200-800"]}>
+          <button
+            type="button"
+            class={[button, "min-w-0 flex-1 justify-start hover:bg-surface-100-900"]}
+            disabled={!canRedraw}
+            onclick={() => selected !== null && onRedraw(selected)}
+          >
+            <span class={["truncate"]}
+              >{redrawing === selected
+                ? t("aiRedraw.busy")
+                : t("aiRedraw.cell", { name: current.names[selected] })}</span
+            >
+          </button>
+          {#if quota}
+            <span
+              class={[
+                "flex shrink-0 items-center border-l border-surface-200-800 px-3 text-xs text-surface-700-300 tabular-nums",
+              ]}>{t("aiRedraw.left", { left: quota.redrawLeft, limit: quota.redrawLimit })}</span
+            >
+          {/if}
+        </div>
+      {/if}
+      {#if done < cells.length && failed.length === 0 && redrawing === null}
         <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
           {t("ai.drawing")}
         </p>

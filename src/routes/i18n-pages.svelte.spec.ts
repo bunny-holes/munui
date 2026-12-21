@@ -19,6 +19,7 @@ const aiSet: AiSet = {
   names,
   // 그린 칸이 있으면 그림을 개발 서버의 /api에서 받으려 하므로 모두 아직 없는 칸으로 둔다.
   ready: Array(8).fill(false),
+  versions: Array(8).fill(0),
   createdAt: "2026-12-21T00:00:00Z",
   mine: false,
 };
@@ -28,7 +29,7 @@ function maker() {
     topic: "",
     names: Array(8).fill(""),
     style: "glyph",
-    quota: { left: 3, limit: 5 },
+    quota: { left: 3, limit: 5, redrawLeft: 20, redrawLimit: 20 },
     busy: null,
     error: null,
     saved: [],
@@ -39,6 +40,8 @@ function maker() {
     canMake: false,
     reported: false,
     linkCopied: false,
+    redrawing: null,
+    canRedraw: false,
     cellUrl: () => "",
     look: { color: "#1f1f1f", background: "none", backgroundColor: "#ffffff" },
     preview: null,
@@ -58,6 +61,7 @@ function maker() {
     onSelect: vi.fn(),
     onPick: vi.fn(),
     onRetry: vi.fn(),
+    onRedraw: vi.fn(),
     onReport: vi.fn(),
     onCopyLink: vi.fn(),
     onLook: vi.fn(),

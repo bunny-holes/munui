@@ -58,7 +58,7 @@
               <div class={["flex aspect-square items-center justify-center"]}>
                 {#if set.ready[index]}
                   <img
-                    src={aiIconUrl(set.id, index)}
+                    src={aiIconUrl(set.id, index, set.versions[index])}
                     alt={name}
                     class={[
                       "aspect-square w-1/2",
@@ -88,7 +88,7 @@
                       class={[
                         "flex shrink-0 items-center border-l border-surface-200-800 px-2 text-xs hover:bg-surface-100-900",
                       ]}
-                      href={aiIconUrl(set.id, index)}
+                      href={aiIconUrl(set.id, index, set.versions[index])}
                       download={`${name}.png`}>{t("shared.downloadPng")}</a
                     >
                   {/if}
