@@ -75,20 +75,18 @@ afterEach(async () => {
 describe("AI 만들기와 작업창 탭", () => {
   it("한국어가 원본이다", async () => {
     await maker();
-    await expect
-      .element(page.getByRole("heading", { name: "AI 아이콘 세트 만들기" }))
-      .toBeVisible();
-    await expect.element(page.getByText("오늘 그림 3/40장 남음")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "만들기 · 8장" })).toBeInTheDocument();
-    // 남은 장수가 세트 하나에 모자라면 그렇다고 알린다.
-    await expect.element(page.getByText(/오늘 남은 그림이 3장이라/)).toBeVisible();
+    await expect.element(page.getByPlaceholder("주제 (예: 커피 가게, 캠핑, 회계)")).toBeVisible();
+    expect(page.getByTitle("오늘 그림 3/40장 남음").element().textContent).toMatch(/3\/40/);
+    const make = page.getByRole("button", { name: "만들기 · 8장" });
+    await expect.element(make).toBeDisabled();
+    // 남은 장수가 세트 하나에 모자라면 그 까닭을 만들기 심볼의 툴팁에 둔다.
+    expect(make.element().getAttribute("title")).toMatch(/오늘 남은 그림이 3장이라/);
   });
 
   it("영어로 바꾸면 폼과 남은 수가 영어다", async () => {
     await setLocale("en-US");
     await maker();
-    await expect.element(page.getByRole("heading", { name: "Make an AI icon set" })).toBeVisible();
-    await expect.element(page.getByText("3/40 pictures left today")).toBeVisible();
+    await expect.element(page.getByTitle("3/40 pictures left today")).toBeVisible();
     await expect
       .element(page.getByPlaceholder("Topic (e.g. coffee shop, camping, accounting)"))
       .toBeVisible();
@@ -126,8 +124,8 @@ describe("작업창 밖 페이지", () => {
     await expect
       .element(page.getByRole("button", { name: "munui の作業ウィンドウの一覧に追加" }))
       .toBeVisible();
-    await expect.element(page.getByText("このセットを通報する")).toBeVisible();
-    expect(page.getByText("まだありません").elements()).toHaveLength(8);
+    await expect.element(page.getByTitle("このセットを通報する")).toBeVisible();
+    expect(page.getByRole("img", { name: "まだありません" }).elements()).toHaveLength(8);
   });
 
   it("건의 페이지가 영어로 보인다", async () => {

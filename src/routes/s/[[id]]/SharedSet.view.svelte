@@ -1,8 +1,9 @@
-<!-- @component 공유 AI 세트: 주제와 아이콘 8개, 칸마다 복사(단색 SVG)나 받기(컬러 PNG), 작업창 목록에 넣기, 신고. -->
+<!-- @component 공유 AI 세트: 주제와 아이콘 8개, 칸마다 복사(단색 SVG)나 받기(컬러 PNG), 작업창 목록에 넣기, 신고. 단추는 심볼이고 뜻은 툴팁에 둔다. 주제, 이름, 공유 주소 같은 정보는 글로 둔다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { aiIconUrl, aiLimits, type AiSet } from "#lib/entities/ai-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
+  import Glyph from "../../Glyph.view.svelte";
 
   type Props = {
     set: AiSet | null;
@@ -25,6 +26,10 @@
   let reason = $state("");
   const button =
     "flex h-10 items-center justify-center px-3 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
+  /** 칸 이름 옆의 네모난 심볼 단추. */
+  const square =
+    "flex w-9 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const styleName = $derived(set ? t(set.style === "glyph" ? "ai.glyph" : "ai.color") : "");
 </script>
 
 <div class={["min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
@@ -42,11 +47,12 @@
       <section aria-labelledby="set-title" class={["flex flex-col"]}>
         <div class={["flex items-baseline justify-between gap-2 px-3 py-4"]}>
           <h1 id="set-title" class={["h3"]}>{set.topic}</h1>
-          <span class={["shrink-0 text-xs text-surface-700-300"]}
-            >{t(set.style === "glyph" ? "ai.glyph" : "ai.color")} · {t("count", {
-              count: set.names.length,
-            })}</span
-          >
+          <span class={["flex shrink-0 items-center gap-1.5 text-xs text-surface-700-300"]}>
+            <span role="img" aria-label={styleName} title={styleName}>
+              <Glyph name={set.style === "glyph" ? "look-fill" : "look-color"} size="size-4" />
+            </span>
+            {t("count", { count: set.names.length })}
+          </span>
         </div>
         <ul
           class={[
@@ -66,7 +72,12 @@
                     ]}
                   />
                 {:else}
-                  <span class={["text-xs text-surface-600-400"]}>{t("shared.notYet")}</span>
+                  <span
+                    role="img"
+                    aria-label={t("shared.notYet")}
+                    title={t("shared.notYet")}
+                    class={["size-8 border border-dashed border-surface-400-600"]}
+                  ></span>
                 {/if}
               </div>
               <div class={["flex h-9 items-stretch border-t border-surface-200-800"]}>
@@ -77,20 +88,23 @@
                   {#if set.style === "glyph"}
                     <button
                       type="button"
-                      class={[
-                        "shrink-0 border-l border-surface-200-800 px-2 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-                      ]}
+                      aria-label={copied === index ? t("insert.copied") : t("insert.copy")}
+                      title={t("insert.copy")}
+                      class={[square]}
                       onclick={() => onCopy(index)}
-                      >{copied === index ? t("insert.copied") : t("insert.copy")}</button
                     >
+                      <Glyph name={copied === index ? "check" : "copy"} size="size-4" />
+                    </button>
                   {:else}
                     <a
-                      class={[
-                        "flex shrink-0 items-center border-l border-surface-200-800 px-2 text-xs hover:bg-surface-100-900",
-                      ]}
+                      aria-label={t("shared.downloadPng")}
+                      title={t("shared.downloadPng")}
+                      class={[square]}
                       href={aiIconUrl(set.id, index, set.versions[index])}
-                      download={`${name}.png`}>{t("shared.downloadPng")}</a
+                      download={`${name}.png`}
                     >
+                      <Glyph name="download" size="size-4" />
+                    </a>
                   {/if}
                 {/if}
               </div>
@@ -98,50 +112,68 @@
           {/each}
         </ul>
 
-        <div class={["flex flex-col gap-2 px-3 py-4 text-sm"]}>
-          <button
-            type="button"
-            class={[button, "bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200"]}
-            onclick={onSave}
-            disabled={saved}
+        <div class={["flex h-11 items-stretch border-b border-surface-200-800"]}>
+          <span
+            aria-hidden="true"
+            class={["flex w-10 shrink-0 items-center justify-center text-surface-700-300"]}
           >
-            {saved ? t("shared.saved") : t("shared.save")}
-          </button>
-          <p class={["text-xs text-surface-700-300"]}>
-            {t("shared.saveNote")}
-          </p>
+            <Glyph name="link" size="size-4" />
+          </span>
           <input
             readonly
             aria-label={t("ai.shareUrl")}
-            class={["h-9 border border-surface-200-800 bg-surface-50-950 px-2 text-xs"]}
+            title={t("ai.shareUrl")}
+            class={[
+              "min-w-0 flex-1 bg-surface-50-950 text-xs -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500",
+            ]}
             value={shareUrl}
             onfocus={(event) => event.currentTarget.select()}
           />
-          {#if error}
-            <p role="alert" class={["text-xs text-error-700-300"]}>{error}</p>
-          {/if}
-        </div>
-
-        <details class={["border-t border-surface-200-800 px-3 py-3 text-sm"]}>
-          <summary class={["cursor-pointer text-xs text-surface-700-300"]}
-            >{t("shared.reportOpen")}</summary
+          <button
+            type="button"
+            aria-label={saved ? t("shared.saved") : t("shared.save")}
+            title={saved ? t("shared.saved") : `${t("shared.save")} · ${t("shared.saveNote")}`}
+            class={[
+              button,
+              "w-14 shrink-0 bg-surface-950-50 px-0 text-surface-50-950 hover:bg-surface-800-200 disabled:bg-surface-100-900 disabled:text-surface-950-50",
+            ]}
+            onclick={onSave}
+            disabled={saved}
           >
+            <Glyph name={saved ? "check" : "layers"} />
+          </button>
+        </div>
+        {#if error}
+          <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
+        {/if}
+
+        <details class={["group border-b border-surface-200-800 text-sm"]}>
+          <summary
+            aria-label={t("shared.reportOpen")}
+            title={t("shared.reportOpen")}
+            class={[
+              "flex h-10 w-10 cursor-pointer list-none items-center justify-center text-surface-700-300 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500 [&::-webkit-details-marker]:hidden",
+            ]}
+          >
+            <Glyph name="flag" size="size-4" />
+          </summary>
           {#if reported}
-            <p role="status" class={["pt-2 text-xs"]}>{t("ai.reported")}</p>
+            <p role="status" class={["px-3 pb-3 text-xs"]}>{t("ai.reported")}</p>
           {:else}
             <form
-              class={["flex flex-col gap-2 pt-2"]}
+              class={["flex flex-col gap-2 px-3 pb-3"]}
               onsubmit={(event) => {
                 event.preventDefault();
                 onReport(reason);
               }}
             >
-              <label class={["flex flex-col gap-1"]}>
-                <span class={["text-xs text-surface-700-300"]}>{t("ai.reason")}</span>
+              <label class={["flex flex-col"]}>
+                <span class={["sr-only"]}>{t("ai.reason")}</span>
                 <textarea
                   class={[
-                    "h-20 resize-none border border-surface-200-800 bg-surface-50-950 p-2 text-sm",
+                    "h-20 resize-none border border-surface-200-800 bg-surface-50-950 p-2 text-sm placeholder:text-surface-600-400",
                   ]}
+                  placeholder={t("ai.reason")}
                   maxlength={aiLimits.reason}
                   bind:value={reason}></textarea>
               </label>

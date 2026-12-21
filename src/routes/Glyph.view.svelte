@@ -54,6 +54,27 @@
     "look-color": { line: "M3 10a7 7 0 1 0 14 0 7 7 0 1 0-14 0zM10 10V3M10 10l6 3.5M10 10l-6 3.5" },
     /** 꼬리표(로고·상표). */
     "look-brand": { line: "M2.75 2.75h7l7.5 7.5-7 7-7.5-7.5zM6.5 5.75v1.5" },
+    /** 4분의 3 고리(기다리는 중). 돌리는 것은 감싼 쪽이 정한다(spin). */
+    spinner: { line: "M10 2.5a7.5 7.5 0 1 1-7.5 7.5" },
+    /** 앞으로 도는 화살(다시 그리기). 기록 시계의 거울 꼴이다. */
+    redraw: { line: "M16.5 10a6.5 6.5 0 1 1-1.9-4.6L17 7.8M17 4v3.8h-3.8" },
+    /** 연필(이름 바꿔 다시 그리기). */
+    rename: { line: "M3 17h3.5L16.25 7.25 12.75 3.75 3 13.5zM10.75 5.75l3.5 3.5" },
+    /** 고리 둘(공유 주소). */
+    link: {
+      line: "M8.5 11.5l3-3M9.25 5.25 10.5 4a3.2 3.2 0 0 1 4.5 4.5l-1.25 1.25M10.75 14.75 9.5 16A3.2 3.2 0 0 1 5 11.5l1.25-1.25",
+    },
+    /** 깃발(신고). */
+    flag: { line: "M4.5 18V3M4.5 3.5h11l-2.5 3.75 2.5 3.75h-11" },
+    /** 동그라미 속 i(알림, 개인정보). */
+    info: { line: "M2.5 10a7.5 7.5 0 1 0 15 0 7.5 7.5 0 1 0-15 0zM10 9v5M10 6v1.25" },
+    /** 겹친 판(내 AI 세트, 작업창 목록). */
+    layers: { line: "M10 2.5l7.5 4-7.5 4-7.5-4zM2.5 10l7.5 4 7.5-4M2.5 13.5l7.5 4 7.5-4" },
+    plus: { line: "M10 3.5v13M3.5 10h13" },
+    /** 받침 위로 내려오는 화살(PNG 받기). */
+    download: { line: "M10 2.5v10M6 8.75l4 4 4-4M3 14.5v3h14v-3" },
+    /** 세모 속 느낌표(그리지 못함). */
+    alert: { line: "M10 2.75 18 17H2zM10 8v4.5M10 14v1.25" },
   } satisfies Record<string, { line: string; fill?: string }>;
 
   export type GlyphName = keyof typeof glyphs;
@@ -64,14 +85,20 @@
     name: GlyphName;
     /** 그림 크기 class. 기본은 size-5(20px). */
     size?: string;
+    /** 돌린다(기다리는 중). 움직임을 줄인 환경에서는 멈춘 고리다. */
+    spin?: boolean;
   };
 
-  let { name, size = "size-5" }: Props = $props();
+  let { name, size = "size-5", spin = false }: Props = $props();
 
   const glyph = $derived<{ line: string; fill?: string }>(glyphs[name]);
 </script>
 
-<svg viewBox="0 0 20 20" aria-hidden="true" class={[size, "shrink-0 fill-none stroke-current"]}>
+<svg
+  viewBox="0 0 20 20"
+  aria-hidden="true"
+  class={[size, "shrink-0 fill-none stroke-current", spin && "motion-safe:animate-spin"]}
+>
   {#if glyph.fill}
     <path d={glyph.fill} class={["fill-current"]} stroke="none" />
   {/if}

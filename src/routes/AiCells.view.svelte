@@ -1,12 +1,15 @@
-<!-- @component AI가 그리는 칸들. 칸은 끝나는 대로 하나씩 그림이 되고, 그 전에는 칸마다 진행 표시(준비 중, 그리는 중)를 둔다. 실패한 칸은 그렇다고 보인다. 한 번 누르면 고르고, 두 번 누르면 바로 넣는다. 만들기 탭의 세트와 찾기 탭의 AI 안이 같이 쓴다. -->
+<!-- @component AI가 그리는 칸들. 칸은 끝나는 대로 하나씩 그림이 되고, 그 전에는 칸마다 진행 심볼(준비 중은 점선 칸, 그리는 중은 도는 고리)을 둔다. 실패한 칸은 경고 심볼이다. 상태 글은 툴팁과 화면 읽기에만 둔다. 한 번 누르면 고르고, 두 번 누르면 바로 넣는다. 만들기 탭의 세트와 찾기 탭의 AI 안이 같이 쓴다. -->
 <script lang="ts">
   import { t } from "#lib/shared/i18n/index.js";
   import type { AiCell } from "./ai-maker.svelte.js";
+  import Glyph from "./Glyph.view.svelte";
 
   type Props = {
     cells: AiCell[];
-    /** 칸 이름. 단추의 이름과, 칸이 크면 그림 아래 글로 쓴다. */
+    /** 칸 이름. 단추의 이름과 툴팁으로 쓴다. */
     label: (index: number) => string;
+    /** 칸이 크면(2칸) 그림 아래 적는 이름. 아직 모르면 빈 글이다. 없으면 이름을 적지 않는다. */
+    caption?: (index: number) => string;
     selected: number | null;
     columns: 2 | 4;
     /** 다 된 칸의 그림 주소. */
@@ -22,6 +25,7 @@
   let {
     cells,
     label,
+    caption,
     selected,
     columns,
     cellUrl,
@@ -32,7 +36,6 @@
   }: Props = $props();
 
   const grids = { 2: "grid-cols-2", 4: "grid-cols-4" };
-  const named = $derived(columns === 2);
   const stateNote = (cell: AiCell) =>
     cell.state === "waiting"
       ? t("aiCell.waiting")
@@ -41,6 +44,8 @@
         : cell.state === "failed"
           ? t("aiCell.failed")
           : "";
+  const nameOf = (cell: AiCell, index: number) =>
+    cell.state === "ready" ? label(index) : `${label(index)} · ${stateNote(cell)}`;
 </script>
 
 <ul class={["-me-px grid", grids[columns]]}>
@@ -49,8 +54,8 @@
     <li class={["min-w-0 border-r border-b border-surface-200-800"]}>
       <button
         type="button"
-        title={cell.state === "ready" ? label(index) : `${label(index)} · ${stateNote(cell)}`}
-        aria-label={cell.state === "ready" ? label(index) : `${label(index)} · ${stateNote(cell)}`}
+        title={nameOf(cell, index)}
+        aria-label={nameOf(cell, index)}
         aria-pressed={index === selected}
         aria-busy={cell.state === "waiting" || cell.state === "drawing"}
         aria-disabled={!usable}
@@ -82,32 +87,24 @@
               ]}
             />
           {:else if cell.state === "failed"}
-            <span aria-hidden="true" class={["text-lg font-semibold text-error-700-300"]}>!</span>
+            <span class={["text-error-700-300"]}><Glyph name="alert" /></span>
+          {:else if cell.state === "drawing"}
+            <span class={["text-surface-600-400"]}><Glyph name="spinner" spin /></span>
           {:else}
-            <!-- 진행 표시: 준비 중은 점선 칸, 그리는 중은 깜박이는 칸. 움직임을 줄인 환경에서는 깜박이지 않는다. -->
-            <span
-              aria-hidden="true"
-              class={[
-                "aspect-square w-[44%]",
-                cell.state === "drawing"
-                  ? "bg-surface-200-800 motion-safe:animate-pulse"
-                  : "border border-dashed border-surface-400-600",
-              ]}
+            <!-- 준비 중: 아직 그리지 않은 점선 칸. -->
+            <span aria-hidden="true" class={["size-5 border border-dashed border-surface-400-600"]}
             ></span>
           {/if}
         </span>
-        <span
-          class={[
-            "w-full truncate px-1.5 pb-1.5 text-center text-[11px] leading-tight",
-            cell.state === "ready" ? "" : "text-surface-700-300",
-            !named && cell.state === "ready" && "sr-only",
-          ]}
-          >{cell.state === "ready"
-            ? label(index)
-            : named
-              ? `${label(index)} · ${stateNote(cell)}`
-              : stateNote(cell)}</span
-        >
+        {#if caption}
+          <span
+            aria-hidden="true"
+            class={[
+              "w-full truncate px-1.5 pb-1.5 text-center text-[11px] leading-tight",
+              cell.state !== "ready" && "text-surface-700-300",
+            ]}>{caption(index) || "\u00a0"}</span
+          >
+        {/if}
       </button>
     </li>
   {/each}

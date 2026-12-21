@@ -1,4 +1,4 @@
-<!-- @component 만들기 탭: 주제 하나와 갈래(단색 SVG·컬러 PNG)를 고르고 "만들기"를 한 번 누르면 Workers AI가 이름 8개를 정하고 칸을 그린다. 칸은 끝나는 대로 하나씩 보이고 그 전에는 칸마다 진행 표시를 둔다. 마음에 들지 않는 칸은 골라 이름을 바꿔 다시 그린다. 아래 넣기 판으로 넣거나 복사한다. 기억하는 세트와 공유 주소로 더하기도 여기 있다. -->
+<!-- @component 만들기 탭: 주제 하나와 갈래(단색 SVG·컬러 PNG, 심볼 토글)를 고르고 만들기(반짝이)를 한 번 누르면 Workers AI가 이름 8개를 정하고 칸을 그린다. 칸은 끝나는 대로 하나씩 보이고 그 전에는 칸마다 진행 심볼을 둔다. 마음에 들지 않는 칸은 골라 이름을 바꿔 다시 그린다. 아래 넣기 판으로 넣거나 복사한다. 기억하는 세트와 공유 주소로 더하기도 여기 있다. 이름표는 심볼이고 뜻은 툴팁에 두며, 글은 정보(주제, 이름, 남은 장수)와 실패만 쓴다. 개인정보 안내는 이 기기에서 처음 한 번만 글로 보이고, 그 뒤로는 정보 심볼의 툴팁과 링크다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { AiQuota, AiSet, AiStyle, SavedAiSet } from "#lib/entities/ai-set/index.js";
@@ -7,7 +7,7 @@
   import { t, type MessageKey } from "#lib/shared/i18n/index.js";
   import AiCells from "./AiCells.view.svelte";
   import type { AiCell } from "./ai-maker.svelte.js";
-  import Glyph from "./Glyph.view.svelte";
+  import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
 
   type Props = {
@@ -100,10 +100,12 @@
     onCopy,
   }: Props = $props();
 
-  const styles: { value: AiStyle; label: MessageKey; note: MessageKey }[] = [
-    { value: "glyph", label: "ai.glyph", note: "ai.glyphNote" },
-    { value: "color", label: "ai.color", note: "ai.colorNote" },
+  /** 갈래 토글. 찾기 탭의 디자인 거르기와 같은 심볼(채운 원, 컬러 원)이다. */
+  const styles: { value: AiStyle; label: MessageKey; note: MessageKey; glyph: GlyphName }[] = [
+    { value: "glyph", label: "ai.glyph", note: "ai.glyphNote", glyph: "look-fill" },
+    { value: "color", label: "ai.color", note: "ai.colorNote", glyph: "look-color" },
   ];
+  const styleOf = (value: AiStyle) => styles.find((option) => option.value === value) ?? styles[0];
 
   /** 넣기 판의 배경. 찾기 탭과 같은 도형이다. */
   const backgrounds: { value: BackgroundShape; label: MessageKey; shape: string }[] = [
@@ -117,7 +119,7 @@
   let reportBox: HTMLDialogElement | undefined = $state();
   let reportReason = $state("");
 
-  /** 칸 이름. 이름을 정하기 전에는 몇 번째 칸인지만 보인다. */
+  /** 칸 이름(툴팁). 이름을 정하기 전에는 몇 번째 칸인지만 말한다. */
   const cellLabel = (index: number) =>
     current?.names[index] ?? t("ai.cellNumber", { n: index + 1 });
   const failed = $derived(cells.filter((cell) => cell.state === "failed"));
@@ -131,17 +133,57 @@
   /** 세트 화면: 연 세트가 있거나, 만들기를 눌러 이름을 정하는 중. */
   const showing = $derived(current !== null || busy === "create");
   const styleTitle = (value: AiStyle) => t(value === "glyph" ? "ai.glyphShort" : "ai.colorShort");
+  const quotaTitle = $derived(quota ? t("ai.quota", { left: quota.left, limit: quota.limit }) : "");
+  const short = $derived(quota !== null && quota.left < costs.set);
+  /** 만들기 단추의 툴팁. 오늘 몫이 모자라면 그 까닭이다. */
+  const makeTitle = $derived(
+    short && quota
+      ? t("ai.notEnough", { left: quota.left, cost: costs.set })
+      : t("ai.make", { cost: costs.set }),
+  );
+  /** 이름을 정하거나 아직 그리는 칸이 있으면 그리는 중이다. */
+  const drawing = $derived(
+    busy === "create" || cells.some((cell) => cell.state === "waiting" || cell.state === "drawing"),
+  );
+  /** 화면 읽기에만 알리는 진행. */
+  const progress = $derived(
+    busy === "create"
+      ? t("aiSketch.planning")
+      : drawing
+        ? t("aiSketch.drawing", { done, count: cells.length })
+        : "",
+  );
+
+  /** 개인정보 안내를 이 기기에서 본 적이 있는지. 처음 한 번만 글로 보인다. */
+  const noticeKey = "munui.aiNotice";
+  let noticeSeen = $state(readNotice());
+  function readNotice(): boolean {
+    try {
+      return localStorage.getItem(noticeKey) === "1";
+    } catch {
+      return false;
+    }
+  }
+  function seeNotice(): void {
+    if (noticeSeen) return;
+    noticeSeen = true;
+    try {
+      localStorage.setItem(noticeKey, "1");
+    } catch {
+      // 저장하지 못하면 다음에 한 번 더 보인다.
+    }
+  }
   const field =
     "h-10 w-full border-0 bg-surface-50-950 px-3 text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50";
   const button =
     "flex h-10 items-center justify-center px-3 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500";
+  /** 머리줄의 네모난 심볼 단추. */
+  const square =
+    "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500";
 </script>
 
 {#snippet lookSettings()}
-  <div class={["grid h-10 grid-cols-6 gap-px border-t border-surface-200-800 bg-surface-200-800"]}>
-    <span class={["flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
-      >{t("background.label")}</span
-    >
+  <div class={["grid h-10 grid-cols-5 gap-px bg-surface-200-800"]}>
     {#each backgrounds as background (background.value)}
       <label
         title={t(background.label)}
@@ -164,11 +206,13 @@
         <span aria-hidden="true" class={["size-4", background.shape]}></span>
       </label>
     {/each}
-    <label class={["flex items-center justify-center bg-surface-50-950"]}>
+    <label
+      class={["flex items-center justify-center bg-surface-50-950"]}
+      title={t("background.color")}
+    >
       <span class={["sr-only"]}>{t("background.color")}</span>
       <input
         type="color"
-        title={t("background.color")}
         class={["swatch h-5 w-8", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
         value={look.backgroundColor}
         disabled={look.background === "none"}
@@ -180,46 +224,57 @@
 
 <div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   {#if showing}
+    {@const shownStyle = styleOf(current?.style ?? style)}
     <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
       <button
         type="button"
         aria-label={t("ai.closeSet")}
         title={t("ai.closeSet")}
-        class={[
-          "flex w-11 shrink-0 items-center justify-center border-r border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-        ]}
+        class={[square, "border-s-0 border-e"]}
         onclick={onClose}
       >
         <Glyph name="close" />
       </button>
       <h2 class={["flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold"]}>
         <span class={["truncate"]}>{current?.topic ?? topic}</span>
-        <span class={["shrink-0 text-xs font-normal text-surface-700-300"]}
-          >{styleTitle(current?.style ?? style)} · {done}/{cells.length}</span
+        <span
+          role="img"
+          aria-label={styleTitle(shownStyle.value)}
+          title={styleTitle(shownStyle.value)}
+          class={["shrink-0 text-surface-700-300"]}
         >
+          <Glyph name={shownStyle.glyph} size="size-4" />
+        </span>
+        <span
+          class={[
+            "ms-auto flex shrink-0 items-center gap-1 text-xs font-normal text-surface-700-300 tabular-nums",
+          ]}
+        >
+          {#if drawing}<Glyph name="spinner" size="size-3.5" spin />{/if}
+          {done}/{cells.length}
+        </span>
       </h2>
       {#if current}
         <button
           type="button"
+          aria-label={t("ai.copyLink")}
           title={t("ai.copyLink")}
-          class={[
-            "shrink-0 border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-          ]}
+          class={[square]}
           onclick={onCopyLink}
         >
-          {linkCopied ? t("insert.copied") : t("ai.share")}
+          <Glyph name={linkCopied ? "check" : "link"} />
         </button>
       {/if}
       {#if current && !current.mine}
         <button
           type="button"
           aria-haspopup="dialog"
-          class={[
-            "shrink-0 border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-          ]}
+          aria-label={t("ai.report")}
+          title={t("ai.report")}
+          class={[square]}
           onclick={() => reportBox?.showModal()}
         >
-          {t("ai.report")}
+          <Glyph name="flag" />
         </button>
       {/if}
     </header>
@@ -229,6 +284,7 @@
         <AiCells
           {cells}
           label={cellLabel}
+          caption={(index) => current?.names[index] ?? ""}
           {selected}
           columns={2}
           {cellUrl}
@@ -239,6 +295,12 @@
         />
       </section>
       {#if current?.mine && selected !== null}
+        {@const redrawLabel =
+          redrawing === selected
+            ? t("aiRedraw.busy")
+            : renamed
+              ? t("aiRedraw.rename", { cost: costs.redraw })
+              : t("aiRedraw.again", { cost: costs.redraw })}
         <form
           class={[
             // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
@@ -249,53 +311,49 @@
             if (selected !== null && canRedraw) onRedraw(selected, rename);
           }}
         >
-          <label class={["min-w-0 flex-1"]}>
+          <label class={["min-w-0 flex-1"]} title={t("aiRedraw.name")}>
             <span class={["sr-only"]}>{t("aiRedraw.name")}</span>
-            <input
-              class={[field, "h-full text-xs"]}
-              maxlength={aiLimits.name}
-              bind:value={rename}
-            />
+            <input class={[field, "h-full"]} maxlength={aiLimits.name} bind:value={rename} />
           </label>
           <button
             type="submit"
+            aria-label={redrawLabel}
+            title={redrawLabel}
             class={[
               button,
-              "h-full shrink-0 border-l border-surface-200-800 text-xs hover:bg-surface-100-900",
+              "h-full w-14 shrink-0 gap-1 border-s border-surface-200-800 px-0 hover:bg-surface-100-900",
             ]}
             disabled={!canRedraw}
           >
-            {redrawing === selected
-              ? t("aiRedraw.busy")
-              : renamed
-                ? t("aiRedraw.rename", { cost: costs.redraw })
-                : t("aiRedraw.again", { cost: costs.redraw })}
+            {#if redrawing === selected}
+              <Glyph name="spinner" spin />
+            {:else}
+              <Glyph name={renamed ? "rename" : "redraw"} />
+              <span aria-hidden="true" class={["text-xs tabular-nums"]}>{costs.redraw}</span>
+            {/if}
           </button>
         </form>
       {/if}
-      {#if busy === "create"}
-        <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
-          {t("ai.planning")}
-        </p>
-      {:else if done < cells.length && failed.length === 0 && redrawing === null}
-        <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
-          {t("ai.drawing")}
-        </p>
-      {:else if current?.mine && done === cells.length && selected === null}
-        <p class={["px-3 py-2 text-xs text-surface-700-300"]}>{t("ai.doneHint")}</p>
-      {/if}
+      <p role="status" class={["sr-only"]}>{progress}</p>
       {#if failed.length > 0}
-        <div role="alert" class={["flex items-center justify-between gap-2 px-3 py-2 text-xs"]}>
-          <span class={["text-error-700-300"]}>
-            {t("ai.failedCells", { count: failed.length })}
-            {failed[0].state === "failed" ? failed[0].error : ""}
+        <div role="alert" class={["flex items-stretch text-xs"]}>
+          <span class={["flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-error-700-300"]}>
+            <Glyph name="alert" size="size-4" />
+            <span>
+              {t("ai.failedCells", { count: failed.length })}
+              {failed[0].state === "failed" ? failed[0].error : ""}
+            </span>
           </span>
           {#if current?.mine}
             <button
               type="button"
-              class={[button, "h-8 shrink-0 bg-surface-950-50 text-surface-50-950"]}
-              onclick={onRetry}>{t("ai.redraw")}</button
+              aria-label={t("ai.redraw")}
+              title={t("ai.redraw")}
+              class={[square, "min-h-10"]}
+              onclick={onRetry}
             >
+              <Glyph name="redraw" />
+            </button>
           {/if}
         </div>
       {/if}
@@ -323,148 +381,199 @@
       settings={(current?.style ?? style) === "glyph" ? lookSettings : undefined}
     />
   {:else}
-    <header class={["flex h-11 items-center justify-between border-b border-surface-950-50 px-3"]}>
-      <h2 class={["text-sm font-semibold"]}>{t("ai.title")}</h2>
-      {#if quota}
-        <span class={["text-xs text-surface-700-300 tabular-nums"]}
-          >{t("ai.quota", { left: quota.left, limit: quota.limit })}</span
-        >
-      {/if}
-    </header>
-
-    <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
-      <form
-        class={["flex flex-col"]}
-        onsubmit={(event) => {
-          event.preventDefault();
-          onMake();
-        }}
-      >
-        <label class={["flex border-b border-surface-200-800"]}>
+    <form
+      class={["flex flex-col"]}
+      onsubmit={(event) => {
+        event.preventDefault();
+        seeNotice();
+        onMake();
+      }}
+    >
+      <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+        <label class={["min-w-0 flex-1"]}>
           <span class={["sr-only"]}>{t("ai.topic")}</span>
           <input
-            class={[field]}
+            class={[field, "h-full text-base"]}
             placeholder={t("ai.topicPlaceholder")}
             maxlength={aiLimits.topic}
             value={topic}
             oninput={(event) => onTopic(event.currentTarget.value)}
           />
         </label>
+        {#if quota}
+          <!-- 오늘 남은 장수. 정보라 숫자로 두고 뜻은 툴팁에 둔다. -->
+          <span
+            title={quotaTitle}
+            class={[
+              "flex shrink-0 items-center px-2 text-xs tabular-nums",
+              short ? "text-error-700-300" : "text-surface-700-300",
+            ]}
+          >
+            <span class={["sr-only"]}>{quotaTitle}</span>
+            <span aria-hidden="true">{quota.left}/{quota.limit}</span>
+          </span>
+        {/if}
+        <a
+          class={[square]}
+          href={resolve("/privacy")}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={t("footer.privacy")}
+          title={t("ai.notice")}
+        >
+          <Glyph name="info" />
+        </a>
+      </header>
 
+      <div
+        class={["grid h-10 grid-cols-4 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
+      >
         <div
           role="radiogroup"
           aria-label={t("ai.styleLabel")}
-          class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
+          class={["col-span-2 grid grid-cols-2 gap-px"]}
         >
           {#each styles as option (option.value)}
             <label
+              title={`${t(option.label)} · ${t(option.note)}`}
               class={[
-                "relative flex cursor-pointer flex-col gap-0.5 px-3 py-2 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+                "relative flex cursor-pointer items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
                 style === option.value
                   ? "bg-surface-950-50 text-surface-50-950"
-                  : "bg-surface-50-950 hover:bg-surface-100-900",
+                  : "bg-surface-50-950 text-surface-600-400 hover:bg-surface-100-900",
               ]}
             >
               <input
                 type="radio"
                 name="ai-style"
+                aria-label={t(option.label)}
                 class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
                 value={option.value}
                 checked={style === option.value}
                 onchange={() => onStyle(option.value)}
               />
-              <span class={["text-sm font-semibold"]}>{t(option.label)}</span>
-              <span class={["text-xs opacity-75"]}>{t(option.note)}</span>
+              <Glyph name={option.glyph} />
             </label>
           {/each}
         </div>
-
         <button
           type="submit"
-          class={[button, "w-full bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200"]}
+          aria-label={t("ai.make", { cost: costs.set })}
+          title={makeTitle}
+          class={[
+            button,
+            "col-span-2 h-full gap-1.5 bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200",
+          ]}
           disabled={!canMake}
         >
-          {t("ai.make", { cost: costs.set })}
+          {#if busy === "create"}
+            <Glyph name="spinner" spin />
+          {:else}
+            <Glyph name="spark" />
+            <span aria-hidden="true" class={["text-xs tabular-nums"]}>{costs.set}</span>
+          {/if}
         </button>
-      </form>
-      {#if quota && quota.left < costs.set}
-        <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
-          {t("ai.notEnough", { left: quota.left, cost: costs.set })}
-        </p>
+      </div>
+    </form>
+
+    <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+      {#if !noticeSeen}
+        <!-- 처음 한 번만 보이는 개인정보 안내. 닫거나 한 번 만들면 이 기기에서 다시 보이지 않는다. -->
+        <div class={["flex items-start border-b border-surface-200-800"]}>
+          <p class={["flex-1 py-2 ps-3 text-xs text-surface-700-300"]}>
+            {t("ai.notice")}
+            <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer"
+              >{t("footer.privacy")}</a
+            >
+          </p>
+          <button
+            type="button"
+            aria-label={t("close")}
+            title={t("close")}
+            class={[
+              "flex size-10 shrink-0 items-center justify-center text-surface-700-300 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+            ]}
+            onclick={seeNotice}
+          >
+            <Glyph name="close" size="size-4" />
+          </button>
+        </div>
       {/if}
       {#if error}
         <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
       {/if}
-      <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
-        {t("ai.notice")}
-        <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer"
-          >{t("footer.privacy")}</a
-        >
-      </p>
-      <section aria-labelledby="ai-saved-title" class={["border-t border-surface-950-50"]}>
-        <h3 id="ai-saved-title" class={["px-3 pt-3 pb-2 text-xs font-semibold"]}>
-          {t("ai.saved")}
-        </h3>
-        {#if saved.length === 0}
-          <p class={["px-3 pb-3 text-xs text-surface-700-300"]}>
-            {t("ai.savedEmpty")}
-          </p>
-        {:else}
-          <ul class={["divide-y divide-surface-200-800 border-y border-surface-200-800"]}>
-            {#each saved as item (item.id)}
-              <li class={["flex items-stretch"]}>
-                <button
-                  type="button"
-                  class={[
-                    "flex h-10 min-w-0 flex-1 items-center justify-between gap-2 px-3 text-sm -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-                  ]}
-                  disabled={busy !== null}
-                  onclick={() => onOpen(item.id)}
-                >
-                  <span class={["truncate"]}>{item.topic}</span>
-                  <span class={["shrink-0 text-xs text-surface-700-300"]}
-                    >{styleTitle(item.style)}</span
-                  >
-                </button>
-                <button
-                  type="button"
-                  aria-label={t("ai.forgetItem", { topic: item.topic })}
-                  title={t("ai.forget")}
-                  class={[
-                    "flex w-10 shrink-0 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-                  ]}
-                  onclick={() => onForget(item.id)}
-                >
-                  <Glyph name="close" />
-                </button>
-              </li>
-            {/each}
-          </ul>
-        {/if}
+      <section aria-label={t("ai.saved")} class={["flex flex-col"]}>
         <form
-          class={["flex border-b border-surface-200-800"]}
+          class={["flex h-10 border-b border-surface-200-800"]}
           onsubmit={(event) => {
             event.preventDefault();
             onAddShared(shared);
             shared = "";
           }}
         >
+          <span
+            aria-hidden="true"
+            title={t("ai.saved")}
+            class={["flex w-10 shrink-0 items-center justify-center text-surface-700-300"]}
+          >
+            <Glyph name="layers" size="size-4" />
+          </span>
           <label class={["min-w-0 flex-1"]}>
             <span class={["sr-only"]}>{t("ai.shareUrl")}</span>
             <input
-              class={[field, "text-xs"]}
+              class={[field, "h-full ps-0 text-xs"]}
               placeholder={t("ai.sharePlaceholder")}
               bind:value={shared}
             />
           </label>
           <button
             type="submit"
-            class={[button, "shrink-0 border-l border-surface-200-800 hover:bg-surface-100-900"]}
+            aria-label={busy === "open" ? t("ai.receiving") : t("ai.add")}
+            title={busy === "open" ? t("ai.receiving") : t("ai.add")}
+            class={[
+              button,
+              "w-10 shrink-0 border-s border-surface-200-800 px-0 hover:bg-surface-100-900",
+            ]}
             disabled={!shared.trim() || busy !== null}
           >
-            {busy === "open" ? t("ai.receiving") : t("ai.add")}
+            <Glyph name={busy === "open" ? "spinner" : "plus"} spin={busy === "open"} />
           </button>
         </form>
+        {#if saved.length > 0}
+          <ul class={["divide-y divide-surface-200-800 border-b border-surface-200-800"]}>
+            {#each saved as item (item.id)}
+              {@const itemStyle = styleOf(item.style)}
+              <li class={["flex items-stretch"]}>
+                <button
+                  type="button"
+                  class={[
+                    "flex h-10 min-w-0 flex-1 items-center gap-2 pe-3 text-sm -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+                  ]}
+                  disabled={busy !== null}
+                  onclick={() => onOpen(item.id)}
+                >
+                  <span
+                    title={styleTitle(item.style)}
+                    class={["flex w-10 shrink-0 justify-center text-surface-700-300"]}
+                  >
+                    <Glyph name={itemStyle.glyph} size="size-4" />
+                    <span class={["sr-only"]}>{styleTitle(item.style)}</span>
+                  </span>
+                  <span class={["truncate"]}>{item.topic}</span>
+                </button>
+                <button
+                  type="button"
+                  aria-label={t("ai.forgetItem", { topic: item.topic })}
+                  title={t("ai.forget")}
+                  class={[square, "w-10 text-surface-700-300"]}
+                  onclick={() => onForget(item.id)}
+                >
+                  <Glyph name="close" size="size-4" />
+                </button>
+              </li>
+            {/each}
+          </ul>
+        {/if}
       </section>
     </main>
   {/if}
