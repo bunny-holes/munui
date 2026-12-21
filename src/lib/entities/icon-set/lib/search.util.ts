@@ -1,33 +1,67 @@
 import type { IconEntry } from "../model/types.js";
 
+/**
+ * 견주기 좋게 글을 고른다. 전각·반각을 맞추고(ＡＢ → ab, ｶﾅ → カナ), 소문자로 바꾸고, 라틴·그리스·키릴 글자의 악센트(é →
+ * e)와 아랍어·히브리어의 모음 부호를 뗀다. 일본어 가타카나는 히라가나로 모아 어느 쪽으로 쳐도 맞게 한다. 한글, 일본어
+ * 탁음(が), 태국어·인도 글자의 모음 부호는 뜻이 바뀌므로 그대로 둔다. 검색어와 목록의 검색어 모두 이것을 거친다.
+ */
+export function normalizeText(text: string): string {
+  return text
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f\u0591-\u05c7\u0610-\u061a\u064b-\u065f\u0670\u0640]/g, "")
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/[\u30a1-\u30f6]/g, (kana) => String.fromCharCode(kana.charCodeAt(0) - 0x60));
+}
+
 /** 검색어를 낱말로 나눈다. 밑줄과 하이픈은 띄어쓰기로 본다. */
 export function searchTerms(query: string): string[] {
-  return query
-    .toLowerCase()
+  return normalizeText(query)
     .split(/[\s_-]+/)
     .filter((term) => term !== "");
 }
 
-const hangul = /[가-힣ㄱ-ㅎ]/;
+/** 낱말 사이를 띄우지 않는 글자(한자, 가나, 태국·라오·크메르·미얀마 글자). 이런 말은 낱말 안 어디든 맞춘다. */
+const unspaced =
+  /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}\p{sc=Thai}\p{sc=Lao}\p{sc=Khmer}\p{sc=Myanmar}]/u;
+/** 한 글자로도 뜻이 되는 한자. 검색어 안에 든 한 글자 낱말("赤い家"의 家)도 맞춘다. */
+const ideograph = /^\p{sc=Han}+$/u;
+/** 영어 이름과 태그에 맞춰 볼 낱말: 라틴 기본 글자와 숫자만. */
+const ascii = /^[\x20-\x7e]+$/;
 
 /**
- * 한글 낱말이 한글 검색어에 맞는 정도. 같으면 가장 높고, 앞이 같으면("저" → 저장) 그다음, 검색어 안에 들면("저장하기"의
- * 저장, "빨간집"의 집) 그다음이다. 한 글자 검색어는 낱말 안에 들기만 해서는 너무 많이 걸려 앞이 같을 때까지만 본다.
+ * 사용자 언어의 낱말이 그 언어의 검색어(`terms`)에 맞는 정도. 같으면 가장 높고, 앞이 같으면("저" → 저장) 그다음,
+ * 검색어 안에 들면("저장하기"의 저장, "빨간집"의 집) 그다음이다. 띄어 쓰는 말은 한 글자 검색어가 낱말 안에 들기만 해서는
+ * 너무 많이 걸려 앞이 같을 때까지만 본다. 띄어 쓰지 않는 말(일본어, 중국어, 태국어)은 낱말 안 어디든 맞춘다.
  */
-function koScore(icon: IconEntry, term: string): number {
-  const ko = icon.ko;
-  if (!ko) return 0;
-  if (ko[0] === term) return 90;
-  if (ko.includes(term)) return 70;
-  if (ko.some((word) => word.split(" ").includes(term))) return 50;
-  if (ko.some((word) => word.startsWith(term))) return 35;
-  if (term.length >= 2 && ko.some((word) => word.includes(term))) return 20;
-  if (ko.some((word) => word.length >= 2 && term.includes(word))) return 15;
+function localScore(icon: IconEntry, term: string): number {
+  const terms = icon.terms;
+  if (!terms) return 0;
+  if (terms[0] === term) return 90;
+  if (terms.includes(term)) return 70;
+  if (terms.some((word) => word.split(" ").includes(term))) return 50;
+  if (terms.some((word) => word.startsWith(term))) return 35;
+  const inside = term.length >= 2 || unspaced.test(term);
+  if (inside && terms.some((word) => word.includes(term))) return 20;
+  if (
+    terms.some(
+      (word) => (word.length >= 2 || ideograph.test(word)) && word !== "" && term.includes(word),
+    )
+  )
+    return 15;
   return 0;
 }
 
+/**
+ * 낱말 하나가 아이콘에 맞는 정도. 라틴 기본 글자 낱말은 이름과 영어 검색어에 먼저 맞추고, 맞지 않으면 사용자 언어의
+ * 검색어(프랑스어 maison 같은 것)에 맞춘다. 다른 글자의 낱말은 사용자 언어의 검색어에만 맞춘다.
+ */
 function termScore(icon: IconEntry, term: string): number {
-  if (hangul.test(term)) return koScore(icon, term);
+  if (!ascii.test(term)) return localScore(icon, term);
+  return englishScore(icon, term) || localScore(icon, term);
+}
+
+function englishScore(icon: IconEntry, term: string): number {
   const words = icon.name.split(/[_-]/);
   if (icon.name === term) return 100;
   if (words.includes(term)) return 60;
@@ -39,7 +73,7 @@ function termScore(icon: IconEntry, term: string): number {
 }
 
 /**
- * 한글 낱말은 한글 검색어(`ko`)에, 영어 낱말은 이름과 영어 검색어에 맞춘다. 섞어 쳐도 된다.
+ * 사용자 언어의 낱말은 그 언어의 검색어(`terms`)에, 영어 낱말은 이름과 영어 검색어에 맞춘다. 섞어 쳐도 된다.
  * 모든 낱말이 이름이나 검색어에 맞는 아이콘만 남기고, 맞은 정도가 높은 순, 같으면 많이 쓰이는 순으로 둔다.
  * 빈 검색어는 많이 쓰이는 순 전체다.
  */
@@ -66,13 +100,35 @@ export function searchIcons(icons: readonly IconEntry[], query: string): IconEnt
 }
 
 /**
- * 모든 세트의 찾기 목록(`sets/index.json`): 세트 id → [이름, 한글 검색어 앞 넷, 영어 검색어 앞 여섯, 인기도]. 전체 세트
- * 검색과, 지금 세트에 없을 때 다른 세트에 몇 개 있는지 세는 데 쓴다.
+ * 모든 세트의 찾기 목록: 세트 id → [이름, 사용자 언어 검색어 앞 넷, 영어 검색어 앞 여섯, 인기도]. 전체 세트 검색과,
+ * 지금 세트에 없을 때 다른 세트에 몇 개 있는지 세는 데 쓴다. `sets/index.json`(언어와 상관없는 것)과
+ * `sets/terms/<언어>/index.json`(그 언어의 검색어)을 받아 합친 것이다(`fetchIndex`).
  */
 export type SearchIndex = Record<
   string,
-  [name: string, ko: string[], tags: string[], popularity: number][]
+  [name: string, terms: string[], tags: string[], popularity: number][]
 >;
+
+/** `sets/index.json`: 세트 id → [이름, 영어 검색어 앞 여섯, 인기도]. */
+export type BaseIndex = Record<string, [name: string, tags: string[], popularity: number][]>;
+
+/** `sets/terms/<언어>/index.json`: 세트 id → 목록과 같은 차례의 검색어 앞 넷. 검색어가 없는 아이콘은 빈 배열이다. */
+export type TermsIndex = Record<string, string[][]>;
+
+/** 언어와 상관없는 찾기 목록에 한 언어의 검색어를 끼운다. 검색어가 없는 세트나 아이콘은 빈 배열이다. */
+export function joinIndex(base: BaseIndex, terms: TermsIndex = {}): SearchIndex {
+  return Object.fromEntries(
+    Object.entries(base).map(([setId, rows]) => [
+      setId,
+      rows.map(([name, tags, popularity], at) => [
+        name,
+        terms[setId]?.[at] ?? [],
+        tags,
+        popularity,
+      ]),
+    ]),
+  );
+}
 
 /** 전체 세트 검색 결과의 한 칸을 가리키는 이름: `세트/아이콘`. */
 export const crossKey = (setId: string, name: string) => `${setId}/${name}`;
@@ -84,9 +140,9 @@ export function splitKey(key: string): { setId: string; name: string } | null {
 }
 
 function entriesOf(index: SearchIndex, setId: string): IconEntry[] {
-  return index[setId].map(([name, ko, tags, popularity]) => ({
+  return index[setId].map(([name, terms, tags, popularity]) => ({
     name: crossKey(setId, name),
-    ko,
+    terms,
     tags: [...tags, name.replaceAll("-", " ")],
     category: "",
     popularity,

@@ -1,6 +1,7 @@
 <!-- @component 단계 중 하나를 고르는 셀렉트 슬라이더. 기본 range에 단계마다 짧은 눈금을 긋고, 지금 단계의 이름을 오른쪽에 보인다. 화면 낭독기도 같은 이름을 읽는다. -->
 <script lang="ts">
   import type { ChoiceOption, OptionChoice } from "#lib/entities/icon-set/index.js";
+  import { tOr } from "#lib/shared/i18n/index.js";
 
   type Props = {
     option: ChoiceOption;
@@ -22,7 +23,7 @@
 </script>
 
 <label class={["flex items-center gap-3 bg-surface-50-950 px-3"]}>
-  <span class={["text-xs whitespace-nowrap"]}>{option.label}</span>
+  <span class={["text-xs whitespace-nowrap"]}>{tOr(`option.${option.key}`, option.label)}</span>
   <span class={["relative flex min-w-0 flex-1 items-center"]}>
     <!-- 눈금은 손잡이 가운데가 서는 자리에 긋는다: 양 끝에서 손잡이 폭의 절반만큼 들어간다. -->
     <span
@@ -45,7 +46,7 @@
       oninput={(event) => onChange(choices[Number(event.currentTarget.value)].value)}
     />
   </span>
-  <span aria-hidden="true" class={["w-22 text-right text-xs whitespace-nowrap tabular-nums"]}
+  <span aria-hidden="true" class={["w-22 text-end text-xs whitespace-nowrap tabular-nums"]}
     >{current}</span
   >
 </label>

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import type { IconEntry } from "../model/types.js";
 import {
   countAcross,
+  joinIndex,
+  normalizeText,
   searchAcross,
   searchIcons,
   searchTerms,
@@ -9,12 +11,17 @@ import {
   type SearchIndex,
 } from "./search.util.js";
 
-const icon = (name: string, popularity: number, tags: string[] = [], ko?: string[]): IconEntry => ({
+const icon = (
+  name: string,
+  popularity: number,
+  tags: string[] = [],
+  terms?: string[],
+): IconEntry => ({
   name,
   tags,
   category: "",
   popularity,
-  ...(ko ? { ko } : {}),
+  ...(terms ? { terms } : {}),
 });
 
 const icons = [
@@ -119,5 +126,70 @@ describe("countAcross", () => {
     ]);
     expect(splitKey("b/house")).toEqual({ setId: "b", name: "house" });
     expect(splitKey("house")).toBeNull();
+  });
+});
+
+describe("다른 언어", () => {
+  it("대소문자, 전각, 악센트, 아랍어 모음 부호를 맞추고 가타카나는 히라가나로 모은다", () => {
+    expect(normalizeText("Ｃａｆé")).toBe("cafe");
+    expect(normalizeText("Ärger İstanbul")).toBe("arger istanbul");
+    expect(normalizeText("بَيْت")).toBe("بيت");
+    expect(normalizeText("ホーム")).toBe("ほーむ");
+    expect(normalizeText("ｶﾞｲﾄﾞ")).toBe("がいど");
+    // 한글과 일본어 탁음, 태국어 모음 부호는 그대로다.
+    expect(normalizeText("첫 화면")).toBe("첫 화면");
+    expect(normalizeText("が")).toBe("が");
+    expect(normalizeText("บ้าน")).toBe("บ้าน");
+  });
+
+  const local = [
+    icon("home", 100, ["house"], ["家", "ほーむ", "住宅"]),
+    icon("garage_home", 10, ["car"], ["車庫", "がれーじ"]),
+    icon("cottage", 40, [], ["小屋", "家屋"]),
+    icon("store", 30, [], ["maison de commerce", "magasin"]),
+  ];
+
+  it("띄어 쓰지 않는 말은 한 글자도 낱말 안에서 찾고, 검색어 안에 든 한자 낱말도 찾는다", () => {
+    expect(names(searchIcons(local, "家"))).toEqual(["home", "cottage"]);
+    expect(names(searchIcons(local, "赤い家"))).toEqual(["home"]);
+    expect(names(searchIcons(local, "庫"))).toEqual(["garage_home"]);
+  });
+
+  it("가타카나로 쳐도 히라가나로 쳐도 맞는다", () => {
+    expect(names(searchIcons(local, "ホーム"))).toEqual(["home"]);
+    expect(names(searchIcons(local, "ほー"))).toEqual(["home"]);
+  });
+
+  it("라틴 글자 낱말은 영어가 먼저이고, 맞지 않으면 그 언어의 검색어에서 찾는다", () => {
+    expect(names(searchIcons(local, "house"))).toEqual(["home"]);
+    expect(names(searchIcons(local, "Magasin"))).toEqual(["store"]);
+    expect(names(searchIcons(local, "maison"))).toEqual(["store"]);
+  });
+
+  it("아랍어처럼 오른쪽에서 쓰는 말도 모음 부호와 상관없이 찾는다", () => {
+    const arabic = [icon("home", 1, [], [normalizeText("بَيْت"), "منزل"])];
+    expect(names(searchIcons(arabic, "بيت"))).toEqual(["home"]);
+    expect(names(searchIcons(arabic, "مَنْزِل"))).toEqual(["home"]);
+  });
+
+  it("언어와 상관없는 찾기 목록에 한 언어의 검색어를 차례대로 끼운다", () => {
+    expect(
+      joinIndex(
+        {
+          a: [
+            ["home", ["house"], 10],
+            ["star", [], 5],
+          ],
+          b: [["cloud", [], 1]],
+        },
+        { a: [["家"], []] },
+      ),
+    ).toEqual({
+      a: [
+        ["home", ["家"], ["house"], 10],
+        ["star", [], [], 5],
+      ],
+      b: [["cloud", [], [], 1]],
+    });
   });
 });

@@ -5,10 +5,11 @@ export interface IconEntry {
   /** 검색어. 이름에 없는 낱말로도 찾게 한다. */
   tags: string[];
   /**
-   * 한글 검색어: 우리말 이름, 비슷한 말, 모양, 쓰이는 뜻. `scripts/ko-terms.ts`가 GPT-6-Luna로 한 번 만들어 둔 것을
-   * `vp run sets`가 합친다. 없는 세트도 있다.
+   * 사용자 언어의 검색어: 그 말의 이름, 비슷한 말, 모양, 쓰이는 뜻. `scripts/terms.ts`가 언어마다 한 번 만들어 둔 것을
+   * `vp run sets`가 언어별 파일(`sets/terms/<언어>/<세트>.json`)로 내고, 작업창이 사용자 언어의 것만 받아 끼운다.
+   * `normalizeText`를 거친 글이다. 없는 세트와 언어도 있다.
    */
-  ko?: string[];
+  terms?: string[];
   /**
    * 이 아이콘에서 골라도 모양이 바뀌지 않는 설정 값. 키는 설정, 값은 그 설정의 값들이다(예: `{ style: ["sharp"],
    * fill: [true] }`). `scripts/inert.ts`가 만든 것을 `vp run sets`가 합치고, 작업창은 이 값들을 빼고 보인다.

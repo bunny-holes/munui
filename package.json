@@ -16,7 +16,7 @@
     "types": "wrangler types worker/worker-configuration.d.ts",
     "sets": "vpx scripts/sets.ts",
     "manifest": "vpx scripts/manifest-windows.ts",
-    "ko-terms": "vpx scripts/ko-terms.ts",
+    "terms": "vpx scripts/terms.ts",
     "inert": "vpx scripts/inert.ts",
     "readme-art": "vpx scripts/readme-art.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vp check --deny-warnings",

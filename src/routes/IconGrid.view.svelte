@@ -1,6 +1,7 @@
 <!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르면 바로 넣는다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮긴다. 칸이 크면 이름도 보인다. 더 있으면 끝에 닿기 전에 다음 묶음을 저절로 받는다(무한 스크롤). -->
 <script lang="ts">
   import type { IconEntry } from "#lib/entities/icon-set/index.js";
+  import { t } from "#lib/shared/i18n/index.js";
 
   type Props = {
     icons: IconEntry[];
@@ -95,11 +96,11 @@
   const named = $derived(columns <= 3);
 </script>
 
-<section aria-label="아이콘" class={["overflow-x-clip"]}>
+<section aria-label={t("grid.label")} class={["overflow-x-clip"]}>
   {#if total === 0}
-    <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>맞는 아이콘이 없습니다.</p>
+    <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>{t("grid.empty")}</p>
   {:else}
-    <ul bind:this={list} class={["-mr-px grid", grids[columns]]}>
+    <ul bind:this={list} class={["-me-px grid", grids[columns]]}>
       {#each icons as icon, index (icon.name)}
         <li class={["min-w-0 border-r border-b border-surface-200-800"]}>
           <button

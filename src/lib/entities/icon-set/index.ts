@@ -18,8 +18,11 @@ export {
   fetchCatalog,
   fetchDrawings,
   fetchIndex,
+  fetchLocalCatalog,
   fetchSamples,
   fetchSvg,
+  fetchTerms,
+  termsUrl,
 } from "./api/icon-set.request.js";
 export {
   composeSvg,
@@ -35,8 +38,12 @@ export {
   countAcross,
   crossEntries,
   crossKey,
+  joinIndex,
+  normalizeText,
   searchAcross,
   searchIcons,
   splitKey,
+  type BaseIndex,
   type SearchIndex,
+  type TermsIndex,
 } from "./lib/search.util.js";
