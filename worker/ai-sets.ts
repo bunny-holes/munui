@@ -14,7 +14,7 @@ import {
 import type { AiIdeas, AiSet, AiStyle } from "../src/lib/entities/ai-set/model/types.js";
 import { drawImage, imagePrompt, isSafe, runnerOf, suggestNames, toSubjects } from "./ai-models.js";
 import { dayOf, giveBack, keyOf, quotaLeft, requesterOf, takeSet } from "./ai-quota.js";
-import { clientOf, json } from "./suggestions.js";
+import { clientOf, fail, json, refused } from "./suggestions.js";
 
 interface Row {
   id: string;
@@ -35,12 +35,11 @@ export const hideAfterReports = 3;
 /** 받는 JSON의 크기 한도. 이름 8개와 주제를 UTF-8로 담고도 넉넉하다. */
 const maxJsonBytes = 4 * 1024;
 
-const busy = () =>
-  json({ error: "AI가 답하지 않습니다. 잠시 뒤에 다시 해 주세요." }, 503, { "Retry-After": "30" });
-const unsafe = () =>
-  json({ error: "이 주제나 이름으로는 만들 수 없습니다. 다른 말로 적어 주세요." }, 422);
-const gone = () => json({ error: "신고가 쌓여 내린 세트입니다." }, 410);
-const missing = () => json({ error: "없는 세트입니다." }, 404);
+const busy = () => fail(503, "ai_busy", undefined, { "Retry-After": "30" });
+const unsafe = () => fail(422, "ai_unsafe");
+const gone = () => fail(410, "set_hidden");
+const missing = () => fail(404, "set_not_found");
+const methods = (allow: string) => fail(405, "method_not_allowed", { allow }, { Allow: allow });
 
 /** R2 열쇠: 원본 PNG와 다듬은 그림. */
 function objectKey(id: string, index: number, kind: "raw" | AiStyle): string {
@@ -76,7 +75,7 @@ function newSeed(): number {
 function foreign(request: Request): Response | null {
   return request.headers.get("Origin") === new URL(request.url).origin
     ? null
-    : json({ error: "무늬에서 보내 주세요." }, 403);
+    : fail(403, "foreign_origin");
 }
 
 /** 이름 제안·만들기·신고가 너무 잦으면 막는다. IP는 세기만 한다. */
@@ -84,23 +83,21 @@ async function tooOften(request: Request, env: Env): Promise<Response | null> {
   const { success } = await env.AI_LIMIT.limit({
     key: request.headers.get("CF-Connecting-IP") ?? "unknown",
   });
-  return success
-    ? null
-    : json({ error: "잠시 뒤에 다시 해 주세요." }, 429, { "Retry-After": "60" });
+  return success ? null : fail(429, "too_often", undefined, { "Retry-After": "60" });
 }
 
 async function readJson(request: Request): Promise<{ value: unknown } | Response> {
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
-    return json({ error: "요청을 읽지 못했습니다." }, 415);
+    return fail(415, "request_unreadable");
   if (Number(request.headers.get("Content-Length") ?? 0) > maxJsonBytes)
-    return json({ error: "요청이 너무 깁니다." }, 413);
+    return fail(413, "request_too_long");
   const text = await request.text();
   if (new TextEncoder().encode(text).byteLength > maxJsonBytes)
-    return json({ error: "요청이 너무 깁니다." }, 413);
+    return fail(413, "request_too_long");
   try {
     return { value: JSON.parse(text) };
   } catch {
-    return json({ error: "요청을 읽지 못했습니다." }, 400);
+    return fail(400, "request_unreadable");
   }
 }
 
@@ -113,7 +110,7 @@ async function ideas(request: Request, env: Env): Promise<Response> {
   const read = await readJson(request);
   if (read instanceof Response) return read;
   const topic = checkTopic((read.value as { topic?: unknown } | null)?.topic);
-  if (!topic.ok) return json({ error: topic.error }, 400);
+  if (!topic.ok) return refused(400, topic);
   const limited = await tooOften(request, env);
   if (limited) return limited;
   const ai = runnerOf(env);
@@ -129,11 +126,11 @@ async function ideas(request: Request, env: Env): Promise<Response> {
 /** `POST /api/ai/sets`: 하루 한도를 하나 쓰고 세트를 연다. 그림은 칸마다 따로 그린다. */
 async function create(request: Request, env: Env): Promise<Response> {
   const owner = await clientOf(request);
-  if (!owner) return json({ error: "작업창 열쇠가 없습니다." }, 400);
+  if (!owner) return fail(400, "client_key_missing");
   const read = await readJson(request);
   if (read instanceof Response) return read;
   const draft = checkAiDraft(read.value);
-  if (!draft.ok) return json({ error: draft.error }, 400);
+  if (!draft.ok) return refused(400, draft);
   const limited = await tooOften(request, env);
   if (limited) return limited;
 
@@ -149,7 +146,7 @@ async function create(request: Request, env: Env): Promise<Response> {
 
   const requester = requesterOf(request);
   const quota = await takeSet(env, requester);
-  if (!quota.ok) return json({ error: quota.error }, 429);
+  if (!quota.ok) return refused(429, quota);
   try {
     const row = await env.DB.prepare(
       `INSERT INTO ai_sets (id, topic, style, names, subjects, seed, owner)
@@ -169,7 +166,7 @@ async function create(request: Request, env: Env): Promise<Response> {
     return json(toSet(row, owner), 201);
   } catch {
     await giveBack(env, requester);
-    return json({ error: "세트를 저장하지 못했습니다." }, 500);
+    return fail(500, "set_not_saved");
   }
 }
 
@@ -178,11 +175,10 @@ async function report(request: Request, env: Env, row: Row): Promise<Response> {
   const read = await readJson(request);
   if (read instanceof Response) return read;
   const raw = (read.value as { reason?: unknown } | null)?.reason;
-  if (raw !== undefined && typeof raw !== "string")
-    return json({ error: "까닭을 읽지 못했습니다." }, 400);
+  if (raw !== undefined && typeof raw !== "string") return fail(400, "reason_unreadable");
   const reason = raw?.trim() || null;
   if (reason && reason.length > aiLimits.reason)
-    return json({ error: `까닭은 ${aiLimits.reason}자까지입니다.` }, 400);
+    return fail(400, "reason_too_long", { max: aiLimits.reason });
   const limited = await tooOften(request, env);
   if (limited) return limited;
   const reporter = await keyOf(env, requesterOf(request), dayOf(new Date()));
@@ -202,9 +198,9 @@ async function report(request: Request, env: Env, row: Row): Promise<Response> {
 
 /** `GET …/icons/<n>`: 다듬은 그림. 공유 페이지와 작업창이 쓴다. */
 async function icon(env: Env, row: Row, index: number): Promise<Response> {
-  if (!(row.ready & (1 << index))) return json({ error: "아직 만들지 않은 칸입니다." }, 404);
+  if (!(row.ready & (1 << index))) return fail(404, "icon_not_ready");
   const object = await env.AI_ICONS.get(objectKey(row.id, index, row.style));
-  if (!object) return json({ error: "그림을 찾지 못했습니다." }, 404);
+  if (!object) return fail(404, "icon_missing");
   return new Response(object.body, {
     headers: {
       "Content-Type": row.style === "glyph" ? "image/svg+xml" : "image/png",
@@ -235,27 +231,25 @@ async function draw(env: Env, row: Row, index: number): Promise<Response> {
 
 /** `PUT …/icons/<n>`: 작업창이 다듬은 그림을 검사해 저장한다. 칸마다 한 번만 받는다. */
 async function upload(request: Request, env: Env, row: Row, index: number): Promise<Response> {
-  if (row.ready & (1 << index)) return json({ error: "이미 올린 칸입니다." }, 409);
+  if (row.ready & (1 << index)) return fail(409, "icon_uploaded");
   if (!(await env.AI_ICONS.head(objectKey(row.id, index, "raw"))))
-    return json({ error: "아직 그리지 않은 칸입니다." }, 409);
+    return fail(409, "icon_not_drawn");
   const type = row.style === "glyph" ? "image/svg+xml" : "image/png";
-  if (!request.headers.get("Content-Type")?.startsWith(type))
-    return json({ error: "그림 형식이 맞지 않습니다." }, 415);
+  if (!request.headers.get("Content-Type")?.startsWith(type)) return fail(415, "image_type");
   const max = row.style === "glyph" ? maxGlyphBytes : maxColorBytes;
-  if (Number(request.headers.get("Content-Length") ?? 0) > max)
-    return json({ error: "그림이 너무 큽니다." }, 413);
+  if (Number(request.headers.get("Content-Length") ?? 0) > max) return fail(413, "image_too_large");
   const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength > max) return json({ error: "그림이 너무 큽니다." }, 413);
+  if (bytes.byteLength > max) return fail(413, "image_too_large");
 
   let body: string | Uint8Array;
   if (row.style === "glyph") {
     const svg = cleanGlyphSvg(new TextDecoder().decode(bytes));
-    if (!svg) return json({ error: "SVG를 읽지 못했습니다." }, 400);
+    if (!svg) return fail(400, "svg_unreadable");
     body = svg;
   } else {
     const size = pngSize(bytes);
     if (!size || size.width !== size.height || size.width < 32 || size.width > 1024)
-      return json({ error: "PNG를 읽지 못했습니다." }, 400);
+      return fail(400, "png_unreadable");
     body = bytes;
   }
   await env.AI_ICONS.put(objectKey(row.id, index, row.style), body, {
@@ -276,22 +270,22 @@ export async function handleAi(request: Request, env: Env): Promise<Response> {
   const read = method === "GET" || method === "HEAD";
 
   if (pathname === "/api/ai/quota") {
-    if (!read) return json({ error: "GET으로 부르세요." }, 405, { Allow: "GET" });
+    if (!read) return methods("GET");
     return json(await quotaLeft(env, requesterOf(request)));
   }
   if (pathname === "/api/ai/ideas" || pathname === "/api/ai/sets") {
-    if (method !== "POST") return json({ error: "POST로 부르세요." }, 405, { Allow: "POST" });
+    if (method !== "POST") return methods("POST");
     const blocked = foreign(request);
     if (blocked) return blocked;
     return pathname === "/api/ai/ideas" ? ideas(request, env) : create(request, env);
   }
 
   const match = setPath.exec(pathname);
-  if (!match) return json({ error: "없는 주소입니다." }, 404);
+  if (!match) return fail(404, "not_found");
   const [, id, part, at] = match;
   const index = at === undefined ? -1 : Number(at);
   if (part?.startsWith("icons") && !(index >= 0 && index < aiSetSize))
-    return json({ error: "없는 칸입니다." }, 404);
+    return fail(404, "icon_not_found");
 
   if (!read) {
     const blocked = foreign(request);
@@ -302,18 +296,16 @@ export async function handleAi(request: Request, env: Env): Promise<Response> {
   if (row.hidden) return gone();
 
   if (part === undefined) {
-    if (!read) return json({ error: "GET으로 부르세요." }, 405, { Allow: "GET" });
+    if (!read) return methods("GET");
     return json(toSet(row, await clientOf(request)));
   }
   if (part === "report") {
-    if (method !== "POST") return json({ error: "POST로 부르세요." }, 405, { Allow: "POST" });
+    if (method !== "POST") return methods("POST");
     return report(request, env, row);
   }
   if (read) return icon(env, row, index);
-  if (method !== "POST" && method !== "PUT")
-    return json({ error: "GET, POST, PUT으로 부르세요." }, 405, { Allow: "GET, POST, PUT" });
+  if (method !== "POST" && method !== "PUT") return methods("GET, POST, PUT");
   // 그리기와 올리기는 만든 작업창만 한다.
-  if ((await clientOf(request)) !== row.owner)
-    return json({ error: "이 세트를 만든 작업창에서만 할 수 있습니다." }, 403);
+  if ((await clientOf(request)) !== row.owner) return fail(403, "not_owner");
   return method === "POST" ? draw(env, row, index) : upload(request, env, row, index);
 }

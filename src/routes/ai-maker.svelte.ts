@@ -24,6 +24,7 @@ import {
   type SavedAiSet,
 } from "#lib/entities/ai-set/index.js";
 import { clientKey } from "#lib/entities/suggestion/index.js";
+import { t, tError } from "#lib/shared/i18n/index.js";
 
 /** 만들기 탭이 Worker와 브라우저에 맡기는 일. 시험에서는 가짜로 바꾼다. */
 export interface AiMakerApi {
@@ -61,7 +62,7 @@ export async function refine(style: AiStyle, png: Blob): Promise<string | Blob> 
   const pixels = await decodePng(png);
   if (style === "color") return encodePng(trimColor(pixels));
   const svg = await traceGlyph(pixels);
-  if (!svg) throw new Error("그림에서 모양을 찾지 못했습니다.");
+  if (!svg) throw new Error(t("ai.fail.trace"));
   return svg;
 }
 
@@ -83,9 +84,6 @@ const defaultApi: AiMakerApi = {
     forget: (id) => forgetAiSet(id),
   },
 };
-
-const reason = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? error.message : fallback;
 
 /** 한 번에 그리는 칸 수. 그림 하나가 2~3초라 둘씩 그리면 8칸이 10초 남짓이다. */
 const drawingAtOnce = 2;
@@ -155,7 +153,7 @@ export class AiMaker {
       const { names } = await this.#api.ideas(this.topic);
       this.names = [...names, ...emptyNames()].slice(0, aiSetSize);
     } catch (error) {
-      this.error = reason(error, "이름을 받지 못했습니다. 인터넷 연결을 확인하세요.");
+      this.error = tError(error, "ai.fail.ideas");
     } finally {
       this.busy = null;
     }
@@ -173,7 +171,7 @@ export class AiMaker {
         this.#api.client(),
       );
     } catch (error) {
-      this.error = reason(error, "세트를 만들지 못했습니다.");
+      this.error = tError(error, "ai.fail.create");
       return;
     } finally {
       this.busy = null;
@@ -192,7 +190,7 @@ export class AiMaker {
     try {
       set = await this.#api.set(id, this.#api.client());
     } catch (error) {
-      this.error = reason(error, "세트를 받지 못했습니다.");
+      this.error = tError(error, "ai.fail.open");
       return;
     } finally {
       this.busy = null;
@@ -205,7 +203,7 @@ export class AiMaker {
   addShared = async (text: string): Promise<void> => {
     const id = aiSetIdOf(text);
     if (!id) {
-      this.error = "공유 주소를 읽지 못했습니다. 무늬의 /s/… 주소를 붙여 넣어 주세요.";
+      this.error = t("ai.fail.link");
       return;
     }
     await this.open(id);
@@ -239,7 +237,7 @@ export class AiMaker {
       await this.#api.report(this.current.id, text);
       this.reported = true;
     } catch (error) {
-      this.error = reason(error, "신고하지 못했습니다.");
+      this.error = tError(error, "ai.fail.report");
     }
   };
 
@@ -251,7 +249,7 @@ export class AiMaker {
       this.linkCopied = true;
       setTimeout(() => (this.linkCopied = false), 1200);
     } catch (error) {
-      this.error = reason(error, "주소를 복사하지 못했습니다.");
+      this.error = tError(error, "ai.fail.copyLink");
     }
   };
 
@@ -281,11 +279,7 @@ export class AiMaker {
         try {
           this.#cell(index, await this.#one(set, index), generation);
         } catch (error) {
-          this.#cell(
-            index,
-            { state: "failed", error: reason(error, "그리지 못했습니다.") },
-            generation,
-          );
+          this.#cell(index, { state: "failed", error: tError(error, "ai.fail.draw") }, generation);
         }
       }
     };
@@ -298,7 +292,7 @@ export class AiMaker {
         ? { state: "ready", svg: await this.#api.glyph(set.id, index), png: null }
         : { state: "ready", svg: null, png: await this.#api.picture(set.id, index) };
     }
-    if (!set.mine) return { state: "failed", error: "만든 사람이 아직 그리지 않은 칸입니다." };
+    if (!set.mine) return { state: "failed", error: t("ai.fail.notDrawn") };
     const client = this.#api.client();
     const raw = await this.#api.draw(set.id, index, client);
     const refined = await this.#api.refine(set.style, raw);

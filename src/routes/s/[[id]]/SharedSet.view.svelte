@@ -2,6 +2,7 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { aiIconUrl, aiLimits, type AiSet } from "#lib/entities/ai-set/index.js";
+  import { t } from "#lib/shared/i18n/index.js";
 
   type Props = {
     set: AiSet | null;
@@ -29,20 +30,22 @@
 <div class={["min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
   <main class={["mx-auto flex max-w-2xl flex-col border-x border-surface-200-800"]}>
     <header class={["flex h-11 items-center justify-between border-b border-surface-950-50 px-3"]}>
-      <a class={["text-sm font-semibold"]} href={resolve("/")}>무늬</a>
-      <span class={["text-xs text-surface-700-300"]}>AI 아이콘 세트</span>
+      <a class={["text-sm font-semibold"]} href={resolve("/")}>{t("brand")}</a>
+      <span class={["text-xs text-surface-700-300"]}>{t("shared.kind")}</span>
     </header>
 
     {#if failure}
       <p role="alert" class={["px-3 py-10 text-center text-sm"]}>{failure}</p>
     {:else if !set}
-      <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>세트를 받는 중입니다.</p>
+      <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>{t("shared.loading")}</p>
     {:else}
       <section aria-labelledby="set-title" class={["flex flex-col"]}>
         <div class={["flex items-baseline justify-between gap-2 px-3 py-4"]}>
           <h1 id="set-title" class={["h3"]}>{set.topic}</h1>
           <span class={["shrink-0 text-xs text-surface-700-300"]}
-            >{set.style === "glyph" ? "단색 SVG" : "컬러 PNG"} · {set.names.length}개</span
+            >{t(set.style === "glyph" ? "ai.glyph" : "ai.color")} · {t("count", {
+              count: set.names.length,
+            })}</span
           >
         </div>
         <ul
@@ -63,7 +66,7 @@
                     ]}
                   />
                 {:else}
-                  <span class={["text-xs text-surface-600-400"]}>아직 없음</span>
+                  <span class={["text-xs text-surface-600-400"]}>{t("shared.notYet")}</span>
                 {/if}
               </div>
               <div class={["flex h-9 items-stretch border-t border-surface-200-800"]}>
@@ -78,7 +81,7 @@
                         "shrink-0 border-l border-surface-200-800 px-2 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
                       ]}
                       onclick={() => onCopy(index)}
-                      >{copied === index ? "복사됨" : "SVG 복사"}</button
+                      >{copied === index ? t("insert.copied") : t("insert.copy")}</button
                     >
                   {:else}
                     <a
@@ -86,7 +89,7 @@
                         "flex shrink-0 items-center border-l border-surface-200-800 px-2 text-xs hover:bg-surface-100-900",
                       ]}
                       href={aiIconUrl(set.id, index)}
-                      download={`${name}.png`}>PNG 받기</a
+                      download={`${name}.png`}>{t("shared.downloadPng")}</a
                     >
                   {/if}
                 {/if}
@@ -102,15 +105,14 @@
             onclick={onSave}
             disabled={saved}
           >
-            {saved ? "작업창 목록에 넣었습니다" : "무늬 작업창 목록에 넣기"}
+            {saved ? t("shared.saved") : t("shared.save")}
           </button>
           <p class={["text-xs text-surface-700-300"]}>
-            이 브라우저의 무늬 작업창(만들기 탭의 내 AI 세트)에 들어갑니다. PowerPoint 작업창에서는
-            아래 주소를 만들기 탭의 "공유 주소 붙여 넣기"에 넣으세요.
+            {t("shared.saveNote")}
           </p>
           <input
             readonly
-            aria-label="공유 주소"
+            aria-label={t("ai.shareUrl")}
             class={["h-9 border border-surface-200-800 bg-surface-50-950 px-2 text-xs"]}
             value={shareUrl}
             onfocus={(event) => event.currentTarget.select()}
@@ -121,10 +123,11 @@
         </div>
 
         <details class={["border-t border-surface-200-800 px-3 py-3 text-sm"]}>
-          <summary class={["cursor-pointer text-xs text-surface-700-300"]}>이 세트 신고하기</summary
+          <summary class={["cursor-pointer text-xs text-surface-700-300"]}
+            >{t("shared.reportOpen")}</summary
           >
           {#if reported}
-            <p role="status" class={["pt-2 text-xs"]}>신고했습니다. 살펴보겠습니다.</p>
+            <p role="status" class={["pt-2 text-xs"]}>{t("ai.reported")}</p>
           {:else}
             <form
               class={["flex flex-col gap-2 pt-2"]}
@@ -134,7 +137,7 @@
               }}
             >
               <label class={["flex flex-col gap-1"]}>
-                <span class={["text-xs text-surface-700-300"]}>까닭 (선택)</span>
+                <span class={["text-xs text-surface-700-300"]}>{t("ai.reason")}</span>
                 <textarea
                   class={[
                     "h-20 resize-none border border-surface-200-800 bg-surface-50-950 p-2 text-sm",
@@ -143,14 +146,14 @@
                   bind:value={reason}></textarea>
               </label>
               <button type="submit" class={[button, "border border-surface-950-50"]}
-                >신고하기</button
+                >{t("ai.reportSend")}</button
               >
             </form>
           {/if}
         </details>
         <p class={["border-t border-surface-200-800 px-3 py-3 text-xs text-surface-700-300"]}>
-          이 세트는 무늬 사용자가 Cloudflare Workers AI로 만든 것입니다.
-          <a class={["underline"]} href={resolve("/privacy")}>개인정보처리방침</a>
+          {t("shared.madeWith")}
+          <a class={["underline"]} href={resolve("/privacy")}>{t("footer.privacy")}</a>
         </p>
       </section>
     {/if}

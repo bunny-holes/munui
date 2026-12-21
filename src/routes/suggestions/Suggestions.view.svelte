@@ -7,6 +7,7 @@
     type SuggestionDraft,
     type Visibility,
   } from "#lib/entities/suggestion/index.js";
+  import { locale, t, type MessageKey } from "#lib/shared/i18n/index.js";
 
   type Props = {
     /** 받은 공개 건의. 처음 받기 전에는 null. */
@@ -42,16 +43,16 @@
     onRetry,
   }: Props = $props();
 
-  const choices: { value: Visibility; label: string; hint: string }[] = [
-    { value: "public", label: "공개", hint: "아래 목록에 올라 누구나 봅니다." },
-    { value: "private", label: "비공개", hint: "운영자만 봅니다. 회사나 문서 이야기는 이쪽으로." },
+  const choices: { value: Visibility; label: MessageKey; hint: MessageKey }[] = [
+    { value: "public", label: "suggest.public", hint: "suggestions.publicHint" },
+    { value: "private", label: "suggest.private", hint: "suggestions.privateHint" },
   ];
-  const sentMessage: Record<Visibility, string> = {
-    public: "올렸습니다. 아래 목록 맨 위에 있습니다.",
-    private: "받았습니다. 비공개라 운영자만 봅니다.",
+  const sentMessage: Record<Visibility, MessageKey> = {
+    public: "suggestions.publicSent",
+    private: "suggestions.privateSent",
   };
 
-  const day = new Intl.DateTimeFormat("ko", { dateStyle: "medium" });
+  const day = $derived(new Intl.DateTimeFormat(locale.language, { dateStyle: "medium" }));
   const dayOf = (iso: string) => day.format(new Date(iso));
 
   /** 내용 칸. 보내고 나면 비운다. 이름과 공개 여부는 이어 쓰는 건의에도 그대로 둔다. */
@@ -79,27 +80,30 @@
     <header class={["flex h-14 items-stretch border-b border-surface-950-50"]}>
       <a href={resolve("/")} class={["flex items-center gap-2 px-4 font-semibold", focusRing]}>
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
-        무늬
+        {t("brand")}
       </a>
     </header>
 
     <main>
       <section aria-labelledby="send-title" class={["border-b border-surface-950-50"]}>
         <div class={["flex flex-col gap-2 px-6 pt-8 pb-6 md:px-10"]}>
-          <h1 id="send-title" class={["text-3xl font-bold tracking-tight"]}>건의하기</h1>
+          <h1 id="send-title" class={["text-3xl font-bold tracking-tight"]}>
+            {t("suggest.title")}
+          </h1>
           <p class={["text-surface-700-300"]}>
-            바라는 기능, 불편한 점, 오류를 적어 주세요. 가입하지 않아도 됩니다.
+            {t("suggestions.lead")}
           </p>
         </div>
         <form class={["flex flex-col"]} onsubmit={submit} oninput={onEdit}>
           <label class={["flex flex-col border-t border-surface-200-800"]}>
-            <span class={["px-6 pt-3 text-xs font-semibold md:px-10"]}>내용</span>
+            <span class={["px-6 pt-3 text-xs font-semibold md:px-10"]}>{t("suggestions.body")}</span
+            >
             <textarea
               name="body"
               required
               rows="6"
               maxlength={suggestionLimits.body}
-              placeholder="예: 아이콘을 PNG로도 넣고 싶습니다."
+              placeholder={t("suggestions.bodyPlaceholder")}
               class={[
                 "resize-y border-0 bg-transparent px-6 py-3 placeholder:text-surface-600-400 md:px-10",
                 focusRing,
@@ -110,13 +114,13 @@
             <span
               class={[
                 "flex w-28 shrink-0 items-center px-6 text-xs font-semibold md:w-32 md:px-10",
-              ]}>이름</span
+              ]}>{t("suggestions.name")}</span
             >
             <input
               name="name"
               autocomplete="nickname"
               maxlength={suggestionLimits.name}
-              placeholder="선택. 비우면 이름 없이 올라갑니다."
+              placeholder={t("suggestions.namePlaceholder")}
               class={[
                 "min-w-0 flex-1 border-0 bg-transparent px-3 placeholder:text-surface-600-400",
                 focusRing,
@@ -128,7 +132,7 @@
               "grid gap-px border-t border-surface-200-800 bg-surface-200-800 sm:grid-cols-2",
             ]}
           >
-            <legend class={["sr-only"]}>공개 여부</legend>
+            <legend class={["sr-only"]}>{t("suggest.visibility")}</legend>
             {#each choices as choice (choice.value)}
               <label
                 class={[
@@ -145,9 +149,10 @@
                   class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
                 />
                 <span id={`visibility-${choice.value}`} class={["font-semibold"]}
-                  >{choice.label}</span
+                  >{t(choice.label)}</span
                 >
-                <span id={`visibility-${choice.value}-hint`} class={["text-xs"]}>{choice.hint}</span
+                <span id={`visibility-${choice.value}-hint`} class={["text-xs"]}
+                  >{t(choice.hint)}</span
                 >
               </label>
             {/each}
@@ -160,14 +165,14 @@
                 error ? "text-error-700-300" : "text-surface-700-300",
               ]}
             >
-              {error ?? (sent ? sentMessage[sent] : blank)}
+              {error ?? (sent ? t(sentMessage[sent]) : blank)}
             </p>
             <button
               type="submit"
               disabled={sending}
               class={[
                 "h-12 shrink-0 bg-surface-950-50 px-8 font-semibold text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:opacity-50",
-              ]}>{sending ? "보내는 중" : "보내기"}</button
+              ]}>{sending ? t("suggest.sending") : t("suggest.send")}</button
             >
           </div>
         </form>
@@ -178,7 +183,7 @@
           id="list-title"
           class={["border-b border-surface-200-800 px-6 py-3 text-sm font-semibold md:px-10"]}
         >
-          공개 건의
+          {t("suggestions.list")}
         </h2>
         {#if items && items.length > 0}
           <ol>
@@ -188,13 +193,13 @@
               >
                 <p class={["break-words whitespace-pre-wrap"]}>{item.body}</p>
                 <p class={["text-xs text-surface-700-300"]}>
-                  {item.name ?? "이름 없음"} ·
+                  {item.name ?? t("suggestions.anonymous")} ·
                   <time datetime={item.createdAt}>{dayOf(item.createdAt)}</time>
                 </p>
                 {#if item.answer}
                   <div class={["flex flex-col gap-1 border-l-2 border-surface-950-50 pl-4"]}>
                     <p class={["text-xs font-semibold"]}>
-                      답{item.answeredAt ? " · " : ""}{#if item.answeredAt}<time
+                      {t("suggest.answer")}{item.answeredAt ? " · " : ""}{#if item.answeredAt}<time
                           datetime={item.answeredAt}>{dayOf(item.answeredAt)}</time
                         >{/if}
                     </p>
@@ -206,7 +211,7 @@
           </ol>
         {:else if items}
           <p class={["px-6 py-10 text-center text-surface-700-300 md:px-10"]}>
-            아직 공개 건의가 없습니다.
+            {t("suggestions.empty")}
           </p>
         {/if}
         {#if failure}
@@ -220,12 +225,12 @@
                 "h-12 shrink-0 border-l border-surface-200-800 px-6 hover:bg-surface-100-900",
                 focusRing,
               ]}
-              onclick={items ? onMore : onRetry}>다시 받기</button
+              onclick={items ? onMore : onRetry}>{t("retry")}</button
             >
           </div>
         {:else if loading}
           <p class={["px-6 py-10 text-center text-surface-700-300 md:px-10"]}>
-            건의를 받는 중입니다.
+            {t("suggestions.loading")}
           </p>
         {:else if next !== null}
           <button
@@ -234,7 +239,7 @@
               "flex h-12 w-full items-center justify-center hover:bg-surface-100-900",
               focusRing,
             ]}
-            onclick={onMore}>더 보기</button
+            onclick={onMore}>{t("suggestions.more")}</button
           >
         {/if}
       </section>

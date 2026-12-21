@@ -1,5 +1,6 @@
 import { format, splitAt, type Params } from "../lib/format.util.js";
 import { isRtl, languageOf } from "../lib/locale.util.js";
+import { ApiError, localParams } from "../lib/problem.util.js";
 import en from "../messages/en.js";
 import ko from "../messages/ko.js";
 import type { MessageKey, PartialMessages } from "./messages.js";
@@ -51,6 +52,16 @@ export function tOr(key: string, fallback: string): string {
 /** 화면 글을 `{name}` 자리 앞뒤로 나눈다. 그 자리를 굵게 그릴 때 쓴다. */
 export function tSplit(key: MessageKey, name: string, params?: Params): [string, string] {
   return splitAt(locale.messages[key] ?? en[key] ?? ko[key], name, params);
+}
+
+/**
+ * 실패한 까닭을 지금 언어로. Worker가 오류 코드를 주었으면 그 문구, 아니면 Error의 글, 그것도 없으면 `fallback`이다.
+ */
+export function tError(error: unknown, fallback: MessageKey): string {
+  if (error instanceof ApiError && error.code)
+    return t(`apiError.${error.code}`, localParams(error.params, locale.language));
+  if (error instanceof Error && error.message) return error.message;
+  return t(fallback);
 }
 
 /** 숫자를 지금 언어의 자릿수 표기로. */

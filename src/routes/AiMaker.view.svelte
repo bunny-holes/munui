@@ -4,6 +4,7 @@
   import type { AiQuota, AiSet, AiStyle, SavedAiSet } from "#lib/entities/ai-set/index.js";
   import { aiLimits, aiSetSize } from "#lib/entities/ai-set/index.js";
   import type { BackgroundShape, IconLook } from "#lib/entities/icon-set/index.js";
+  import { t, type MessageKey } from "#lib/shared/i18n/index.js";
   import type { AiCell } from "./ai-maker.svelte.js";
   import Glyph from "./Glyph.view.svelte";
   import IconGrid from "./IconGrid.view.svelte";
@@ -93,17 +94,17 @@
     onCopy,
   }: Props = $props();
 
-  const styles: { value: AiStyle; label: string; note: string }[] = [
-    { value: "glyph", label: "단색 SVG", note: "색과 배경을 바꿔 넣습니다" },
-    { value: "color", label: "컬러 PNG", note: "파스텔 색 그대로 넣습니다" },
+  const styles: { value: AiStyle; label: MessageKey; note: MessageKey }[] = [
+    { value: "glyph", label: "ai.glyph", note: "ai.glyphNote" },
+    { value: "color", label: "ai.color", note: "ai.colorNote" },
   ];
 
   /** 넣기 판의 배경. 찾기 탭과 같은 도형이다. */
-  const backgrounds: { value: BackgroundShape; label: string; shape: string }[] = [
-    { value: "none", label: "배경 없음", shape: "border border-dashed border-current" },
-    { value: "square", label: "사각형 배경", shape: "bg-current" },
-    { value: "rounded", label: "둥근 사각형 배경", shape: "rounded-[20%] bg-current" },
-    { value: "circle", label: "원 배경", shape: "rounded-full bg-current" },
+  const backgrounds: { value: BackgroundShape; label: MessageKey; shape: string }[] = [
+    { value: "none", label: "background.none", shape: "border border-dashed border-current" },
+    { value: "square", label: "background.square", shape: "bg-current" },
+    { value: "rounded", label: "background.rounded", shape: "rounded-[20%] bg-current" },
+    { value: "circle", label: "background.circle", shape: "rounded-full bg-current" },
   ];
 
   let shared = $state("");
@@ -117,14 +118,13 @@
     const index = Number(key);
     const name = current?.names[index] ?? key;
     const cell = cells[index];
-    if (cell?.state === "drawing") return `${name} · 그리는 중`;
-    if (cell?.state === "waiting") return `${name} · 기다리는 중`;
-    if (cell?.state === "failed") return `${name} · 실패`;
+    if (cell?.state === "drawing") return t("ai.cellDrawing", { name });
+    if (cell?.state === "waiting") return t("ai.cellWaiting", { name });
+    if (cell?.state === "failed") return t("ai.cellFailed", { name });
     return name;
   };
   const failed = $derived(cells.filter((cell) => cell.state === "failed"));
-  const styleTitle = (value: AiStyle) => (value === "glyph" ? "단색" : "컬러");
-
+  const styleTitle = (value: AiStyle) => t(value === "glyph" ? "ai.glyphShort" : "ai.colorShort");
   const field =
     "h-10 w-full border-0 bg-surface-50-950 px-3 text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50";
   const button =
@@ -134,11 +134,11 @@
 {#snippet lookSettings()}
   <div class={["grid h-10 grid-cols-6 gap-px border-t border-surface-200-800 bg-surface-200-800"]}>
     <span class={["flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
-      >배경</span
+      >{t("background.label")}</span
     >
     {#each backgrounds as background (background.value)}
       <label
-        title={background.label}
+        title={t(background.label)}
         class={[
           "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
           look.background === background.value
@@ -149,7 +149,7 @@
         <input
           type="radio"
           name="ai-background"
-          aria-label={background.label}
+          aria-label={t(background.label)}
           class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
           value={background.value}
           checked={look.background === background.value}
@@ -159,10 +159,10 @@
       </label>
     {/each}
     <label class={["flex items-center justify-center bg-surface-50-950"]}>
-      <span class={["sr-only"]}>배경색</span>
+      <span class={["sr-only"]}>{t("background.color")}</span>
       <input
         type="color"
-        title="배경색"
+        title={t("background.color")}
         class={["swatch h-5 w-8", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
         value={look.backgroundColor}
         disabled={look.background === "none"}
@@ -177,8 +177,8 @@
     <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
       <button
         type="button"
-        aria-label="세트 닫기"
-        title="세트 닫기"
+        aria-label={t("ai.closeSet")}
+        title={t("ai.closeSet")}
         class={[
           "flex w-11 shrink-0 items-center justify-center border-r border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
@@ -194,13 +194,13 @@
       </h2>
       <button
         type="button"
-        title="공유 주소 복사"
+        title={t("ai.copyLink")}
         class={[
           "shrink-0 border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={onCopyLink}
       >
-        {linkCopied ? "복사됨" : "공유"}
+        {linkCopied ? t("insert.copied") : t("ai.share")}
       </button>
       {#if !current.mine}
         <button
@@ -211,7 +211,7 @@
           ]}
           onclick={() => reportBox?.showModal()}
         >
-          신고
+          {t("ai.report")}
         </button>
       {/if}
     </header>
@@ -231,20 +231,20 @@
       />
       {#if done < cells.length && failed.length === 0}
         <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
-          그리는 중입니다. 칸 하나에 몇 초씩 걸립니다.
+          {t("ai.drawing")}
         </p>
       {/if}
       {#if failed.length > 0}
         <div role="alert" class={["flex items-center justify-between gap-2 px-3 py-2 text-xs"]}>
           <span class={["text-error-700-300"]}>
-            {failed.length}칸을 그리지 못했습니다.
+            {t("ai.failedCells", { count: failed.length })}
             {failed[0].state === "failed" ? failed[0].error : ""}
           </span>
           {#if current.mine}
             <button
               type="button"
               class={[button, "h-8 shrink-0 bg-surface-950-50 text-surface-50-950"]}
-              onclick={onRetry}>다시 그리기</button
+              onclick={onRetry}>{t("ai.redraw")}</button
             >
           {/if}
         </div>
@@ -269,15 +269,15 @@
       {onInsert}
       {onCopy}
       fixedColor={current.style === "color"}
-      copyLabel={current.style === "color" ? "PNG 복사" : "SVG 복사"}
+      copyLabel={current.style === "color" ? t("ai.copyPng") : t("insert.copy")}
       settings={current.style === "glyph" ? lookSettings : undefined}
     />
   {:else}
     <header class={["flex h-11 items-center justify-between border-b border-surface-950-50 px-3"]}>
-      <h2 class={["text-sm font-semibold"]}>AI 아이콘 세트 만들기</h2>
+      <h2 class={["text-sm font-semibold"]}>{t("ai.title")}</h2>
       {#if quota}
         <span class={["text-xs text-surface-700-300 tabular-nums"]}
-          >오늘 {quota.left}/{quota.limit}세트 남음</span
+          >{t("ai.quota", { left: quota.left, limit: quota.limit })}</span
         >
       {/if}
     </header>
@@ -292,10 +292,10 @@
       >
         <div class={["flex border-b border-surface-200-800"]}>
           <label class={["min-w-0 flex-1"]}>
-            <span class={["sr-only"]}>주제</span>
+            <span class={["sr-only"]}>{t("ai.topic")}</span>
             <input
               class={[field]}
-              placeholder="주제 (예: 커피 가게, 캠핑, 회계)"
+              placeholder={t("ai.topicPlaceholder")}
               maxlength={aiLimits.topic}
               value={topic}
               oninput={(event) => onTopic(event.currentTarget.value)}
@@ -306,7 +306,7 @@
             class={[button, "shrink-0 border-l border-surface-200-800 hover:bg-surface-100-900"]}
             disabled={!topic.trim() || busy !== null}
           >
-            {busy === "ideas" ? "받는 중…" : "이름 받기"}
+            {busy === "ideas" ? t("ai.receiving") : t("ai.ideas")}
           </button>
         </div>
       </form>
@@ -314,13 +314,13 @@
       <fieldset
         class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
       >
-        <legend class={["sr-only"]}>아이콘 이름 {aiSetSize}개</legend>
+        <legend class={["sr-only"]}>{t("ai.names", { count: aiSetSize })}</legend>
         {#each names as name, index (index)}
           <label class={["flex bg-surface-50-950"]}>
-            <span class={["sr-only"]}>{index + 1}번 이름</span>
+            <span class={["sr-only"]}>{t("ai.name", { n: index + 1 })}</span>
             <input
               class={[field, "h-9 text-xs"]}
-              placeholder={`${index + 1}번 이름`}
+              placeholder={t("ai.name", { n: index + 1 })}
               maxlength={aiLimits.name}
               value={name}
               oninput={(event) => onName(index, event.currentTarget.value)}
@@ -331,7 +331,7 @@
 
       <div
         role="radiogroup"
-        aria-label="그림 갈래"
+        aria-label={t("ai.styleLabel")}
         class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
       >
         {#each styles as option (option.value)}
@@ -351,8 +351,8 @@
               checked={style === option.value}
               onchange={() => onStyle(option.value)}
             />
-            <span class={["text-sm font-semibold"]}>{option.label}</span>
-            <span class={["text-xs opacity-75"]}>{option.note}</span>
+            <span class={["text-sm font-semibold"]}>{t(option.label)}</span>
+            <span class={["text-xs opacity-75"]}>{t(option.note)}</span>
           </label>
         {/each}
       </div>
@@ -363,23 +363,25 @@
         disabled={!canMake || quota?.left === 0}
         onclick={onMake}
       >
-        {busy === "create" ? "여는 중…" : `${aiSetSize}개 만들기`}
+        {busy === "create" ? t("ai.opening") : t("ai.make", { count: aiSetSize })}
       </button>
       {#if error}
         <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
       {/if}
       <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
-        주제와 이름은 Cloudflare Workers AI로 보내고, 만든 세트는 공유 주소를 아는 누구나 봅니다.
+        {t("ai.notice")}
         <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer"
-          >개인정보처리방침</a
+          >{t("footer.privacy")}</a
         >
       </p>
 
       <section aria-labelledby="ai-saved-title" class={["border-t border-surface-950-50"]}>
-        <h3 id="ai-saved-title" class={["px-3 pt-3 pb-2 text-xs font-semibold"]}>내 AI 세트</h3>
+        <h3 id="ai-saved-title" class={["px-3 pt-3 pb-2 text-xs font-semibold"]}>
+          {t("ai.saved")}
+        </h3>
         {#if saved.length === 0}
           <p class={["px-3 pb-3 text-xs text-surface-700-300"]}>
-            만들었거나 공유 주소로 더한 세트가 여기에 남습니다.
+            {t("ai.savedEmpty")}
           </p>
         {:else}
           <ul class={["divide-y divide-surface-200-800 border-y border-surface-200-800"]}>
@@ -400,8 +402,8 @@
                 </button>
                 <button
                   type="button"
-                  aria-label={`${item.topic} 목록에서 빼기`}
-                  title="목록에서 빼기"
+                  aria-label={t("ai.forgetItem", { topic: item.topic })}
+                  title={t("ai.forget")}
                   class={[
                     "flex w-10 shrink-0 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
                   ]}
@@ -422,10 +424,10 @@
           }}
         >
           <label class={["min-w-0 flex-1"]}>
-            <span class={["sr-only"]}>공유 주소</span>
+            <span class={["sr-only"]}>{t("ai.shareUrl")}</span>
             <input
               class={[field, "text-xs"]}
-              placeholder="공유 주소 붙여 넣기"
+              placeholder={t("ai.sharePlaceholder")}
               bind:value={shared}
             />
           </label>
@@ -434,7 +436,7 @@
             class={[button, "shrink-0 border-l border-surface-200-800 hover:bg-surface-100-900"]}
             disabled={!shared.trim() || busy !== null}
           >
-            {busy === "open" ? "받는 중…" : "더하기"}
+            {busy === "open" ? t("ai.receiving") : t("ai.add")}
           </button>
         </form>
       </section>
@@ -454,12 +456,12 @@
 >
   <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
     <h2 id="ai-report-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      세트 신고
+      {t("ai.reportTitle")}
     </h2>
     <button
       type="button"
-      aria-label="닫기"
-      title="닫기"
+      aria-label={t("close")}
+      title={t("close")}
       class={[
         "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
       ]}
@@ -469,7 +471,7 @@
     </button>
   </div>
   {#if reported}
-    <p role="status" class={["px-3 py-6 text-center text-sm"]}>신고했습니다. 살펴보겠습니다.</p>
+    <p role="status" class={["px-3 py-6 text-center text-sm"]}>{t("ai.reported")}</p>
   {:else}
     <form
       class={["flex flex-col"]}
@@ -479,14 +481,14 @@
       }}
     >
       <label class={["flex flex-col"]}>
-        <span class={["px-3 pt-2 text-xs text-surface-700-300"]}>까닭 (선택)</span>
+        <span class={["px-3 pt-2 text-xs text-surface-700-300"]}>{t("ai.reason")}</span>
         <textarea
           class={[field, "h-24 resize-none py-2"]}
           maxlength={aiLimits.reason}
           bind:value={reportReason}></textarea>
       </label>
       <button type="submit" class={[button, "bg-surface-950-50 text-surface-50-950"]}
-        >신고하기</button
+        >{t("ai.reportSend")}</button
       >
     </form>
   {/if}

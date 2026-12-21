@@ -4,6 +4,8 @@
 </script>
 
 <script lang="ts">
+  import { t, type MessageKey } from "#lib/shared/i18n/index.js";
+
   type Props = {
     tab: PaneTab;
     onTab: (tab: PaneTab) => void;
@@ -11,15 +13,15 @@
 
   let { tab, onTab }: Props = $props();
 
-  const tabs: { value: PaneTab; label: string }[] = [
-    { value: "find", label: "찾기" },
-    { value: "make", label: "만들기" },
+  const tabs: { value: PaneTab; label: MessageKey }[] = [
+    { value: "find", label: "tabs.find" },
+    { value: "make", label: "tabs.make" },
   ];
 </script>
 
 <div
   role="tablist"
-  aria-label="작업창"
+  aria-label={t("tabs.label")}
   class={["flex h-9 shrink-0 border-b border-surface-950-50"]}
 >
   {#each tabs as item (item.value)}
@@ -35,7 +37,7 @@
       ]}
       onclick={() => onTab(item.value)}
     >
-      {item.label}
+      {t(item.label)}
     </button>
   {/each}
 </div>

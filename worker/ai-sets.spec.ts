@@ -196,7 +196,9 @@ describe("POST /api/ai/sets", () => {
       { ip: from },
     );
     expect(over.status).toBe(429);
-    expect(((await over.json()) as { error: string }).error).toContain("내일");
+    const body = (await over.json()) as { error: string; code: string; params: unknown };
+    expect(body.error).toContain("내일");
+    expect(body).toMatchObject({ code: "quota_exceeded", params: { limit: perIpDailySets } });
     // 다른 IP는 만든다.
     await makeSet("glyph", "10.200.0.2");
     const { results } = await env.DB.prepare("SELECT who FROM ai_usage").run<{ who: string }>();
@@ -216,7 +218,9 @@ describe("POST /api/ai/sets", () => {
       { ip: from },
     );
     expect(over.status).toBe(429);
-    expect(((await over.json()) as { error: string }).error).toContain("무늬 전체");
+    const body = (await over.json()) as { error: string; code: string };
+    expect(body.error).toContain("무늬 전체");
+    expect(body.code).toBe("service_quota_exceeded");
     const quota = (await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota;
     expect(quota.left).toBe(0);
     env = { ...env, AI_DAILY_SETS: "3" as Env["AI_DAILY_SETS"] };

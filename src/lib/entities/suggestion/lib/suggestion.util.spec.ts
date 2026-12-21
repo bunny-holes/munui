@@ -21,6 +21,7 @@ describe("checkDraft", () => {
     expect(checkDraft({ body: "좋아요", name: 3, visibility: "public" })).toEqual({
       ok: false,
       error: "이름을 읽지 못했습니다.",
+      code: "name_unreadable",
     });
   });
 });

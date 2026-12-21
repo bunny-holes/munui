@@ -7,7 +7,12 @@ describe("checkTopic, checkAiDraft", () => {
   it("공백을 다듬고 한도를 본다", () => {
     expect(checkTopic("  커피   가게 ")).toEqual({ ok: true, value: "커피 가게" });
     expect(checkTopic("")).toMatchObject({ ok: false });
-    expect(checkTopic("가".repeat(41))).toEqual({ ok: false, error: "주제는 40자까지입니다." });
+    expect(checkTopic("가".repeat(41))).toEqual({
+      ok: false,
+      error: "주제는 40자까지입니다.",
+      code: "topic_too_long",
+      params: { max: 40 },
+    });
   });
 
   it("이름 8개와 갈래를 받는다", () => {
@@ -22,7 +27,7 @@ describe("checkTopic, checkAiDraft", () => {
     });
     expect(
       checkAiDraft({ topic: "커피", names: [...names.slice(1), " "], style: "glyph" }),
-    ).toEqual({ ok: false, error: "비어 있는 이름이 있습니다." });
+    ).toEqual({ ok: false, error: "비어 있는 이름이 있습니다.", code: "name_empty" });
     expect(checkAiDraft({ topic: "커피", names, style: "photo" })).toMatchObject({ ok: false });
     expect(checkAiDraft(null)).toMatchObject({ ok: false });
   });

@@ -1,4 +1,4 @@
-import { t } from "#lib/shared/i18n/index.js";
+import { tError } from "#lib/shared/i18n/index.js";
 import {
   clientKey,
   fetchMySuggestions,
@@ -15,9 +15,6 @@ export interface MySuggestionApi {
   mine: typeof fetchMySuggestions;
   send: typeof sendSuggestion;
 }
-
-const reason = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? error.message : fallback;
 
 /** 작업창 안 건의: 보내기와, 이 작업창이 보낸 건의(공개·비공개, 답 포함) 목록. 가입 대신 작업창 열쇠로 기억한다. */
 export class MySuggestions {
@@ -51,7 +48,7 @@ export class MySuggestions {
     try {
       this.items = (await this.#api.mine(this.#api.client())).items;
     } catch (error) {
-      this.failure = reason(error, t("suggest.loadFailed"));
+      this.failure = tError(error, "suggest.loadFailed");
     } finally {
       this.loading = false;
     }
@@ -69,7 +66,7 @@ export class MySuggestions {
       this.sent = sent.visibility;
       return true;
     } catch (error) {
-      this.error = reason(error, t("suggest.sendFailed"));
+      this.error = tError(error, "suggest.sendFailed");
       return false;
     } finally {
       this.sending = false;

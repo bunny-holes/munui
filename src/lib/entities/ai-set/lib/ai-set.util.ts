@@ -1,3 +1,4 @@
+import { problem, type Problem } from "../../../shared/i18n/lib/problem.util.js";
 import type { AiSetDraft, AiStyle } from "../model/types.js";
 
 /** 세트 하나의 아이콘 수. */
@@ -17,38 +18,38 @@ export const clientHeader = "X-Munui-Client";
 /** AI 세트 API의 뿌리. 화면과 같은 곳에 있다. */
 export const aiApi = "/api/ai";
 
-export type Checked<T> = { ok: true; value: T } | { ok: false; error: string };
+/** 검사 결과. 틀리면 보일 까닭(한국어 문구와 오류 코드)을 준다. Worker는 그대로 오류 응답으로 낸다. */
+export type Checked<T> = { ok: true; value: T } | ({ ok: false } & Problem);
+
+const refuse = (...args: Parameters<typeof problem>): { ok: false } & Problem => ({
+  ok: false,
+  ...problem(...args),
+});
 
 /** 주제를 읽는다. 앞뒤 공백과 겹친 공백을 지우고, 틀리면 보일 까닭을 준다. */
 export function checkTopic(input: unknown): Checked<string> {
-  if (typeof input !== "string" || !input.trim())
-    return { ok: false, error: "주제를 적어 주세요." };
+  if (typeof input !== "string" || !input.trim()) return refuse("topic_empty");
   const topic = input.trim().replace(/\s+/g, " ");
-  if (topic.length > aiLimits.topic)
-    return { ok: false, error: `주제는 ${aiLimits.topic}자까지입니다.` };
+  if (topic.length > aiLimits.topic) return refuse("topic_too_long", { max: aiLimits.topic });
   return { ok: true, value: topic };
 }
 
 /** 만들기 요청을 읽는다. 이름은 8개 모두 있어야 한다. */
 export function checkAiDraft(input: unknown): Checked<AiSetDraft> {
-  if (typeof input !== "object" || input === null)
-    return { ok: false, error: "요청을 읽지 못했습니다." };
+  if (typeof input !== "object" || input === null) return refuse("request_unreadable");
   const { topic, names, style } = input as Partial<Record<keyof AiSetDraft, unknown>>;
   const checked = checkTopic(topic);
   if (!checked.ok) return checked;
   if (!Array.isArray(names) || names.length !== aiSetSize)
-    return { ok: false, error: `아이콘 이름 ${aiSetSize}개를 적어 주세요.` };
+    return refuse("names_count", { count: aiSetSize });
   const cleaned: string[] = [];
   for (const name of names) {
-    if (typeof name !== "string" || !name.trim())
-      return { ok: false, error: "비어 있는 이름이 있습니다." };
+    if (typeof name !== "string" || !name.trim()) return refuse("name_empty");
     const trimmed = name.trim().replace(/\s+/g, " ");
-    if (trimmed.length > aiLimits.name)
-      return { ok: false, error: `이름은 ${aiLimits.name}자까지입니다.` };
+    if (trimmed.length > aiLimits.name) return refuse("name_too_long", { max: aiLimits.name });
     cleaned.push(trimmed);
   }
-  if (!aiStyles.includes(style as AiStyle))
-    return { ok: false, error: "단색과 컬러 중 하나를 골라 주세요." };
+  if (!aiStyles.includes(style as AiStyle)) return refuse("style_invalid");
   return { ok: true, value: { topic: checked.value, names: cleaned, style: style as AiStyle } };
 }
 

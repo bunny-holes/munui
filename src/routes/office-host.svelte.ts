@@ -97,7 +97,7 @@ export class OfficeHost {
         );
       });
     } catch (error) {
-      this.error = `넣지 못했습니다: ${String(error)}`;
+      this.error = t("error.insert", { reason: String(error) });
     } finally {
       this.busy = false;
     }
@@ -110,7 +110,7 @@ export class OfficeHost {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
       this.#copiedNow();
     } catch (error) {
-      this.error = `복사하지 못했습니다: ${String(error)}`;
+      this.error = t("error.copy", { reason: String(error) });
     }
   };
 

@@ -1,12 +1,9 @@
+import { apiErrorOf, t, type MessageKey } from "../../../shared/i18n/index.js";
 import { aiApi, aiIconUrl, clientHeader } from "../lib/ai-set.util.js";
 import type { AiIdeas, AiQuota, AiSet, AiSetDraft, AiStyle } from "../model/types.js";
 
-/** 실패 응답의 `{ error }`를 꺼낸다. 없으면 상태 코드로 알린다. */
-async function failure(response: Response, fallback: string): Promise<Error> {
-  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
-  const message = typeof body?.error === "string" ? body.error : `${fallback} (${response.status})`;
-  return new Error(message);
-}
+/** 실패 응답을 ApiError로. Worker가 준 오류 코드가 있으면 화면이 지금 언어로 옮긴다. */
+const failure = (response: Response, fallback: MessageKey) => apiErrorOf(response, t(fallback));
 
 const jsonHeaders = { "Content-Type": "application/json", Accept: "application/json" };
 
@@ -17,14 +14,14 @@ export async function fetchIdeas(topic: string, fetcher: typeof fetch = fetch): 
     headers: jsonHeaders,
     body: JSON.stringify({ topic }),
   });
-  if (!response.ok) throw await failure(response, "이름을 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.names");
   return (await response.json()) as AiIdeas;
 }
 
 /** 오늘 더 만들 수 있는 세트 수. */
 export async function fetchAiQuota(fetcher: typeof fetch = fetch): Promise<AiQuota> {
   const response = await fetcher(`${aiApi}/quota`, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw await failure(response, "남은 수를 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.quota");
   return (await response.json()) as AiQuota;
 }
 
@@ -39,7 +36,7 @@ export async function createAiSet(
     headers: { ...jsonHeaders, [clientHeader]: client },
     body: JSON.stringify(draft),
   });
-  if (!response.ok) throw await failure(response, "세트를 만들지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.create");
   return (await response.json()) as AiSet;
 }
 
@@ -52,7 +49,7 @@ export async function fetchAiSet(
   const response = await fetcher(`${aiApi}/sets/${id}`, {
     headers: { Accept: "application/json", ...(client ? { [clientHeader]: client } : {}) },
   });
-  if (!response.ok) throw await failure(response, "세트를 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.open");
   return (await response.json()) as AiSet;
 }
 
@@ -67,7 +64,7 @@ export async function drawAiIcon(
     method: "POST",
     headers: { [clientHeader]: client },
   });
-  if (!response.ok) throw await failure(response, "그림을 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.picture");
   return response.blob();
 }
 
@@ -88,7 +85,7 @@ export async function uploadAiIcon(
     },
     body,
   });
-  if (!response.ok) throw await failure(response, "그림을 올리지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.upload");
 }
 
 /** 다듬은 단색 그림(SVG 글). */
@@ -98,7 +95,7 @@ export async function fetchAiGlyph(
   fetcher: typeof fetch = fetch,
 ): Promise<string> {
   const response = await fetcher(aiIconUrl(id, index));
-  if (!response.ok) throw await failure(response, "그림을 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.picture");
   return response.text();
 }
 
@@ -109,7 +106,7 @@ export async function fetchAiPicture(
   fetcher: typeof fetch = fetch,
 ): Promise<Blob> {
   const response = await fetcher(aiIconUrl(id, index));
-  if (!response.ok) throw await failure(response, "그림을 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.picture");
   return response.blob();
 }
 
@@ -124,5 +121,5 @@ export async function reportAiSet(
     headers: jsonHeaders,
     body: JSON.stringify({ reason }),
   });
-  if (!response.ok) throw await failure(response, "신고하지 못했습니다.");
+  if (!response.ok) throw await failure(response, "ai.fail.report");
 }

@@ -6,15 +6,13 @@ import {
   type SuggestionDraft,
   type Visibility,
 } from "#lib/entities/suggestion/index.js";
+import { tError } from "#lib/shared/i18n/index.js";
 
 /** 건의 페이지가 Worker와 주고받는 두 일. 시험에서는 가짜로 바꾼다. */
 export interface SuggestionApi {
   list: typeof fetchSuggestions;
   send: typeof sendSuggestion;
 }
-
-const reason = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? error.message : fallback;
 
 /** 건의 페이지의 상태: 공개 건의 목록과 쪽 넘기기, 보내기. */
 export class SuggestionBoard {
@@ -65,7 +63,7 @@ export class SuggestionBoard {
       this.items = [...kept, ...page.items.filter((item) => !seen.has(item.id))];
       this.next = page.next;
     } catch (error) {
-      this.failure = reason(error, "건의 목록을 받지 못했습니다.");
+      this.failure = tError(error, "suggestions.loadFailed");
     } finally {
       this.loading = false;
     }
@@ -84,7 +82,7 @@ export class SuggestionBoard {
       this.sent = sent.visibility;
       return true;
     } catch (error) {
-      this.error = reason(error, "건의를 보내지 못했습니다. 인터넷 연결을 확인하세요.");
+      this.error = tError(error, "suggest.sendFailed");
       return false;
     } finally {
       this.sending = false;

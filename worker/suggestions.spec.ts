@@ -152,15 +152,27 @@ describe("POST /api/suggestions", () => {
   });
 
   it.each([
-    [{ body: "   ", visibility: "public" }, "내용을 적어 주세요."],
-    [{ body: "가".repeat(2001), visibility: "public" }, "내용은 2,000자까지입니다."],
-    [{ body: "좋아요", name: "가".repeat(41), visibility: "public" }, "이름은 40자까지입니다."],
-    [{ body: "좋아요", visibility: "everyone" }, "공개와 비공개 중 하나를 골라 주세요."],
-    ["{not json", "건의를 읽지 못했습니다."],
-  ])("틀린 건의는 400과 까닭을 준다: %j", async (body, error) => {
+    [{ body: "   ", visibility: "public" }, "내용을 적어 주세요.", "body_empty"],
+    [
+      { body: "가".repeat(2001), visibility: "public" },
+      "내용은 2,000자까지입니다.",
+      "body_too_long",
+    ],
+    [
+      { body: "좋아요", name: "가".repeat(41), visibility: "public" },
+      "이름은 40자까지입니다.",
+      "name_too_long",
+    ],
+    [
+      { body: "좋아요", visibility: "everyone" },
+      "공개와 비공개 중 하나를 골라 주세요.",
+      "visibility_invalid",
+    ],
+    ["{not json", "건의를 읽지 못했습니다.", "suggestion_unreadable"],
+  ])("틀린 건의는 400과 까닭(한국어 문구와 코드)을 준다: %j", async (body, error, code) => {
     const response = await post(body);
     expect(response.status).toBe(400);
-    expect(await response.json()).toEqual({ error });
+    expect(await response.json()).toMatchObject({ error, code });
     expect(await env.DB.prepare("SELECT count(*) AS n FROM suggestions").first("n")).toBe(0);
   });
 

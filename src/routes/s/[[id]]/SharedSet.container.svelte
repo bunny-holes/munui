@@ -10,6 +10,7 @@
     type AiSet,
   } from "#lib/entities/ai-set/index.js";
   import { clientKey } from "#lib/entities/suggestion/index.js";
+  import { t, tError } from "#lib/shared/i18n/index.js";
   import SharedSetView from "./SharedSet.view.svelte";
 
   type Props = { id: string | null };
@@ -22,17 +23,14 @@
   let copied = $state<number | null>(null);
   let error = $state<string | null>(null);
 
-  const reason = (caught: unknown, fallback: string) =>
-    caught instanceof Error && caught.message ? caught.message : fallback;
-
   onMount(() => {
     if (!isAiSetId(id)) {
-      failure = "공유 주소가 틀렸습니다.";
+      failure = t("shared.badLink");
       return;
     }
     fetchAiSet(id, clientKey()).then(
       (loaded) => (set = loaded),
-      (caught: unknown) => (failure = reason(caught, "세트를 받지 못했습니다.")),
+      (caught: unknown) => (failure = tError(caught, "ai.fail.open")),
     );
   });
 
@@ -44,7 +42,7 @@
       copied = index;
       setTimeout(() => (copied = null), 1200);
     } catch (caught) {
-      error = reason(caught, "복사하지 못했습니다.");
+      error = tError(caught, "shared.copyFailed");
     }
   }
 
@@ -61,7 +59,7 @@
       await reportAiSet(set.id, text);
       reported = true;
     } catch (caught) {
-      error = reason(caught, "신고하지 못했습니다.");
+      error = tError(caught, "ai.fail.report");
     }
   }
 </script>

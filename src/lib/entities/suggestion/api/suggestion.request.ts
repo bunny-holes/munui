@@ -1,3 +1,4 @@
+import { apiErrorOf, t, type MessageKey } from "../../../shared/i18n/index.js";
 import { clientHeader } from "../lib/suggestion.util.js";
 import type {
   MySuggestionList,
@@ -9,12 +10,8 @@ import type {
 /** 건의를 받고 보내는 Worker 주소. 화면과 같은 곳에 있다. */
 export const suggestionsUrl = "/api/suggestions";
 
-/** 실패 응답의 `{ error }`를 꺼낸다. 없으면 상태 코드로 알린다. */
-async function failure(response: Response, fallback: string): Promise<Error> {
-  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
-  const message = typeof body?.error === "string" ? body.error : `${fallback} (${response.status})`;
-  return new Error(message);
-}
+/** 실패 응답을 ApiError로. Worker가 준 오류 코드가 있으면 화면이 지금 언어로 옮긴다. */
+const failure = (response: Response, fallback: MessageKey) => apiErrorOf(response, t(fallback));
 
 /** 공개 건의를 새것부터 한 쪽 받는다. `before`를 주면 그보다 오래된 쪽이다. */
 export async function fetchSuggestions(
@@ -23,7 +20,7 @@ export async function fetchSuggestions(
 ): Promise<SuggestionPage> {
   const url = before === null ? suggestionsUrl : `${suggestionsUrl}?before=${before}`;
   const response = await fetcher(url, { headers: { Accept: "application/json" } });
-  if (!response.ok) throw await failure(response, "건의 목록을 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "suggestions.loadFailed");
   return (await response.json()) as SuggestionPage;
 }
 
@@ -45,7 +42,7 @@ export async function sendSuggestion(
     },
     body: JSON.stringify(draft),
   });
-  if (!response.ok) throw await failure(response, "건의를 보내지 못했습니다.");
+  if (!response.ok) throw await failure(response, "suggestions.notSent");
   return (await response.json()) as SentSuggestion;
 }
 
@@ -57,6 +54,6 @@ export async function fetchMySuggestions(
   const response = await fetcher(`${suggestionsUrl}/mine`, {
     headers: { Accept: "application/json", [clientHeader]: client },
   });
-  if (!response.ok) throw await failure(response, "내 건의를 받지 못했습니다.");
+  if (!response.ok) throw await failure(response, "suggest.loadFailed");
   return (await response.json()) as MySuggestionList;
 }

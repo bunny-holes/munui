@@ -4,6 +4,8 @@
 // 하루는 UTC로 센다. IP는 그날 날짜와 함께 SHA-256으로만 바꿔 세고 원문은 저장하지 않는다. 날짜가 섞여 있어 날이
 // 바뀌면 같은 IP도 다른 값이 되고, 이틀 지난 줄은 지운다. IP_HASH_SALT(비밀 값)를 두면 해시에 섞는다.
 
+import { problem, type Problem } from "../src/lib/shared/i18n/lib/problem.util.js";
+
 /** 한도를 받는 사람. 지금은 IP뿐이다. */
 export type Requester = { kind: "ip"; ip: string };
 
@@ -12,7 +14,7 @@ export const perIpDailySets = 5;
 
 export type QuotaCheck =
   | { ok: true; left: number; limit: number }
-  | { ok: false; scope: "requester" | "service"; error: string };
+  | ({ ok: false; scope: "requester" | "service" } & Problem);
 
 /** 요청에서 한도를 받는 사람을 읽는다. */
 export function requesterOf(request: Request): Requester {
@@ -91,18 +93,10 @@ export async function takeSet(
   const old = dayOf(new Date(now.getTime() - 2 * 86_400_000));
   await env.DB.prepare("DELETE FROM ai_usage WHERE day < ?1").bind(old).run();
   if (!(await bump(env.DB, day, who, limit)))
-    return {
-      ok: false,
-      scope: "requester",
-      error: `오늘은 세트를 ${limit}개까지 만들 수 있습니다. 내일 다시 와 주세요.`,
-    };
+    return { ok: false, scope: "requester", ...problem("quota_exceeded", { limit }) };
   if (!(await bump(env.DB, day, service, serviceLimit(env)))) {
     await drop(env.DB, day, who);
-    return {
-      ok: false,
-      scope: "service",
-      error: "오늘 무늬 전체에서 만들 수 있는 세트가 다 찼습니다. 내일 다시 와 주세요.",
-    };
+    return { ok: false, scope: "service", ...problem("service_quota_exceeded") };
   }
   const used = await env.DB.prepare("SELECT sets FROM ai_usage WHERE day = ?1 AND who = ?2")
     .bind(day, who)

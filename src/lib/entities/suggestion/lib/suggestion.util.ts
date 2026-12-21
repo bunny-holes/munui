@@ -1,3 +1,4 @@
+import { problem, type Problem } from "../../../shared/i18n/lib/problem.util.js";
 import type { SuggestionDraft, Visibility } from "../model/types.js";
 
 /** 글자 수 한도. 화면의 maxlength와 Worker의 검사, D1의 CHECK가 같은 값을 쓴다. */
@@ -15,25 +16,24 @@ export interface CleanDraft {
   visibility: Visibility;
 }
 
-export type DraftCheck = { ok: true; draft: CleanDraft } | { ok: false; error: string };
+export type DraftCheck = { ok: true; draft: CleanDraft } | ({ ok: false } & Problem);
+
+const refuse = (...args: Parameters<typeof problem>): { ok: false } & Problem => ({
+  ok: false,
+  ...problem(...args),
+});
 
 /** 받은 JSON을 건의로 읽는다. 앞뒤 공백을 지우고, 틀리면 보낸 사람에게 보일 까닭을 준다. */
 export function checkDraft(input: unknown): DraftCheck {
-  if (typeof input !== "object" || input === null)
-    return { ok: false, error: "건의를 읽지 못했습니다." };
+  if (typeof input !== "object" || input === null) return refuse("suggestion_unreadable");
   const { body, name, visibility } = input as Partial<Record<keyof SuggestionDraft, unknown>>;
-  if (typeof body !== "string" || !body.trim()) return { ok: false, error: "내용을 적어 주세요." };
+  if (typeof body !== "string" || !body.trim()) return refuse("body_empty");
   if (body.trim().length > suggestionLimits.body)
-    return {
-      ok: false,
-      error: `내용은 ${suggestionLimits.body.toLocaleString("ko")}자까지입니다.`,
-    };
-  if (name !== undefined && typeof name !== "string")
-    return { ok: false, error: "이름을 읽지 못했습니다." };
+    return refuse("body_too_long", { max: suggestionLimits.body });
+  if (name !== undefined && typeof name !== "string") return refuse("name_unreadable");
   if ((name ?? "").trim().length > suggestionLimits.name)
-    return { ok: false, error: `이름은 ${suggestionLimits.name}자까지입니다.` };
-  if (!visibilities.includes(visibility as Visibility))
-    return { ok: false, error: "공개와 비공개 중 하나를 골라 주세요." };
+    return refuse("name_too_long", { max: suggestionLimits.name });
+  if (!visibilities.includes(visibility as Visibility)) return refuse("visibility_invalid");
   return {
     ok: true,
     draft: { body: body.trim(), name: name?.trim() || null, visibility: visibility as Visibility },

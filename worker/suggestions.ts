@@ -8,6 +8,8 @@ import {
   pageCursor,
   suggestionPageSize,
 } from "../src/lib/entities/suggestion/lib/suggestion.util.js";
+import { problem, type ErrorCode, type Problem } from "../src/lib/shared/i18n/lib/problem.util.js";
+import type { Params } from "../src/lib/shared/i18n/lib/format.util.js";
 import type {
   MySuggestion,
   MySuggestionList,
@@ -61,6 +63,21 @@ export function json(data: unknown, status = 200, headers: Record<string, string
   });
 }
 
+/** 오류 응답. 몸은 `{ error, code, params }`이고, 작업창은 code로 지금 언어의 문구를 보인다. */
+export function fail(
+  status: number,
+  code: ErrorCode,
+  params?: Params,
+  headers: Record<string, string> = {},
+): Response {
+  return json(problem(code, params), status, headers);
+}
+
+/** 검사가 준 까닭(Problem)을 오류 응답으로. */
+export function refused(status: number, { error, code, params }: Problem): Response {
+  return json(params ? { error, code, params } : { error, code }, status);
+}
+
 async function list(request: Request, env: Env): Promise<Response> {
   const before = pageCursor(new URL(request.url).searchParams.get("before"));
   const { results } = await env.DB.prepare(
@@ -82,29 +99,28 @@ async function create(request: Request, env: Env): Promise<Response> {
   // 다른 사이트의 페이지가 보내지 못하게 한다. JSON 요청이라 브라우저는 다른 출처에서 먼저 묻고(preflight), 여기는
   // CORS 헤더를 주지 않으니 거기서 막힌다. Origin은 그 밖의 경우를 위한 두 번째 확인이다.
   if (request.headers.get("Origin") !== new URL(request.url).origin)
-    return json({ error: "무늬 건의 페이지에서 보내 주세요." }, 403);
+    return fail(403, "suggestion_origin");
   if (!request.headers.get("Content-Type")?.startsWith("application/json"))
-    return json({ error: "건의를 읽지 못했습니다." }, 415);
+    return fail(415, "suggestion_unreadable");
   if (Number(request.headers.get("Content-Length") ?? 0) > maxBytes)
-    return json({ error: "건의가 너무 깁니다." }, 413);
+    return fail(413, "suggestion_too_long");
 
   // IP는 이 요청을 세는 데만 쓰고 저장하지 않는다.
   const { success } = await env.SUGGEST_LIMIT.limit({
     key: request.headers.get("CF-Connecting-IP") ?? "unknown",
   });
-  if (!success) return json({ error: "잠시 뒤에 다시 보내 주세요." }, 429, { "Retry-After": "60" });
+  if (!success) return fail(429, "suggestion_too_often", undefined, { "Retry-After": "60" });
 
   const text = await request.text();
-  if (new TextEncoder().encode(text).byteLength > maxBytes)
-    return json({ error: "건의가 너무 깁니다." }, 413);
+  if (new TextEncoder().encode(text).byteLength > maxBytes) return fail(413, "suggestion_too_long");
   let input: unknown;
   try {
     input = JSON.parse(text);
   } catch {
-    return json({ error: "건의를 읽지 못했습니다." }, 400);
+    return fail(400, "suggestion_unreadable");
   }
   const check = checkDraft(input);
-  if (!check.ok) return json({ error: check.error }, 400);
+  if (!check.ok) return refused(400, check);
 
   const { body, name, visibility } = check.draft;
   const client = await clientOf(request);
@@ -114,7 +130,7 @@ async function create(request: Request, env: Env): Promise<Response> {
   )
     .bind(body, name, visibility, client)
     .first<Row>();
-  if (!row) return json({ error: "건의를 저장하지 못했습니다." }, 500);
+  if (!row) return fail(500, "suggestion_not_saved");
   const sent: SentSuggestion = {
     visibility,
     suggestion: visibility === "public" ? toSuggestion(row) : null,
@@ -126,9 +142,9 @@ async function create(request: Request, env: Env): Promise<Response> {
 /** `GET /api/suggestions/mine`: 이 작업창 열쇠로 보낸 건의를 공개·비공개 모두 답과 함께 새것부터. */
 export async function handleMine(request: Request, env: Env): Promise<Response> {
   if (request.method !== "GET" && request.method !== "HEAD")
-    return json({ error: "GET으로 부르세요." }, 405, { Allow: "GET" });
+    return fail(405, "method_not_allowed", { allow: "GET" }, { Allow: "GET" });
   const client = await clientOf(request);
-  if (!client) return json({ error: "작업창 열쇠가 없습니다." }, 400);
+  if (!client) return fail(400, "client_key_missing");
   const { results } = await env.DB.prepare(
     `SELECT ${columns} FROM suggestions WHERE client = ?1 ORDER BY id DESC LIMIT ?2`,
   )
@@ -142,5 +158,7 @@ export async function handleMine(request: Request, env: Env): Promise<Response> 
 export function handleSuggestions(request: Request, env: Env): Promise<Response> {
   if (request.method === "GET" || request.method === "HEAD") return list(request, env);
   if (request.method === "POST") return create(request, env);
-  return Promise.resolve(json({ error: "GET이나 POST로 부르세요." }, 405, { Allow: "GET, POST" }));
+  return Promise.resolve(
+    fail(405, "method_not_allowed", { allow: "GET, POST" }, { Allow: "GET, POST" }),
+  );
 }
