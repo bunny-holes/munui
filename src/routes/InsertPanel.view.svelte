@@ -34,6 +34,8 @@
     fixedColor?: boolean;
     /** 미리보기 아래에 늘 펼쳐 두는 모양 설정(배경, 세트, 스타일, 채움). */
     settings?: Snippet;
+    /** 복사 단추의 이름. AI 컬러 세트는 PNG를 복사한다. */
+    copyLabel?: string;
   };
 
   let {
@@ -52,6 +54,7 @@
     onCopy,
     fixedColor = false,
     settings,
+    copyLabel,
   }: Props = $props();
 
   /** 미리보기 그림 크기(px): 아이콘 56px에 배경 둘레를 더한다. */
@@ -141,8 +144,8 @@
     </button>
     <button
       type="button"
-      aria-label={t("insert.copy")}
-      title={t("insert.copy")}
+      aria-label={copyLabel ?? t("insert.copy")}
+      title={copyLabel ?? t("insert.copy")}
       class={[
         "col-span-2 flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500",
       ]}

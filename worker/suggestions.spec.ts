@@ -17,7 +17,12 @@ let proxy: Awaited<ReturnType<typeof getPlatformProxy<Env>>>;
 let env: Env;
 
 beforeAll(async () => {
-  proxy = await getPlatformProxy<Env>({ configPath: "wrangler.jsonc", persist: false });
+  // AI 바인딩은 원격이라 시험에서는 잇지 않는다(remoteBindings: false).
+  proxy = await getPlatformProxy<Env>({
+    configPath: "wrangler.jsonc",
+    persist: false,
+    remoteBindings: false,
+  });
   env = proxy.env;
   // 시험은 저장소 뿌리에서 돈다.
   for (const file of readdirSync("migrations").sort()) {
