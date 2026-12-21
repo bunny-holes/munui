@@ -67,7 +67,8 @@ One line, then restart PowerPoint completely.
 irm https://munui.xiyo.dev/install.ps1 | iex
 ```
 
-Then add it once: **Home › Add-ins › More Add-ins › Shared Folder › 무늬 › Add**.
+Then add it once: **Home › Add-ins › More Add-ins › Shared Folder › 무늬 › Add**. The
+[install section](https://munui.xiyo.dev/#install) has a 33-second screen recording of these steps.
 
 **Mac** — Terminal (open PowerPoint once first, allow access if asked)
 
@@ -135,6 +136,7 @@ irm https://munui.xiyo.dev/install.ps1 | iex
 ```
 
 그다음 한 번 추가한다: **홈 › 추가 기능 › 더 많은 추가 기능 › 공유 폴더 › 무늬 › 추가**.
+[소개 페이지의 설치하기](https://munui.xiyo.dev/#install)에 이 과정을 찍은 33초 영상이 있다.
 
 **Mac** — 터미널(PowerPoint를 한 번 연 뒤, 접근을 물으면 허용)
 

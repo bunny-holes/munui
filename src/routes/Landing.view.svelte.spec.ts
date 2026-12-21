@@ -160,6 +160,21 @@ describe("Landing.view", () => {
     expect(terminal.dataset.phase).toBe(phase);
   });
 
+  it("Windows 탭에는 실제 화면을 찍은 설치 영상이 있고 눌러야 재생한다. Mac 탭에는 없다", async () => {
+    const { container } = await render(Landing);
+    await page.getByRole("tab", { name: "Windows" }).click();
+    const video = container.querySelector<HTMLVideoElement>("#install-panel video")!;
+    expect(video.controls).toBe(true);
+    expect(video.autoplay).toBe(false);
+    expect(video.preload).toBe("none");
+    expect(video.paused).toBe(true);
+    expect(video.getAttribute("poster")).toBe("/install-windows.jpg");
+    expect(video.querySelector("source")!.getAttribute("src")).toBe("/install-windows.mp4");
+    await expect.element(page.getByText("실제 화면 · 33초 · 소리 없음")).toBeVisible();
+    await page.getByRole("tab", { name: "Mac" }).click();
+    expect(container.querySelector("#install-panel video")).toBeNull();
+  });
+
   it("아래 줄 링크가 있고 관리자용 manifest 링크는 없다", async () => {
     await render(Landing);
     expect(page.getByRole("link", { name: "manifest.xml 받기" }).elements()).toEqual([]);

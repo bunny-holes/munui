@@ -56,6 +56,7 @@
 | span "03" | #424242 | #fafafa | 9.63 | 통과 |
 | button "Windows" | #fafafa | #101010 | 18.23 | 통과 |
 | button "Mac" | #101010 | #fafafa | 18.23 | 통과 |
+| span "실제 화면 · 33초 · 소리 없음" | #424242 | #fafafa | 9.63 | 통과 |
 | span "PowerShell 열기" | #101010 | #fafafa | 18.23 | 통과 |
 | span "시작" | #101010 | #d1d1d1 | 12.46 | 통과 |
 | span "›" | #424242 | #fafafa | 9.63 | 통과 |

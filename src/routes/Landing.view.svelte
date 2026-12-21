@@ -669,6 +669,30 @@
             aria-labelledby={`tab-${current.id}`}
             class={["rise flex flex-col gap-6"]}
           >
+            {#if current.id === "windows"}
+              <!--
+                실제 화면을 찍은 설치 영상(33초, 소리 없음). 눌러야 재생한다. 단계마다 어디를 볼지는 아래 그림이 짚어 준다.
+                다시 찍으면 static/install-windows.mp4와 멈춘 그림 install-windows.jpg를 함께 바꾼다.
+              -->
+              <figure class={["flex flex-col border border-surface-950-50"]}>
+                <video
+                  controls
+                  muted
+                  playsinline
+                  preload="none"
+                  poster="/install-windows.jpg"
+                  width="1280"
+                  height="880"
+                  aria-label="Windows에서 설치 명령을 실행하고 PowerPoint에 무늬를 추가해 아이콘을 넣는 실제 화면"
+                  class={["block h-auto w-full"]}
+                >
+                  <source src="/install-windows.mp4" type="video/mp4" />
+                </video>
+                <figcaption class={["border-t border-surface-950-50 px-4 py-2 text-sm"]}>
+                  <span class={["text-surface-700-300"]}>실제 화면 · 33초 · 소리 없음</span>
+                </figcaption>
+              </figure>
+            {/if}
             {@render steps(current.steps, `${current.label}에 설치하는 단계`, installPhase)}
             {@render command(current.install, `${current.label} 설치 명령`)}
             <TerminalMotion platform={current.id} command={current.install} phase={installPhase} />
