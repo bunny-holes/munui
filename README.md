@@ -235,6 +235,30 @@ vpx wrangler d1 execute DB --remote --command "UPDATE suggestions SET visibility
 vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id = 1"
 ```
 
+### AI 아이콘 만들기
+
+작업창 맨 위의 만들기 탭에서 주제로 아이콘 8개짜리 세트를 Cloudflare Workers AI로 만든다. 가입은 없다.
+
+- 흐름: 주제 → 글 모델(`@cf/qwen/qwen2.5-coder-32b-instruct`)이 이름 8개를 제안 → 사용자가 고침 → 단색 SVG나 컬러 PNG를
+  고름 → 만들기. 주제와 이름은 먼저 `@cf/meta/llama-guard-3-8b`로 거른다. 그림은 `@cf/black-forest-labs/flux-2-klein-4b`가
+  512px로 칸마다 그리고(같은 seed, 같은 꼬리말), 원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를 직접
+  쓰게 하면 그림이 형편없어 쓰지 않는다.
+- 다듬기는 작업창(브라우저)이 한다. Workers 무료 플랜은 요청마다 CPU 10ms까지인데 512px 그림 하나를 풀어 따는 데만
+  10~35ms가 든다. 단색은 imagetracerjs(Unlicense)로 SVG 패스를 따고(Potrace는 GPL이라 쓰지 않는다), 컬러는 가장자리 색과
+  이어진 바탕을 지운다. 올라온 SVG는 Worker가 `viewBox`와 `<path d>`만 남겨 다시 쓰고, PNG는 머리(정사각형)를 본다.
+- 넣기: 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 그림(`CoercionType.Image`)으로 넣는다.
+- 공유: 세트는 `/s/<id>`로 누구나 보고, 작업창 만들기 탭의 "공유 주소 붙여 넣기"로 내 AI 세트에 더한다. 공유 페이지에서
+  신고하면 `ai_reports`에 남고, 그날 다른 IP 3곳이 신고하면 세트를 내린다(`hidden`).
+- 한도: IP마다 하루(UTC) 5세트, 서비스 전체 하루 `AI_DAILY_SETS`(`wrangler.jsonc`의 `vars`)세트. D1 `ai_usage`에 날짜와
+  함께 해시한 IP로만 센다(비밀 값 `IP_HASH_SALT`를 두면 섞는다). 판단은 `worker/ai-quota.ts` 한곳이라 계정별 한도는 거기에
+  더한다. 이름 제안·만들기·신고는 IP마다 1분에 20번(`AI_LIMIT`)이다.
+
+```sh
+# 신고 보기, 세트 내리기·되돌리기
+vpx wrangler d1 execute DB --remote --command "SELECT set_id, reason, created_at FROM ai_reports ORDER BY created_at DESC LIMIT 20"
+vpx wrangler d1 execute DB --remote --command "UPDATE ai_sets SET hidden = 1 WHERE id = '<id>'"
+```
+
 ### 소개 페이지
 
 <https://munui.xiyo.dev>가 소개 페이지다. 먹톤의 격자, 선과 면으로 그리고, 스크롤하면 층마다 다른 빠르기로 움직인다(CSS
@@ -258,7 +282,9 @@ vp run sideload:mac:dev   # 주소를 localhost로 바꾼 manifest를 넣는다.
 
 - 화면과 Worker: `vp run deploy`가 빌드하고, D1에 아직 적용하지 않은 마이그레이션(`migrations/`)을 적용한 뒤
   정적 파일(`build/`)과 Worker(`worker/index.ts`)를 Cloudflare(`wrangler.jsonc`)의 <https://munui.xiyo.dev>에 올린다.
-  Worker는 `/api/*`만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시 설치하지 않는다.
+  Worker는 `/api/*`와 공유 세트(`/s/*`)만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시
+  설치하지 않는다.
+- AI 아이콘 만들기를 처음 올리기 전에 R2 버킷을 한 번 만든다: `vpx wrangler r2 bucket create bunny-holes-munui-ai-icons`.
 - 설치: `static/manifest.xml`, `manifest.windows.xml`, `install.sh`, `install.ps1`, `uninstall.ps1`도 같은 곳에서
   내려준다. Mac 설치(`install.sh`)는 `manifest.xml`을 PowerPoint의 `wef` 폴더에 넣는다. Windows 설치(`install.ps1`)는
   `manifest.xml`을 `%LOCALAPPDATA%\Munui`에 받고 그 폴더를 신뢰할 수 있는 공유 폴더 카탈로그
@@ -330,8 +356,11 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
   쓴다), 요청(`api/suggestion.request.ts`).
 - `src/routes/suggestions`: 건의 페이지. `Suggestions.container.svelte`가 `suggestion-board.svelte.ts`의 상태를
   `Suggestions.view.svelte`에 잇는다.
-- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. 타입 검사는
-  `worker/tsconfig.json`이다.
+- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. AI 세트는
+  `ai-sets.ts`(주소), `ai-models.ts`(모델과 프롬프트), `ai-quota.ts`(한도)다. 타입 검사는 `worker/tsconfig.json`이다.
+- `src/lib/entities/ai-set`: AI 세트 타입, 검사와 SVG 다시 쓰기(`lib/ai-set.util.ts`, Worker도 쓴다), 그림 다듬기
+  (`lib/image.util.ts`), 기억하는 세트(`lib/library.util.ts`), 요청(`api/ai-set.request.ts`). 작업창의 만들기 탭은
+  `AiMaker.container.svelte`가 `ai-maker.svelte.ts`의 상태를 `AiMaker.view.svelte`에 잇고, 공유 페이지는 `src/routes/s`다.
 - `migrations/`: D1 표. 바꿀 때는 파일을 고치지 말고 다음 번호로 더한다.
 - `scripts/sets.ts`와 `scripts/sources/`: 세트 목록을 만드는 스크립트와 원본별 파서.
 
