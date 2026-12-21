@@ -92,7 +92,13 @@ function buildName(): string {
 export default defineConfig({
   fmt: {
     svelte: true,
-    ignorePatterns: ["static/sets/**", "**/__snapshots__/**", "worker/worker-configuration.d.ts"],
+    ignorePatterns: [
+      "static/sets/**",
+      "**/__snapshots__/**",
+      "worker/worker-configuration.d.ts",
+      // 스크립트(ko-terms, inert)가 한 줄로 써 두는 생성물이다.
+      "scripts/sources/material-symbols.*.json",
+    ],
   },
   lint: {
     jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
