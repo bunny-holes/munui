@@ -56,8 +56,10 @@ describe("화면 언어", () => {
     await picker();
     await expect.element(page.getByPlaceholder("アイコンを検索（日本語・英語）")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "ヘルプ" })).toBeInTheDocument();
-    await expect.element(page.getByText("PowerPoint の外ではコピーだけできます。")).toBeVisible();
-    await expect.element(page.getByText("スタイル")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "スライドに挿入" }))
+      .toHaveAttribute("title", "PowerPoint の外ではコピーだけできます。");
+    await expect.element(page.getByRole("slider", { name: "太さ" })).toBeInTheDocument();
     expect(document.documentElement.lang).toBe("ja");
     expect(document.documentElement.dir).toBe("ltr");
   });
@@ -68,7 +70,9 @@ describe("화면 언어", () => {
     expect(locale.language).toBe("en");
     await picker();
     await expect.element(page.getByPlaceholder("Search icons")).toBeVisible();
-    await expect.element(page.getByText("Outside PowerPoint you can only copy.")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Insert into slide" }))
+      .toHaveAttribute("title", "Outside PowerPoint you can only copy.");
   });
 
   it("아랍어도 번역이 없으면 영어 화면이라 왼쪽에서 쓴다", async () => {

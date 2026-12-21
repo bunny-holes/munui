@@ -1,4 +1,4 @@
-<!-- @component 세트 고르기 대화 상자의 속. 디자인(선, 면, 두 톤, 컬러, 로고)으로 거르고, 세트마다 같은 뜻의 견본(집, 검색, 별, 하트, 설정, 사람)을 그 디자인으로 나란히 그려 견주게 한다. 거른 디자인으로 세트를 고르면 그 디자인 값으로 시작한다. -->
+<!-- @component 세트 고르기 대화 상자의 속. 맨 위에 즐겨찾기(가상 세트)를 두고, 디자인(선, 면, 두 톤, 컬러, 로고)을 심볼로 거르고, 세트마다 같은 뜻의 견본(집, 검색, 별, 하트, 설정, 사람)을 그 디자인으로 나란히 그려 견주게 한다. 거른 디자인으로 세트를 고르면 그 디자인 값으로 시작한다. -->
 <script lang="ts">
   import type {
     DesignLook,
@@ -8,6 +8,8 @@
   } from "#lib/entities/icon-set/index.js";
   import { defaultValues } from "#lib/entities/icon-set/index.js";
   import { formatNumber, t, tOr, type MessageKey } from "#lib/shared/i18n/index.js";
+  import Glyph, { type GlyphName } from "./Glyph.view.svelte";
+  import { favoriteSets } from "./icon-picker.svelte.js";
 
   type Filter = DesignLook | "all";
 
@@ -20,17 +22,19 @@
     onFilter: (filter: Filter) => void;
     /** 고른 세트와, 거른 디자인이 있으면 그 디자인 값. */
     onChoose: (id: string, values: OptionValues) => void;
+    /** 즐겨찾기에 든 아이콘 수. undefined면 즐겨찾기를 두지 않는다. */
+    favoriteCount?: number;
   };
 
-  let { sets, current, samples, filter, onFilter, onChoose }: Props = $props();
+  let { sets, current, samples, filter, onFilter, onChoose, favoriteCount }: Props = $props();
 
-  const filters: { value: Filter; label: MessageKey }[] = [
-    { value: "all", label: "look.all" },
-    { value: "line", label: "look.line" },
-    { value: "fill", label: "look.fill" },
-    { value: "duotone", label: "look.duotone" },
-    { value: "color", label: "look.color" },
-    { value: "brand", label: "look.brand" },
+  const filters: { value: Filter; label: MessageKey; glyph: GlyphName }[] = [
+    { value: "all", label: "look.all", glyph: "grid" },
+    { value: "line", label: "look.line", glyph: "look-line" },
+    { value: "fill", label: "look.fill", glyph: "look-fill" },
+    { value: "duotone", label: "look.duotone", glyph: "look-duotone" },
+    { value: "color", label: "look.color", glyph: "look-color" },
+    { value: "brand", label: "look.brand", glyph: "look-brand" },
   ];
 
   const shown = $derived(
@@ -53,26 +57,51 @@
 >
   {#each filters as choice (choice.value)}
     <label
+      title={t(choice.label)}
       class={[
-        "relative flex h-9 items-center justify-center border-s border-surface-200-800 text-xs first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+        "relative flex h-9 cursor-pointer items-center justify-center border-s border-surface-200-800 first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
         choice.value === filter
-          ? "bg-surface-950-50 font-semibold text-surface-50-950"
+          ? "bg-surface-950-50 text-surface-50-950"
           : "hover:bg-surface-100-900",
       ]}
     >
       <input
         type="radio"
         name="set-look"
+        aria-label={t(choice.label)}
         class={["sr-only"]}
         value={choice.value}
         checked={choice.value === filter}
         onchange={() => onFilter(choice.value)}
       />
-      {t(choice.label)}
+      <Glyph name={choice.glyph} />
     </label>
   {/each}
 </div>
 <ul aria-label={t("sets.list")} class={["divide-y divide-surface-200-800"]}>
+  {#if filter === "all" && favoriteCount !== undefined}
+    <li>
+      <button
+        type="button"
+        aria-current={current === favoriteSets ? "true" : undefined}
+        class={[
+          "flex h-11 w-full items-center gap-2 px-3 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          current === favoriteSets &&
+            "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
+        ]}
+        onclick={() => onChoose(favoriteSets, {})}
+      >
+        <Glyph name="starred" size="size-4" />
+        <span class={["flex-1 truncate text-sm font-semibold"]}>{t("set.favorites")}</span>
+        <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}>
+          {#if current === favoriteSets}<span class={["me-1.5"]}>{t("sets.current")}</span>{/if}{t(
+            "count",
+            { count: formatNumber(favoriteCount) },
+          )}
+        </span>
+      </button>
+    </li>
+  {/if}
   {#if filter === "all"}
     <li>
       <button

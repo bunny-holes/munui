@@ -64,8 +64,5 @@
     onclick={onDraw}
   >
     <Glyph name="spark" />
-    <span class={["w-full truncate text-center text-[11px] leading-tight font-semibold"]}
-      >{t("aiSketch.tile")}</span
-    >
   </button>
 {/if}

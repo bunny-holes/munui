@@ -1,5 +1,5 @@
 import { createRawSnippet, type ComponentProps } from "svelte";
-import { describe, expect, it, vi } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-svelte";
 import {
@@ -77,7 +77,17 @@ function props(change: Partial<Props> = {}): Props {
   };
 }
 
+/** 접힌 설정(배경, 스타일, 채움, 넣는 크기)을 펼친다. */
+async function openSettings(): Promise<void> {
+  await page.getByRole("button", { name: "설정 · 배경, 스타일, 넣는 크기" }).click();
+}
+
 // ---- 시험 ----
+
+beforeEach(() => {
+  // 설정을 펼친 채 두면 저장소에 남아 다음 시험도 펼쳐진 채 시작한다.
+  localStorage.removeItem("munui.more");
+});
 
 describe("IconPicker.view", () => {
   it("목록을 받는 중에는 격자 자리에 안내를 둔다", async () => {
@@ -130,6 +140,7 @@ describe("IconPicker.view", () => {
     expect(vi.mocked(p.onQuery).mock.calls.length).toBe(1);
     await page.getByRole("button", { name: "search" }).click();
     expect(p.onSelect).toHaveBeenCalledWith("search");
+    await openSettings();
     await page.getByRole("combobox", { name: "스타일" }).selectOptions("rounded");
     expect(p.onOption).toHaveBeenCalledWith("style", "rounded");
     await page.getByRole("checkbox", { name: "채움" }).click();
@@ -158,8 +169,134 @@ describe("IconPicker.view", () => {
     expect(document.activeElement?.getAttribute("title")).toBe("add");
     await userEvent.keyboard("{Home}");
     expect(document.activeElement?.getAttribute("title")).toBe("home");
-    await userEvent.keyboard("{Enter}");
+    // Space는 고르고, Enter는 바로 넣는다.
+    await userEvent.keyboard(" ");
     expect(p.onSelect).toHaveBeenLastCalledWith("home");
+    await userEvent.keyboard("{Enter}");
+    expect(p.onPick).toHaveBeenLastCalledWith("home");
+  });
+
+  it("Shift를 누른 채 누르면 이어서, Ctrl을 누른 채 누르면 하나씩 여러 개 고른다", async () => {
+    const p = props({ selected: "search", onMark: vi.fn() });
+    const view = await render(IconPicker, p);
+    await page.getByRole("button", { name: "delete" }).click({ modifiers: ["Shift"] });
+    expect(p.onMark).toHaveBeenLastCalledWith(
+      ["search", "settings", "favorite", "delete"],
+      "delete",
+    );
+    await view.rerender({
+      selected: "delete",
+      marked: ["search", "settings", "favorite", "delete"],
+    });
+    expect(page.getByRole("button", { pressed: true }).elements()).toHaveLength(4);
+    await page.getByRole("button", { name: "settings" }).click({ modifiers: ["ControlOrMeta"] });
+    expect(p.onMark).toHaveBeenLastCalledWith(["search", "favorite", "delete"], "delete");
+    // 키보드: Shift+화살표로 이어 고른다.
+    await view.rerender({ selected: "home", marked: [] });
+    page.getByRole("button", { name: "home" }).element().focus();
+    await userEvent.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect(p.onMark).toHaveBeenLastCalledWith(["home", "search"], "search");
+  });
+
+  it("여러 개 고르면 넣기 단추와 이름 칸에 고른 수를 적는다", async () => {
+    await render(
+      IconPicker,
+      props({ selected: "home", preview: square, marked: ["home", "search", "add"] }),
+    );
+    await expect.element(page.getByRole("button", { name: "슬라이드에 3개 넣기" })).toBeEnabled();
+    await expect
+      .element(page.getByRole("region", { name: "넣기" }).getByText("3", { exact: true }).first())
+      .toBeVisible();
+  });
+
+  it('"/"는 검색 칸으로 가고, Ctrl+C는 복사하고, Esc는 고른 것을 푼다', async () => {
+    const p = props({ selected: "home", preview: square, onClear: vi.fn() });
+    await render(IconPicker, p);
+    page.getByRole("button", { name: "home" }).element().focus();
+    await userEvent.keyboard("/");
+    expect(document.activeElement).toBe(page.getByRole("searchbox").element());
+    // 검색 칸에서는 글자로 친다.
+    await userEvent.keyboard("/");
+    await expect.element(page.getByRole("searchbox")).toHaveValue("/");
+    page.getByRole("button", { name: "home" }).element().focus();
+    await userEvent.keyboard("{Control>}c{/Control}");
+    expect(p.onCopy).toHaveBeenCalledOnce();
+    await userEvent.keyboard("{Escape}");
+    expect(p.onClear).toHaveBeenCalledOnce();
+  });
+
+  it("고른 아이콘에 별을 켜고 끄며, 즐겨찾기 칸은 격자에 작은 별이 선다", async () => {
+    const p = props({
+      selected: "home",
+      preview: square,
+      favorites: [{ setId: set.id, name: "home", values: {} }],
+      onStar: vi.fn(),
+    });
+    const view = await render(IconPicker, p);
+    const star = page.getByRole("button", { name: "즐겨찾기에서 빼기" });
+    await expect.element(star).toHaveAttribute("aria-pressed", "true");
+    await star.click();
+    expect(p.onStar).toHaveBeenCalledOnce();
+    expect(
+      page.getByRole("button", { name: "home" }).element().querySelectorAll("svg"),
+    ).toHaveLength(1);
+    expect(
+      page.getByRole("button", { name: "search" }).element().querySelectorAll("svg"),
+    ).toHaveLength(0);
+    await view.rerender({ selected: "search", favorites: [] });
+    await expect
+      .element(page.getByRole("button", { name: "즐겨찾기에 넣기" }))
+      .toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("세트 고르기 맨 위의 즐겨찾기로 별을 누른 아이콘만 보고, 없으면 별 하나와 한 줄만 둔다", async () => {
+    const tabler: IconSetDefinition = { ...set, id: "tabler", title: "Tabler Icons" };
+    const favorites = [
+      { setId: "tabler", name: "star", values: {} },
+      { setId: set.id, name: "home", values: {} },
+    ];
+    const p = props({ sets: [set, tabler], favorites, onStar: vi.fn(), columns: 3 });
+    const view = await render(IconPicker, p);
+    await page.getByRole("button", { name: "아이콘 세트: Material Symbols" }).click();
+    const dialog = page.getByRole("dialog", { name: "세트 고르기" });
+    await dialog.getByRole("button", { name: /즐겨찾기/ }).click();
+    expect(p.onSetChange).toHaveBeenCalledWith("@favorites", {});
+
+    await view.rerender({ scope: "favorites" });
+    await expect
+      .element(page.getByRole("button", { name: "아이콘 세트: 즐겨찾기" }))
+      .toHaveTextContent("즐겨찾기 (2개)");
+    await expect.element(page.getByText("Tabler Icons · star")).toBeVisible();
+    await view.rerender({ query: "home" });
+    expect(page.getByText("Tabler Icons · star").elements()).toHaveLength(0);
+    await page.getByRole("button", { name: "Material Symbols · home" }).click();
+    expect(p.onSelect).toHaveBeenCalledWith(`${set.id}/home`);
+
+    await view.rerender({ favorites: [], query: "" });
+    await expect.element(page.getByText("별을 누른 아이콘이 여기에 모입니다.")).toBeVisible();
+  });
+
+  it("최근 쓴 색 견본을 누르면 그 색이 되고, 넣는 크기는 접힌 설정의 단계 슬라이더다", async () => {
+    const p = props({ selected: "home", preview: square, recentColors: ["#ff0000", "#1f1f1f"] });
+    await render(IconPicker, p);
+    const swatches = page.getByRole("group", { name: "최근 쓴 색" });
+    await expect
+      .element(swatches.getByRole("button", { name: "#1F1F1F" }))
+      .toHaveAttribute("aria-pressed", "true");
+    await swatches.getByRole("button", { name: "#FF0000" }).click();
+    expect(p.onLook).toHaveBeenCalledWith({ color: "#ff0000" });
+    // 스포이드는 브라우저가 화면에서 색 따기를 지원할 때만 선다.
+    expect(page.getByRole("button", { name: "화면에서 색 따기" }).elements()).toHaveLength(
+      "EyeDropper" in window ? 1 : 0,
+    );
+
+    expect(page.getByRole("slider", { name: "넣는 크기" }).elements()).toHaveLength(0);
+    await openSettings();
+    const size = page.getByRole("slider", { name: "넣는 크기" });
+    await expect.element(size).toHaveAttribute("aria-valuetext", "M · 48pt");
+    (size.element() as HTMLInputElement).focus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(p.onLook).toHaveBeenLastCalledWith({ size: 72 });
   });
 
   it("아이콘을 두 번 누르면 onPick을 부른다", async () => {
@@ -169,9 +306,12 @@ describe("IconPicker.view", () => {
     expect(p.onPick).toHaveBeenCalledWith("home");
   });
 
-  it("아무것도 고르지 않았으면 미리보기 자리에 두 번 누르기를 알린다", async () => {
+  it("아무것도 고르지 않았으면 미리보기 자리는 안내 없이 비고 넣기와 복사는 꺼져 있다", async () => {
     await render(IconPicker, props());
-    await expect.element(page.getByText(/^두 번 누르면/)).toBeVisible();
+    const panel = page.getByRole("region", { name: "넣기" });
+    expect(panel.element().querySelector(".keyline")?.textContent?.trim()).toBe("");
+    await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "SVG 복사" })).toBeDisabled();
   });
 
   it("제 색을 쓰는 세트는 색 설정 대신 그렇다고 적고, 고른 칸은 색을 뒤집지 않는다", async () => {
@@ -251,7 +391,8 @@ describe("IconPicker.view", () => {
     expect(listed()).toEqual(["전체 세트", "Material Symbols", "Lucide", "SVG Logos"]);
     await expect.element(dialog.getByText(/3,949개/)).toBeVisible();
 
-    await dialog.getByText("면", { exact: true }).click();
+    // 디자인 거르기는 심볼이고 이름은 툴팁이다.
+    await dialog.getByTitle("면", { exact: true }).click();
     expect(listed()).toEqual(["Material Symbols"]);
     await dialog.getByRole("button", { name: /Material Symbols/ }).click();
     expect(p.onSetChange).toHaveBeenCalledWith(set.id, expect.objectContaining({ fill: true }));
@@ -282,6 +423,7 @@ describe("IconPicker.view", () => {
         values: { ...defaultValues(set), style: "sharp" },
       }),
     );
+    await openSettings();
     expect(labels()).toEqual(["Outlined", "Rounded"]);
     await expect.element(page.getByRole("combobox", { name: "스타일" })).toHaveValue("outlined");
     expect(page.getByRole("checkbox", { name: "채움" }).elements()).toHaveLength(0);
@@ -372,6 +514,7 @@ describe("IconPicker.view", () => {
 
   it("크기, 광학 크기, 그레이드는 없고 미리보기 아래 설정에는 스타일과 채움만 남는다", async () => {
     await render(IconPicker, props({ selected: "home", preview: square }));
+    await openSettings();
     expect(page.getByRole("combobox", { name: /크기/ }).elements()).toHaveLength(0);
     expect(
       page
@@ -391,13 +534,18 @@ describe("IconPicker.view", () => {
     expect(getComputedStyle(select).appearance).toBe("base-select");
   });
 
-  it("배경은 미리보기 아래에 늘 펼친 한 줄이다", async () => {
+  it("배경은 설정 심볼 뒤에 접혀 있고, 펼치면 미리보기 아래 한 줄이다", async () => {
     const look = {
       color: "#1f1f1f",
       background: "circle",
       backgroundColor: "#ffffff",
     } as const;
     await render(IconPicker, props({ look }));
+    expect(page.getByRole("radio", { name: /배경/ }).elements()).toHaveLength(0);
+    const toggle = page.getByRole("button", { name: "설정 · 배경, 스타일, 넣는 크기" });
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
+    await openSettings();
+    await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
     const radios = page.getByRole("radio", { name: /배경/ }).elements();
     expect(radios).toHaveLength(4);
     expect(new Set(radios.map((radio) => radio.getBoundingClientRect().y)).size).toBe(1);
@@ -405,7 +553,7 @@ describe("IconPicker.view", () => {
     // 넣기 판 안, 미리보기보다 아래다.
     const panel = page.getByRole("region", { name: "넣기" }).element();
     expect(panel.contains(radios[0])).toBe(true);
-    const preview = panel.querySelector("p")!.getBoundingClientRect();
+    const preview = panel.querySelector(".keyline")!.getBoundingClientRect();
     expect(radios[0].getBoundingClientRect().y).toBeGreaterThan(preview.y);
   });
 
@@ -421,10 +569,12 @@ describe("IconPicker.view", () => {
   it("PowerPoint 밖이면 넣기를 막고 복사만 되게 한다", async () => {
     const p = props({ selected: "home", preview: square, canInsert: false });
     await render(IconPicker, p);
-    await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeDisabled();
+    const insert = page.getByRole("button", { name: "슬라이드에 넣기" });
+    await expect.element(insert).toBeDisabled();
+    // 까닭은 넣기 단추의 툴팁에 둔다.
     await expect
-      .element(page.getByText("PowerPoint 밖에서는 복사만 할 수 있습니다."))
-      .toBeVisible();
+      .element(insert)
+      .toHaveAttribute("title", "PowerPoint 밖에서는 복사만 할 수 있습니다.");
     await page.getByRole("button", { name: "SVG 복사" }).click();
     expect(p.onCopy).toHaveBeenCalledOnce();
   });

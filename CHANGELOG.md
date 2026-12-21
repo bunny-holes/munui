@@ -6,11 +6,19 @@
 
 ### Changed
 
+- 작업창을 심볼로: 탭(돋보기·AI 별), 도움말, 세트 단추, 디자인 거르기, 굵기·크기 슬라이더의 이름표를 선 그림으로 바꾸고 뜻은
+  툴팁과 화면 낭독기에 둔다. 넣기 판의 배경·스타일·채움·크기는 설정 심볼 뒤로 접어 격자를 넓힌다. 미리보기의 "두 번 누르면"
+  안내, 기록의 안내 문장, PowerPoint 밖 안내 줄(넣기 단추 툴팁으로 옮김)을 걷고, 빈 상태는 심볼과 한 줄로 둔다. 도움말은
+  심볼과 키의 단축키 표다.
 - manifest 1.4.0.0: 게시자 이름을 Partner Center 게시자와 같은 `Bunny Holes`로 바꾸고, 요구 판에 `PowerPointApi 1.2`를 더해
   Marketplace 심사 대상에서 iPad와 PowerPoint 2013·2016을 뺀다. 스토어 등록 자료(`docs/store`)에 스크린숏을 더한다.
 
 ### Added
 
+- 작업창 찾기 탭: 별로 모으는 즐겨찾기(세트 고르기 맨 위의 가상 세트), Shift·Ctrl(⌘) 누르기로 여러 개 골라 한 번에 차례로
+  넣기(같은 크기, 고른 수는 숫자로), 넣는 크기 단계(S 24 · M 48 · L 72 · XL 96pt), 최근 쓴 색 견본 8개와 스포이드(브라우저가
+  EyeDropper를 지원할 때만), 단축키("/" 검색, 화살표, Enter 넣기, Ctrl(⌘)+C 복사, Esc 풀기)를 둔다. 즐겨찾기·색·크기는 이
+  기기에 남는다.
 - 세트를 29개 더해 58개 세트, 8만 1천여 개가 되었다. 아이콘은 Ionicons, Radix Icons, Ant Design Icons, Clarity, Flowbite
   Icons, Lineicons, Mage Icons, Stash Icons, ProIcons, Humbleicons, Pixelarticons, Sargam Icons, Teenyicons, coolicons, with
   icons, Health Icons, 지도 기호 Maki·Temaki·Pinhead, 컬러 아이콘 IconPark Color와 with icons Color(Suite·Sticker·Bauhaus·Kawaii를

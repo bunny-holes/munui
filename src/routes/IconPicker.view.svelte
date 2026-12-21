@@ -1,4 +1,4 @@
-<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 아래에 색·굵기·배경·스타일·채움). 목록이 오기 전에는 격자 자리에 안내만 둔다. 검색어가 있으면 격자 맨 앞(맞는 것이 없으면 크게)에 "AI로 그리기" 칸이 서고, 그린 안은 격자 위 판에 보인다. -->
+<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 맨 위에 즐겨찾기, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 옆에 별·색, 아래에 굵기, 설정 심볼 뒤에 배경·스타일·채움·크기). 이름표는 심볼이고 뜻은 툴팁에 둔다. 목록이 오기 전에는 격자 자리에 안내만 둔다. 검색어가 있으면 격자 맨 앞(맞는 것이 없으면 크게)에 "AI로 그리기" 칸이 서고, 그린 안은 격자 위 판에 보인다. 키보드: "/"는 검색 칸, Ctrl(⌘)+C는 복사, Esc는 고르기 풀기. 격자 안의 화살표와 Enter는 IconGrid가 받는다. -->
 <script lang="ts">
   import { version } from "$app/env";
   import { untrack, type Snippet } from "svelte";
@@ -6,6 +6,7 @@
     countAcross,
     crossEntries,
     defaultValues,
+    normalizeText,
     searchAcross,
     searchIcons,
     splitKey,
@@ -22,7 +23,9 @@
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
   import { formatNumber, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
-  import Glyph from "./Glyph.view.svelte";
+  import type { FavoriteIcon } from "./favorite-icons.svelte.js";
+  import { favoriteSets } from "./icon-picker.svelte.js";
+  import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import IconGrid from "./IconGrid.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
   import SetPicker from "./SetPicker.view.svelte";
@@ -57,8 +60,8 @@
     samples?: Record<string, SetSamples>;
     /** 세트 고르기를 열 때 부른다. 견본을 이때 받는다. */
     onSetsOpen?: () => void;
-    /** 세트 하나에서 찾는지, 모든 세트에서 찾는지. 전체 세트의 칸 이름은 `세트/아이콘`이다. */
-    scope?: "set" | "all";
+    /** 세트 하나에서 찾는지, 모든 세트에서 찾는지, 즐겨찾기를 보는지. 전체 세트와 즐겨찾기의 칸 이름은 `세트/아이콘`이다. */
+    scope?: "set" | "all" | "favorites";
     /** 전체 세트의 그림 조각을 받을 때마다 오르는 수. 오르면 격자를 다시 그린다. */
     drawn?: number;
     /** 전체 세트 격자에 보이는 칸들. 그 그림 조각을 받게 한다. */
@@ -92,6 +95,18 @@
     myAi?: { key: string; name: string; url: string; fixedColor: boolean }[];
     onRestoreAi?: (key: string) => void;
     onClearAi?: () => void;
+    /** 여러 개 고른 칸들(Shift·Ctrl 누르기). */
+    marked?: string[];
+    /** 여러 개 고르기. 없으면 격자는 한 개만 고른다. */
+    onMark?: (names: string[], primary: string | null) => void;
+    /** 고른 것을 모두 푼다(Esc). */
+    onClear?: () => void;
+    /** 별을 누른 아이콘. 새것부터. */
+    favorites?: FavoriteIcon[];
+    /** 고른 아이콘의 별을 켜거나 끈다. 없으면 별을 두지 않는다. */
+    onStar?: () => void;
+    /** 넣기 판의 최근 쓴 색. */
+    recentColors?: string[];
   };
 
   let {
@@ -138,6 +153,12 @@
     myAi = [],
     onRestoreAi,
     onClearAi,
+    marked = [],
+    onMark,
+    onClear,
+    favorites = [],
+    onStar,
+    recentColors = [],
   }: Props = $props();
 
   /** 검색어가 있으면 "AI로 그리기" 칸을 둔다. */
@@ -151,6 +172,82 @@
   }
 
   const everywhere = $derived(scope === "all");
+  const favored = $derived(scope === "favorites");
+  /** 칸 이름이 `세트/아이콘`인지(전체 세트와 즐겨찾기). */
+  const crossed = $derived(scope !== "set");
+
+  /** 즐겨찾기에 든 칸인지. 세트 하나에서는 지금 세트, 그 밖에서는 `세트/아이콘`으로 찾는다. */
+  const starredKeys = $derived(new Set(favorites.map((item) => `${item.setId}/${item.name}`)));
+  const isStarred = (key: string) => starredKeys.has(crossed ? key : `${set.id}/${key}`);
+  /** 즐겨찾기 격자의 칸들. 검색어가 있으면 이름이나 세트 이름으로 거른다. */
+  const favoriteEntries = $derived.by(() => {
+    const words = normalizeText(query).split(/\s+/).filter(Boolean);
+    return favorites
+      .filter((item) => {
+        const owner = sets.find((candidate) => candidate.id === item.setId);
+        if (!owner) return false;
+        const text = normalizeText(`${item.name} ${titleOf(owner)}`);
+        return words.every((word) => text.includes(word));
+      })
+      .map((item) => ({
+        name: `${item.setId}/${item.name}`,
+        tags: [],
+        category: "",
+        popularity: 0,
+      }));
+  });
+  $effect(() => {
+    if (!favored || favorites.length === 0) return;
+    // 받기는 이 효과의 의존에 들지 않게 한다. 받은 뒤 오르는 drawn이 이 효과를 다시 부르지 않는다.
+    const keys = favorites.map((item) => ({ setId: item.setId, name: item.name }));
+    untrack(() => onNeedDrawings?.(keys));
+  });
+  const favoritePreview = $derived.by(() => {
+    void drawn;
+    return (key: string) => {
+      const found = setOf(key);
+      if (!found) return "";
+      const saved = favorites.find(
+        (item) => item.setId === found.owner.id && item.name === found.name,
+      );
+      return found.owner.svgUrl(found.name, { ...defaultValues(found.owner), ...saved?.values });
+    };
+  });
+
+  /** 검색 칸. "/"를 누르면 이리로 온다. */
+  let searchInput: HTMLInputElement | undefined = $state();
+  /** 작업창 뿌리. 만들기 탭에 가려져 있으면 단축키를 받지 않는다. */
+  let root: HTMLDivElement | undefined = $state();
+  /** 글을 치는 칸이면 true. 그 안에서는 "/"와 복사, Esc를 칸에 맡긴다. */
+  const typing = (target: EventTarget | null) =>
+    target instanceof HTMLTextAreaElement ||
+    (target instanceof HTMLInputElement &&
+      !["button", "checkbox", "color", "radio", "range"].includes(target.type)) ||
+    (target instanceof HTMLElement && target.isContentEditable);
+  function onWindowKey(event: KeyboardEvent): void {
+    if (event.defaultPrevented || !root?.checkVisibility()) return;
+    if (document.querySelector("dialog[open]")) return;
+    if (typing(event.target)) return;
+    const command = event.ctrlKey || event.metaKey;
+    if (event.key === "/" && !command && !event.altKey) {
+      event.preventDefault();
+      searchInput?.focus();
+      searchInput?.select();
+    } else if (event.key === "Escape" && (selected || aiPicked || marked.length > 0)) {
+      event.preventDefault();
+      onClear?.();
+    } else if (
+      command &&
+      !event.altKey &&
+      !event.shiftKey &&
+      event.key.toLowerCase() === "c" &&
+      (selected || aiPicked) &&
+      !window.getSelection()?.toString()
+    ) {
+      event.preventDefault();
+      onCopy();
+    }
+  }
 
   /** 세트 고르기 대화 상자와, 그 안에서 거른 디자인. 다시 열어도 거른 디자인이 남는다. */
   let setsBox: HTMLDialogElement | undefined = $state();
@@ -185,6 +282,19 @@
   const titleOf = (target: IconSetDefinition) => tOr(`setTitle.${target.id}`, target.title);
   /** 도움말 대화 상자. 뒤를 흐리게 덮고, X나 Esc나 바깥을 누르면 닫는다. */
   let help: HTMLDialogElement | undefined = $state();
+  /** 도움말의 단축키 표: 심볼, 키, 짧은 뜻. 맥은 Ctrl 대신 ⌘이다. */
+  const command =
+    typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
+  const shortcuts: { glyph: GlyphName; keys: string[]; label: MessageKey }[] = $derived([
+    { glyph: "search", keys: ["/"], label: "keys.search" },
+    { glyph: "pointer", keys: ["←", "↑", "→", "↓"], label: "keys.move" },
+    { glyph: "insert", keys: ["Enter"], label: "keys.insert" },
+    { glyph: "insert", keys: [t("keys.double")], label: "keys.insert" },
+    { glyph: "copy", keys: [command, "C"], label: "keys.copy" },
+    { glyph: "grid", keys: ["Shift", command], label: "keys.many" },
+    { glyph: "close", keys: ["Esc"], label: "keys.clear" },
+    { glyph: "star", keys: [], label: "keys.star" },
+  ]);
   /** 건의 대화 상자. 열려 있는 동안만 안을 그려, 열 때마다 내 건의를 새로 받는다. */
   let suggestBox: HTMLDialogElement | undefined = $state();
   let suggesting = $state(false);
@@ -228,17 +338,19 @@
   /** 전체 세트의 칸들. 찾기 목록이 오면 한 번만 편다. */
   const allEntries = $derived(everywhere && searchIndex ? crossEntries(searchIndex) : []);
   const results = $derived(
-    everywhere
-      ? searchIndex
-        ? searchAcross(allEntries, query)
-        : []
-      : catalog
-        ? searchIcons(catalog.icons, query)
-        : [],
+    favored
+      ? favoriteEntries
+      : everywhere
+        ? searchIndex
+          ? searchAcross(allEntries, query)
+          : []
+        : catalog
+          ? searchIcons(catalog.icons, query)
+          : [],
   );
   /** 지금 세트에 없을 때 다른 세트에 맞는 수. 찾기 목록을 받기 전이면 undefined. */
   const nothingHere = $derived(
-    !everywhere && Boolean(catalog) && results.length === 0 && query.trim() !== "",
+    !crossed && Boolean(catalog) && results.length === 0 && query.trim() !== "",
   );
   $effect(() => {
     if ((nothingHere || everywhere) && !searchIndex) onNeedIndex?.();
@@ -257,6 +369,11 @@
       return found ? found.owner.svgUrl(found.name, defaultValues(found.owner)) : "";
     };
   });
+  /** 넣기 판의 이름: 판이 좁아 아이콘 이름을 앞에 둔다. */
+  const panelLabel = (key: string) => {
+    const found = setOf(key);
+    return found ? `${found.name} · ${titleOf(found.owner)}` : key;
+  };
   const crossLabel = (key: string) => {
     const found = setOf(key);
     // 같은 이름이 여러 세트에서 나오므로 세트를 앞에 둔다.
@@ -276,7 +393,7 @@
   const inPanel = (option: IconSetOption): option is ChoiceOption =>
     option.kind === "choice" && option.placement === "panel";
   /** 설정이 따르는 세트의 값들. 전체 세트에서 아직 칸을 고르지 않았으면 어느 세트의 것도 아니어서 비운다. */
-  const setOptions = $derived(everywhere && !selected ? [] : set.options);
+  const setOptions = $derived(crossed && !selected ? [] : set.options);
   const panelOptions = $derived(setOptions.filter(inPanel));
   // 술어 함수를 뒤집어 쓰면 타입이 토글만 남게 좁혀지므로 조건을 그대로 적는다.
   /** 고른 아이콘에서 골라도 모양이 바뀌지 않는 값(세트 목록의 inert). 고르지 않았으면 비어 있다. */
@@ -311,10 +428,7 @@
 </script>
 
 {#snippet lookSettings()}
-  <div class={["grid h-10 grid-cols-6 gap-px border-t border-surface-200-800 bg-surface-200-800"]}>
-    <span class={["flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
-      >{t("background.label")}</span
-    >
+  <div class={["grid h-10 grid-cols-5 gap-px bg-surface-200-800"]}>
     {#each backgrounds as background (background.value)}
       <label
         title={t(background.label)}
@@ -337,11 +451,13 @@
         <span aria-hidden="true" class={["size-4", background.shape]}></span>
       </label>
     {/each}
-    <label class={["flex items-center justify-center bg-surface-50-950"]}>
+    <label
+      class={["flex items-center justify-center bg-surface-50-950"]}
+      title={t("background.color")}
+    >
       <span class={["sr-only"]}>{t("background.color")}</span>
       <input
         type="color"
-        title={t("background.color")}
         class={["swatch h-5 w-8", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
         value={look.backgroundColor}
         disabled={look.background === "none"}
@@ -395,16 +511,20 @@
   {/if}
 {/snippet}
 
-<div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
+<svelte:window onkeydown={onWindowKey} />
+
+<div bind:this={root} class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   <header class={["border-b border-surface-950-50"]}>
     <div class={["flex h-11 items-stretch"]}>
-      <label class={["flex min-w-0 flex-1"]}>
+      <label class={["group relative flex min-w-0 flex-1"]}>
         <span class={["sr-only"]}>{t("search.label")}</span>
         <input
+          bind:this={searchInput}
           type="search"
           dir="auto"
+          aria-keyshortcuts="/"
           class={[
-            "w-full border-0 bg-transparent px-3 text-base -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
+            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
           ]}
           placeholder={t("search.placeholder")}
           value={query}
@@ -414,6 +534,13 @@
             if (event.key === "Enter") typed(event.currentTarget.value, 0);
           }}
         />
+        <!-- "/"로 검색 칸에 온다는 표시. 칸에 들어오거나 글이 있으면 숨긴다. -->
+        <kbd
+          aria-hidden="true"
+          class={[
+            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden",
+          ]}>/</kbd
+        >
       </label>
       <button
         type="button"
@@ -433,27 +560,35 @@
         title={t("help.button")}
         aria-haspopup="dialog"
         class={[
-          "w-11 shrink-0 border-s border-surface-200-800 text-sm font-semibold -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={() => help?.showModal()}
       >
-        ?
+        <Glyph name="help" />
       </button>
     </div>
     <div class={["flex h-9 items-stretch border-t border-surface-200-800"]}>
       <button
         type="button"
         aria-haspopup="dialog"
-        aria-label={t("set.button", { set: everywhere ? t("set.all") : titleOf(set) })}
+        aria-label={t("set.button", {
+          set: favored ? t("set.favorites") : everywhere ? t("set.all") : titleOf(set),
+        })}
+        title={t("sets.title")}
         class={[
-          "flex min-w-0 flex-1 items-center justify-between gap-2 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex min-w-0 flex-1 items-center gap-1.5 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
         ]}
         onclick={openSets}
       >
+        {#if favored}<Glyph name="starred" size="size-4" />{/if}
         <span class={["truncate"]}
-          >{everywhere ? t("set.allCount", { count: sets.length }) : titleOf(set)}</span
+          >{favored
+            ? t("set.favoritesCount", { count: favorites.length })
+            : everywhere
+              ? t("set.allCount", { count: sets.length })
+              : titleOf(set)}</span
         >
-        <span class={["shrink-0 text-surface-700-300"]}>{t("set.open")}</span>
+        <span class={["ms-auto text-surface-700-300"]}><Glyph name="chevron" size="size-4" /></span>
       </button>
       <div role="radiogroup" aria-label={t("columns.label")} class={["flex"]}>
         {#each columnChoices as choice (choice)}
@@ -548,6 +683,32 @@
           </ul>
         {/if}
       </section>
+    {:else if favored}
+      {#if favorites.length === 0}
+        <p
+          class={[
+            "flex flex-col items-center gap-2 px-3 py-10 text-center text-sm text-surface-700-300",
+          ]}
+        >
+          <Glyph name="star" />{t("favorites.empty")}
+        </p>
+      {:else}
+        <IconGrid
+          icons={results.slice(0, limit)}
+          total={results.length}
+          {selected}
+          {columns}
+          previewUrl={favoritePreview}
+          {onSelect}
+          {onPick}
+          {onMore}
+          fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+          label={crossLabel}
+          lead={askAi ? aiLead : undefined}
+          {marked}
+          {onMark}
+        />
+      {/if}
     {:else if everywhere}
       {#if !searchIndex}
         <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
@@ -571,6 +732,9 @@
           fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
           label={crossLabel}
           lead={askAi ? aiLead : undefined}
+          {marked}
+          {onMark}
+          starred={isStarred}
         />
       {/if}
     {:else if catalog}
@@ -585,6 +749,9 @@
         {onMore}
         fixedColor={set.fixedColor ?? false}
         lead={askAi ? aiLead : undefined}
+        {marked}
+        {onMark}
+        starred={isStarred}
       />
     {:else if failure}
       <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
@@ -606,7 +773,7 @@
   </main>
 
   <InsertPanel
-    name={aiPicked ? aiPicked.name : selected && everywhere ? crossLabel(selected) : selected}
+    name={aiPicked ? aiPicked.name : selected && crossed ? panelLabel(selected) : selected}
     {preview}
     {look}
     options={aiPicked ? [] : panelOptions}
@@ -622,6 +789,11 @@
     fixedColor={aiPicked ? aiPicked.fixedColor : (set.fixedColor ?? false)}
     settings={aiPicked?.fixedColor ? undefined : lookSettings}
     copyLabel={aiPicked?.fixedColor ? t("ai.copyPng") : undefined}
+    sized
+    count={aiPicked ? 1 : Math.max(1, marked.length)}
+    starred={!aiPicked && selected && onStar ? isStarred(selected) : undefined}
+    {onStar}
+    {recentColors}
   />
 </div>
 
@@ -657,36 +829,24 @@
     </button>
   </div>
   <dl
+    aria-label={t("keys.title")}
     class={[
       "grid grid-cols-[auto_1fr] gap-px border-b border-surface-200-800 bg-surface-200-800 text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
     ]}
   >
-    <dt class={["font-semibold"]}>{t("help.click")}</dt>
-    <dd>{t("help.clickBody")}</dd>
-    <dt class={["font-semibold"]}>{t("help.arrows")}</dt>
-    <dd>{t("help.arrowsBody")}</dd>
-    <dt class={["font-semibold"]}>{t("help.double")}</dt>
-    <dd>{t("help.doubleBody")}</dd>
-    <dt class={["justify-center"]}>
-      <Glyph name="insert" /><span class={["sr-only"]}>{t("help.insert")}</span>
-    </dt>
-    <dd>{t("help.insertBody")}</dd>
-    <dt class={["justify-center"]}>
-      <Glyph name="copy" /><span class={["sr-only"]}>{t("help.copy")}</span>
-    </dt>
-    <dd>{t("help.copyBody")}</dd>
-    <dt class={["justify-center"]}>
-      <span aria-hidden="true" class={["flex h-3 w-4 gap-px"]}>
-        <span class={["flex-1 bg-current"]}></span>
-        <span class={["flex-1 bg-current"]}></span>
-      </span>
-      <span class={["sr-only"]}>{t("help.columns")}</span>
-    </dt>
-    <dd>{t("help.columnsBody")}</dd>
-    <dt class={["font-semibold"]}>{t("help.sets")}</dt>
-    <dd>{t("help.setsBody")}</dd>
-    <dt class={["font-semibold"]}>{t("help.search")}</dt>
-    <dd>{t("help.searchBody")}</dd>
+    {#each shortcuts as shortcut (shortcut.label + shortcut.keys.join())}
+      <dt class={["gap-2"]}>
+        <Glyph name={shortcut.glyph} />
+        {#each shortcut.keys as key (key)}
+          <kbd
+            class={[
+              "flex h-5 min-w-5 items-center justify-center border border-surface-400-600 px-1 font-sans text-xs",
+            ]}>{key}</kbd
+          >
+        {/each}
+      </dt>
+      <dd>{t(shortcut.label)}</dd>
+    {/each}
   </dl>
   <button
     type="button"
@@ -742,8 +902,12 @@
       "sticky top-0 z-10 flex h-11 items-stretch border-b border-surface-950-50 bg-surface-50-950",
     ]}
   >
-    <h2 id="history-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      {t("history.title")}
+    <h2
+      id="history-title"
+      title={t("history.tooltip")}
+      class={["flex flex-1 items-center gap-1.5 px-3 text-sm font-semibold"]}
+    >
+      <Glyph name="history" />{t("history.title")}
     </h2>
     {#if recent.length > 0}
       <button
@@ -802,13 +966,14 @@
     </section>
   {/if}
   {#if recent.length === 0}
-    <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-      {t("history.empty")}
+    <p
+      class={[
+        "flex flex-col items-center gap-2 px-3 py-10 text-center text-sm text-surface-700-300",
+      ]}
+    >
+      <Glyph name="history" />{t("history.empty")}
     </p>
   {:else}
-    <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
-      {t("history.hint")}
-    </p>
     <IconGrid
       icons={recentKeys}
       total={recentKeys.length}
@@ -855,7 +1020,8 @@
   </div>
   <SetPicker
     {sets}
-    current={everywhere ? "*" : set.id}
+    current={favored ? favoriteSets : everywhere ? "*" : set.id}
+    favoriteCount={onStar ? favorites.length : undefined}
     {samples}
     filter={setFilter}
     onFilter={(filter) => (setFilter = filter)}

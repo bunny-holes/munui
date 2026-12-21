@@ -1,15 +1,19 @@
-<!-- @component 단계 중 하나를 고르는 셀렉트 슬라이더. 기본 range에 단계마다 짧은 눈금을 긋고, 지금 단계의 이름을 오른쪽에 보인다. 화면 낭독기도 같은 이름을 읽는다. -->
+<!-- @component 단계 중 하나를 고르는 셀렉트 슬라이더. 기본 range에 단계마다 짧은 눈금을 긋고, 지금 단계의 이름을 오른쪽에 보인다. 화면 낭독기도 같은 이름을 읽는다. 심볼을 주면 이름표 글 대신 심볼을 보이고 글은 툴팁과 화면 낭독기에만 둔다. -->
 <script lang="ts">
   import type { ChoiceOption, OptionChoice } from "#lib/entities/icon-set/index.js";
   import { tOr } from "#lib/shared/i18n/index.js";
+  import Glyph, { type GlyphName } from "./Glyph.view.svelte";
 
   type Props = {
     option: ChoiceOption;
     value: OptionChoice["value"] | undefined;
     onChange: (value: OptionChoice["value"]) => void;
+    /** 이름표 대신 보일 심볼. */
+    glyph?: GlyphName;
   };
 
-  let { option, value, onChange }: Props = $props();
+  let { option, value, onChange, glyph }: Props = $props();
+  const label = $derived(tOr(`option.${option.key}`, option.label));
 
   const choices = $derived(option.choices);
   const index = $derived(
@@ -22,8 +26,12 @@
   const current = $derived(choices[index].label);
 </script>
 
-<label class={["flex items-center gap-3 bg-surface-50-950 px-3"]}>
-  <span class={["text-xs whitespace-nowrap"]}>{tOr(`option.${option.key}`, option.label)}</span>
+<label class={["flex items-center gap-3 bg-surface-50-950 px-3"]} title={glyph ? label : undefined}>
+  {#if glyph}
+    <span class={["flex"]}><Glyph name={glyph} /><span class={["sr-only"]}>{label}</span></span>
+  {:else}
+    <span class={["text-xs whitespace-nowrap"]}>{label}</span>
+  {/if}
   <span class={["relative flex min-w-0 flex-1 items-center"]}>
     <!-- 눈금은 손잡이 가운데가 서는 자리에 긋는다: 양 끝에서 손잡이 폭의 절반만큼 들어간다. -->
     <span
