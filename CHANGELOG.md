@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- manifest 1.4.0.0: 게시자 이름을 Partner Center 게시자와 같은 `Bunny Holes`로 바꾸고, 요구 판에 `PowerPointApi 1.2`를 더해
+  Marketplace 심사 대상에서 iPad와 PowerPoint 2013·2016을 뺀다. 스토어 등록 자료(`docs/store`)에 스크린숏을 더한다.
+
 ### Added
 
 - 기록: 검색 칸 옆 시계 단추가 넣거나 복사한 아이콘(최근 48개, 이 기기에만 저장)을 세트·모양과 함께 보인다. 누르면 그때의 세트와 값으로 다시 고르고, 지우기로 비운다.
