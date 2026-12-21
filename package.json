@@ -27,6 +27,7 @@
     "certs": "office-addin-dev-certs install --days 365",
     "db:local": "wrangler d1 migrations apply DB --local",
     "deploy": "vp run build && wrangler d1 migrations apply DB --remote && wrangler deploy",
+    "deploy:preview": "vp run build && wrangler d1 migrations apply DB --remote --env preview && wrangler deploy --env preview",
     "sideload:mac": "mkdir -p ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef && cp static/manifest.xml ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/munui.xml",
     "sideload:mac:dev": "mkdir -p ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef && sed 's#https://munui.xiyo.dev#https://localhost:5173#g' static/manifest.xml > ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/munui.xml"
   },
