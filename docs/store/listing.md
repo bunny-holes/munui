@@ -9,7 +9,7 @@ Partner Center의 "Microsoft 365 and Copilot" 프로그램에 Office 추가 기�
 | 게시자           | Bunny Holes (manifest의 `ProviderName`과 같아야 한다)                    |
 | 패키지           | `static/manifest.xml` (1.4.0.0)                                          |
 | 로고             | `docs/store/logo-300.png` (300×300)                                      |
-| 스크린숏         | `docs/store/screenshot-1.png` (1280×720, Windows PowerPoint 라이트 모드) |
+| 스크린숏         | `docs/store/screenshot-1.png` (1366×768, Windows PowerPoint 라이트 모드) |
 | 지원 주소        | <https://munui.xiyo.dev/support>                                         |
 | 개인정보처리방침 | <https://munui.xiyo.dev/privacy>                                         |
 | 이용 약관        | Microsoft 표준 EULA                                                      |
