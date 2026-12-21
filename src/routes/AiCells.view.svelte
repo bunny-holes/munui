@@ -51,7 +51,7 @@
 <ul class={["-me-px grid", grids[columns]]}>
   {#each cells as cell, index (index)}
     {@const usable = cell.state === "ready" || (selectFailed && cell.state === "failed")}
-    <li class={["min-w-0 border-r border-b border-surface-200-800"]}>
+    <li class={["min-w-0 border-r border-b border-line-hair"]}>
       <button
         type="button"
         title={nameOf(cell, index)}
@@ -60,13 +60,13 @@
         aria-busy={cell.state === "waiting" || cell.state === "drawing"}
         aria-disabled={!usable}
         class={[
-          "relative flex aspect-square w-full flex-col select-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "relative flex aspect-square w-full flex-col select-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent aria-pressed:focus-visible:outline-on-tone",
           index === selected
             ? fixedColor || cell.state !== "ready"
-              ? "bg-surface-100-900 outline-2 outline-surface-950-50"
-              : "bg-surface-950-50 text-surface-50-950"
+              ? "bg-ai-low outline-2 outline-ai"
+              : "bg-ai text-on-tone"
             : usable
-              ? "hover:bg-surface-100-900"
+              ? "hover:bg-ai-hover"
               : "cursor-default",
         ]}
         onclick={() => usable && onSelect(index)}
@@ -89,7 +89,7 @@
           {:else if cell.state === "failed"}
             <span class={["text-error-700-300"]}><Glyph name="alert" /></span>
           {:else if cell.state === "drawing"}
-            <span class={["text-surface-600-400"]}><Glyph name="spinner" spin /></span>
+            <span class={["text-ai"]}><Glyph name="spinner" spin /></span>
           {:else}
             <!-- 준비 중: 아직 그리지 않은 점선 칸. -->
             <span aria-hidden="true" class={["size-5 border border-dashed border-surface-400-600"]}

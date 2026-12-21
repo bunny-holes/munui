@@ -53,16 +53,14 @@
 <div
   role="radiogroup"
   aria-label={t("sets.design")}
-  class={["grid grid-cols-6 border-b border-surface-950-50"]}
+  class={["grid grid-cols-6 border-b border-line-structure"]}
 >
   {#each filters as choice (choice.value)}
     <label
       title={t(choice.label)}
       class={[
-        "relative flex h-9 cursor-pointer items-center justify-center border-s border-surface-200-800 first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
-        choice.value === filter
-          ? "bg-surface-950-50 text-surface-50-950"
-          : "hover:bg-surface-100-900",
+        "relative flex h-9 cursor-pointer items-center justify-center border-s border-line-division first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
+        choice.value === filter ? "bg-accent-mid text-on-tone" : "hover:bg-accent-hover",
       ]}
     >
       <input
@@ -78,16 +76,15 @@
     </label>
   {/each}
 </div>
-<ul aria-label={t("sets.list")} class={["divide-y divide-surface-200-800"]}>
+<ul aria-label={t("sets.list")} class={["divide-y divide-line-hair"]}>
   {#if filter === "all" && favoriteCount !== undefined}
     <li>
       <button
         type="button"
         aria-current={current === favoriteSets ? "true" : undefined}
         class={[
-          "flex h-11 w-full items-center gap-2 px-3 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-          current === favoriteSets &&
-            "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
+          "flex h-11 w-full items-center gap-2 px-3 text-start -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          current === favoriteSets && "bg-accent-low shadow-[inset_3px_0_0] shadow-accent",
         ]}
         onclick={() => onChoose(favoriteSets, {})}
       >
@@ -108,8 +105,8 @@
         type="button"
         aria-current={current === "*" ? "true" : undefined}
         class={[
-          "flex w-full flex-col gap-1 px-3 py-2.5 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-          current === "*" && "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
+          "flex w-full flex-col gap-1 px-3 py-2.5 text-start -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          current === "*" && "bg-accent-low shadow-[inset_3px_0_0] shadow-accent",
         ]}
         onclick={() => onChoose("*", {})}
       >
@@ -139,8 +136,8 @@
         type="button"
         aria-current={set.id === current ? "true" : undefined}
         class={[
-          "flex w-full flex-col gap-2 px-3 py-2.5 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-          set.id === current && "bg-surface-100-900 shadow-[inset_3px_0_0] shadow-surface-950-50",
+          "flex w-full flex-col gap-2 px-3 py-2.5 text-start -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          set.id === current && "bg-accent-low shadow-[inset_3px_0_0] shadow-accent",
         ]}
         onclick={() => onChoose(set.id, filter === "all" ? {} : values)}
       >

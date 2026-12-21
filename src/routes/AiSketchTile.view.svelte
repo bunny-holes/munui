@@ -35,16 +35,12 @@
     aria-label={t("aiSketch.tileFor", { query: quoted })}
     title={note}
     class={[
-      "flex w-full items-center gap-3 border-y border-surface-950-50 px-3 py-3 text-start -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:text-surface-500 disabled:hover:bg-transparent",
+      "flex w-full items-center gap-3 border-y border-line-structure px-3 py-3 text-start -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent disabled:text-surface-500 disabled:hover:bg-transparent",
     ]}
     disabled={!enabled}
     onclick={onDraw}
   >
-    <span
-      class={[
-        "flex size-10 shrink-0 items-center justify-center bg-surface-950-50 text-surface-50-950",
-      ]}
-    >
+    <span class={["flex size-10 shrink-0 items-center justify-center bg-ai text-on-tone"]}>
       <Glyph name="spark" />
     </span>
     <span aria-hidden="true" class={["min-w-0 flex-1 truncate text-sm font-semibold"]}
@@ -66,11 +62,11 @@
     title={`${t("aiSketch.tileFor", { query: quoted })} · ${note}`}
     aria-label={t("aiSketch.tileFor", { query: quoted })}
     class={[
-      "flex aspect-square w-full flex-col items-center justify-center gap-1 px-1 select-none -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:text-surface-500 disabled:hover:bg-transparent",
+      "flex aspect-square w-full flex-col items-center justify-center gap-1 px-1 select-none -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent disabled:text-surface-500 disabled:hover:bg-transparent",
     ]}
     disabled={!enabled}
     onclick={onDraw}
   >
-    <Glyph name="spark" />
+    <span class={["text-ai"]}><Glyph name="spark" /></span>
   </button>
 {/if}

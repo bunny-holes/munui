@@ -10,6 +10,8 @@ import AiMaker from "./AiMaker.view.svelte";
 import { contrastTable, formatTable, layoutTree, platform } from "./text-snapshot.js";
 
 document.documentElement.dataset.theme = "meok";
+// 작업창처럼 옅은 색온도의 먹과 강조색을 쓴다(pane/+page.svelte의 data-pane).
+document.body.dataset.pane = "";
 
 const glyph =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1 1"><path d="M0 0h1v1z"/></svg>';

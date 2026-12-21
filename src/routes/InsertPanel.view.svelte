@@ -133,11 +133,11 @@
   const many = $derived(count > 1);
   const insertLabel = $derived(many ? t("insert.many", { count }) : t("insert.button"));
   const cell =
-    "flex items-center justify-center -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500";
+    "flex items-center justify-center -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
-<section aria-label={t("insert.label")} class={["border-t border-surface-950-50"]}>
-  <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-surface-200-800"]}>
+<section aria-label={t("insert.label")} class={["border-t border-line-structure"]}>
+  <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
     <div
       class={[
         "col-span-2 row-span-2 flex min-h-24 items-center justify-center bg-surface-50 keyline",
@@ -158,10 +158,8 @@
     <p class={["col-span-2 flex items-stretch bg-surface-50-950"]}>
       <span class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-sm font-semibold"]}>
         {#if many}
-          <span
-            class={[
-              "shrink-0 bg-surface-950-50 px-1.5 text-xs leading-5 text-surface-50-950 tabular-nums",
-            ]}>{count}</span
+          <span class={["shrink-0 bg-accent px-1.5 text-xs leading-5 text-on-tone tabular-nums"]}
+            >{count}</span
           >
         {/if}
         <span class={["truncate"]}>{name ?? ""}</span>
@@ -230,14 +228,14 @@
             title={color.toUpperCase()}
             aria-pressed={color === look.color.toLowerCase()}
             class={[
-              "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-              color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-surface-950-50",
+              "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+              color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
             ]}
             onclick={() => onLook({ color })}
           >
             <span
               aria-hidden="true"
-              class={["size-3.5 border border-surface-950-50"]}
+              class={["size-3.5 border border-line-structure"]}
               style:background-color={color}
             ></span>
           </button>
@@ -277,7 +275,7 @@
       aria-label={insertLabel}
       title={canInsert ? insertLabel : t("insert.outside")}
       class={[
-        "col-span-2 flex items-center justify-center gap-2 bg-surface-950-50 text-surface-50-950 outline-offset-[-4px] hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500",
+        "col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:text-surface-500",
       ]}
       disabled={!name || !canInsert || busy}
       onclick={onInsert}
@@ -309,10 +307,9 @@
         aria-expanded={more}
         aria-controls={moreId}
         class={[
-          cell,
           more
-            ? "bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200"
-            : "bg-surface-50-950",
+            ? "flex items-center justify-center bg-accent-mid text-on-tone -outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-tone"
+            : [cell, "bg-surface-50-950"],
         ]}
         onclick={toggleMore}
       >
@@ -325,7 +322,7 @@
   {#if error}
     <p
       role="alert"
-      class={["border-t border-surface-200-800 px-3 py-1.5 text-xs text-error-700-300"]}
+      class={["border-t border-line-division px-3 py-1.5 text-xs text-error-700-300"]}
     >
       {error}
     </p>

@@ -14,16 +14,35 @@
 
   let { tab, onTab }: Props = $props();
 
-  const tabs: { value: PaneTab; label: MessageKey; glyph: GlyphName }[] = [
-    { value: "find", label: "tabs.find", glyph: "search" },
-    { value: "make", label: "tabs.make", glyph: "spark" },
+  /** 찾기는 강조색(쪽빛), 만들기는 AI색(자주)이다. 고른 탭은 그 색 면, 안 고른 만들기 탭은 반짝이만 AI색이다. */
+  const tabs: {
+    value: PaneTab;
+    label: MessageKey;
+    glyph: GlyphName;
+    active: string;
+    idle: string;
+  }[] = [
+    {
+      value: "find",
+      label: "tabs.find",
+      glyph: "search",
+      active: "bg-accent text-on-tone",
+      idle: "text-surface-700-300 hover:bg-accent-hover",
+    },
+    {
+      value: "make",
+      label: "tabs.make",
+      glyph: "spark",
+      active: "bg-ai text-on-tone",
+      idle: "text-ai hover:bg-ai-hover",
+    },
   ];
 </script>
 
 <div
   role="tablist"
   aria-label={t("tabs.label")}
-  class={["flex h-9 shrink-0 border-b border-surface-950-50"]}
+  class={["flex h-9 shrink-0 border-b border-line-structure"]}
 >
   {#each tabs as item (item.value)}
     <button
@@ -33,10 +52,8 @@
       aria-label={t(item.label)}
       title={t(item.label)}
       class={[
-        "flex flex-1 items-center justify-center -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500",
-        tab === item.value
-          ? "bg-surface-950-50 text-surface-50-950"
-          : "text-surface-700-300 hover:bg-surface-100-900",
+        "flex flex-1 items-center justify-center -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent aria-selected:focus-visible:outline-on-tone",
+        tab === item.value ? item.active : item.idle,
       ]}
       onclick={() => onTab(item.value)}
     >

@@ -176,22 +176,22 @@
   const field =
     "h-10 w-full border-0 bg-surface-50-950 px-3 text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50";
   const button =
-    "flex h-10 items-center justify-center px-3 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:bg-surface-100-900 disabled:text-surface-500";
+    "flex h-10 items-center justify-center px-3 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:bg-surface-100-900 disabled:text-surface-500";
   /** 머리줄의 네모난 심볼 단추. */
   const square =
-    "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500";
+    "flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
 {#snippet lookSettings()}
-  <div class={["grid h-10 grid-cols-5 gap-px bg-surface-200-800"]}>
+  <div class={["grid h-10 grid-cols-5 gap-px bg-line-division"]}>
     {#each backgrounds as background (background.value)}
       <label
         title={t(background.label)}
         class={[
-          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
           look.background === background.value
-            ? "bg-surface-950-50 text-surface-50-950"
-            : "bg-surface-50-950 text-surface-600-400 hover:bg-surface-100-900",
+            ? "bg-accent-mid text-on-tone"
+            : "bg-surface-50-950 text-surface-600-400 hover:bg-accent-hover",
         ]}
       >
         <input
@@ -225,7 +225,7 @@
 <div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   {#if showing}
     {@const shownStyle = styleOf(current?.style ?? style)}
-    <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+    <header class={["flex h-11 items-stretch border-b border-line-structure"]}>
       <button
         type="button"
         aria-label={t("ai.closeSet")}
@@ -304,7 +304,7 @@
         <form
           class={[
             // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
-            "sticky bottom-0 z-10 flex h-10 items-stretch border-y border-surface-200-800 bg-surface-50-950",
+            "sticky bottom-0 z-10 flex h-10 items-stretch border-y border-line-division bg-surface-50-950",
           ]}
           onsubmit={(event) => {
             event.preventDefault();
@@ -321,7 +321,7 @@
             title={redrawLabel}
             class={[
               button,
-              "h-full w-14 shrink-0 gap-1 border-s border-surface-200-800 px-0 hover:bg-surface-100-900",
+              "h-full w-14 shrink-0 gap-1 border-s border-line-division px-0 hover:bg-ai-hover",
             ]}
             disabled={!canRedraw}
           >
@@ -389,7 +389,7 @@
         onMake();
       }}
     >
-      <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+      <header class={["flex h-11 items-stretch border-b border-line-structure"]}>
         <label class={["min-w-0 flex-1"]}>
           <span class={["sr-only"]}>{t("ai.topic")}</span>
           <input
@@ -425,9 +425,7 @@
         </a>
       </header>
 
-      <div
-        class={["grid h-10 grid-cols-4 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
-      >
+      <div class={["grid h-10 grid-cols-4 gap-px border-b border-line-division bg-line-division"]}>
         <div
           role="radiogroup"
           aria-label={t("ai.styleLabel")}
@@ -437,10 +435,10 @@
             <label
               title={`${t(option.label)} · ${t(option.note)}`}
               class={[
-                "relative flex cursor-pointer items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+                "relative flex cursor-pointer items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
                 style === option.value
-                  ? "bg-surface-950-50 text-surface-50-950"
-                  : "bg-surface-50-950 text-surface-600-400 hover:bg-surface-100-900",
+                  ? "bg-ai-mid text-on-tone"
+                  : "bg-surface-50-950 text-surface-600-400 hover:bg-ai-hover",
               ]}
             >
               <input
@@ -461,8 +459,9 @@
           aria-label={t("ai.make", { cost: costs.set })}
           title={makeTitle}
           class={[
-            button,
-            "col-span-2 h-full gap-1.5 bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200",
+            // AI색 면 위라 포커스 테두리는 면과 대비되는 종이색이다.
+            button.replace("focus-visible:outline-accent", "focus-visible:outline-on-tone"),
+            "col-span-2 h-full gap-1.5 bg-ai text-on-tone hover:bg-ai-mid",
           ]}
           disabled={!canMake}
         >
@@ -479,7 +478,7 @@
     <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
       {#if !noticeSeen}
         <!-- 처음 한 번만 보이는 개인정보 안내. 닫거나 한 번 만들면 이 기기에서 다시 보이지 않는다. -->
-        <div class={["flex items-start border-b border-surface-200-800"]}>
+        <div class={["flex items-start border-b border-line-division"]}>
           <p class={["flex-1 py-2 ps-3 text-xs text-surface-700-300"]}>
             {t("ai.notice")}
             <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer"
@@ -491,7 +490,7 @@
             aria-label={t("close")}
             title={t("close")}
             class={[
-              "flex size-10 shrink-0 items-center justify-center text-surface-700-300 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+              "flex size-10 shrink-0 items-center justify-center text-surface-700-300 -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent",
             ]}
             onclick={seeNotice}
           >
@@ -504,7 +503,7 @@
       {/if}
       <section aria-label={t("ai.saved")} class={["flex flex-col"]}>
         <form
-          class={["flex h-10 border-b border-surface-200-800"]}
+          class={["flex h-10 border-b border-line-division"]}
           onsubmit={(event) => {
             event.preventDefault();
             onAddShared(shared);
@@ -530,24 +529,21 @@
             type="submit"
             aria-label={busy === "open" ? t("ai.receiving") : t("ai.add")}
             title={busy === "open" ? t("ai.receiving") : t("ai.add")}
-            class={[
-              button,
-              "w-10 shrink-0 border-s border-surface-200-800 px-0 hover:bg-surface-100-900",
-            ]}
+            class={[button, "w-10 shrink-0 border-s border-line-division px-0 hover:bg-ai-hover"]}
             disabled={!shared.trim() || busy !== null}
           >
             <Glyph name={busy === "open" ? "spinner" : "plus"} spin={busy === "open"} />
           </button>
         </form>
         {#if saved.length > 0}
-          <ul class={["divide-y divide-surface-200-800 border-b border-surface-200-800"]}>
+          <ul class={["divide-y divide-line-hair border-b border-line-division"]}>
             {#each saved as item (item.id)}
               {@const itemStyle = styleOf(item.style)}
               <li class={["flex items-stretch"]}>
                 <button
                   type="button"
                   class={[
-                    "flex h-10 min-w-0 flex-1 items-center gap-2 pe-3 text-sm -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+                    "flex h-10 min-w-0 flex-1 items-center gap-2 pe-3 text-sm -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent",
                   ]}
                   disabled={busy !== null}
                   onclick={() => onOpen(item.id)}
@@ -583,13 +579,13 @@
   bind:this={reportBox}
   aria-labelledby="ai-report-title"
   class={[
-    "m-auto w-[calc(100%-1.5rem)] max-w-sm border border-surface-950-50 bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto w-[calc(100%-1.5rem)] max-w-sm border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
   ]}
   onclick={(event) => {
     if (event.target === reportBox) reportBox.close();
   }}
 >
-  <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
     <h2 id="ai-report-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
       {t("ai.reportTitle")}
     </h2>
@@ -598,7 +594,7 @@
       aria-label={t("close")}
       title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-l border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-l border-line-division -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent",
       ]}
       onclick={() => reportBox?.close()}
     >

@@ -3,6 +3,22 @@
 @import "@skeletonlabs/skeleton-svelte";
 @import "./meok.theme.css";
 
+/* 작업창의 선 세 단계와 강조색·AI색(meok.theme.css). border-line-structure, bg-accent, text-ai처럼 쓴다. */
+@theme inline {
+  --color-line-structure: var(--line-structure);
+  --color-line-division: var(--line-division);
+  --color-line-hair: var(--line-hair);
+  --color-on-tone: var(--on-tone);
+  --color-accent: var(--accent);
+  --color-accent-mid: var(--accent-mid);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-low: var(--accent-low);
+  --color-ai: var(--ai);
+  --color-ai-mid: var(--ai-mid);
+  --color-ai-hover: var(--ai-hover);
+  --color-ai-low: var(--ai-low);
+}
+
 /* 미리보기 뒤의 모눈. 16px 칸이 가운데에서 양쪽으로 퍼진다. */
 @utility keyline {
   background-image:

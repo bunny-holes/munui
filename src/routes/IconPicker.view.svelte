@@ -428,15 +428,15 @@
 </script>
 
 {#snippet lookSettings()}
-  <div class={["grid h-10 grid-cols-5 gap-px bg-surface-200-800"]}>
+  <div class={["grid h-10 grid-cols-5 gap-px bg-line-division"]}>
     {#each backgrounds as background (background.value)}
       <label
         title={t(background.label)}
         class={[
-          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
           look.background === background.value
-            ? "bg-surface-950-50 text-surface-50-950"
-            : "bg-surface-50-950 text-surface-600-400 hover:bg-surface-100-900",
+            ? "bg-accent-mid text-on-tone"
+            : "bg-surface-50-950 text-surface-600-400 hover:bg-accent-hover",
         ]}
       >
         <input
@@ -468,7 +468,7 @@
   {#if settingOptions.length > 0 && !aiPicked}
     <div
       class={[
-        "grid gap-px border-t border-surface-200-800 bg-surface-200-800 *:bg-surface-50-950",
+        "grid gap-px border-t border-line-division bg-line-division *:bg-surface-50-950",
         settingOptions.length > 1 ? "grid-cols-2" : "grid-cols-1",
       ]}
     >
@@ -478,7 +478,7 @@
             <span class={["px-3 pt-1.5 text-xs text-surface-700-300"]}>{option.label}</span>
             <select
               class={[
-                "h-8 w-full pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500",
+                "h-8 w-full pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
               ]}
               value={shownValue(option.key, option.default)}
               onchange={(event) => {
@@ -499,7 +499,7 @@
             <input
               type="checkbox"
               class={[
-                "size-4 cursor-pointer appearance-none border border-surface-950-50 outline-offset-2 checked:bg-surface-950-50 focus-visible:outline-2 focus-visible:outline-surface-500",
+                "size-4 cursor-pointer appearance-none border border-line-structure outline-offset-2 checked:bg-accent focus-visible:outline-2 focus-visible:outline-accent",
               ]}
               checked={shownValue(option.key, option.default) === true}
               onchange={(event) => onOption(option.key, event.currentTarget.checked)}
@@ -514,7 +514,7 @@
 <svelte:window onkeydown={onWindowKey} />
 
 <div bind:this={root} class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
-  <header class={["border-b border-surface-950-50"]}>
+  <header class={["border-b border-line-structure"]}>
     <div class={["flex h-11 items-stretch"]}>
       <label class={["group relative flex min-w-0 flex-1"]}>
         <span class={["sr-only"]}>{t("search.label")}</span>
@@ -548,7 +548,7 @@
         title={t("history.tooltip")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={openHistory}
       >
@@ -560,14 +560,14 @@
         title={t("help.button")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={() => help?.showModal()}
       >
         <Glyph name="help" />
       </button>
     </div>
-    <div class={["flex h-9 items-stretch border-t border-surface-200-800"]}>
+    <div class={["flex h-9 items-stretch border-t border-line-division"]}>
       <button
         type="button"
         aria-haspopup="dialog"
@@ -576,7 +576,7 @@
         })}
         title={t("sets.title")}
         class={[
-          "flex min-w-0 flex-1 items-center gap-1.5 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex min-w-0 flex-1 items-center gap-1.5 px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={openSets}
       >
@@ -595,10 +595,10 @@
           <label
             title={t("columns.choice", { count: choice })}
             class={[
-              "relative flex w-8 items-center justify-center border-s border-surface-200-800 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+              "relative flex w-8 items-center justify-center border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
               choice === columns
-                ? "bg-surface-950-50 text-surface-50-950"
-                : "text-surface-600-400 hover:bg-surface-100-900",
+                ? "bg-accent-mid text-on-tone"
+                : "text-surface-600-400 hover:bg-accent-hover",
             ]}
           >
             <input
@@ -644,12 +644,12 @@
           <p class={["px-3 pb-3 text-center text-xs text-surface-700-300"]}>
             {t("elsewhere.found")}
           </p>
-          <ul class={["divide-y divide-surface-200-800 border-y border-surface-200-800"]}>
+          <ul class={["divide-y divide-line-hair border-y border-line-division"]}>
             <li>
               <button
                 type="button"
                 class={[
-                  "flex h-11 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+                  "flex h-11 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
                 ]}
                 onclick={() => onSetChange("*")}
               >
@@ -668,7 +668,7 @@
                   <button
                     type="button"
                     class={[
-                      "flex h-11 w-full items-center justify-between px-3 text-sm -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+                      "flex h-11 w-full items-center justify-between px-3 text-sm -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
                     ]}
                     onclick={() => onSetChange(target.id)}
                   >
@@ -760,7 +760,7 @@
         <button
           type="button"
           class={[
-            "mt-2 h-10 bg-surface-950-50 text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500",
+            "mt-2 h-10 bg-accent text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent",
           ]}
           onclick={onRetry}>{t("retry")}</button
         >
@@ -805,14 +805,14 @@
   bind:this={help}
   aria-labelledby="help-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-surface-950-50 bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
   ]}
   onclick={(event) => {
     // 대화 상자 바깥(흐린 뒤)을 누르면 닫는다.
     if (event.target === help) help.close();
   }}
 >
-  <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
     <h2 id="help-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
       {t("help.title")}
     </h2>
@@ -821,7 +821,7 @@
       aria-label={t("close")}
       title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
       ]}
       onclick={() => help?.close()}
     >
@@ -831,7 +831,7 @@
   <dl
     aria-label={t("keys.title")}
     class={[
-      "grid grid-cols-[auto_1fr] gap-px border-b border-surface-200-800 bg-surface-200-800 text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
+      "grid grid-cols-[auto_1fr] gap-px border-b border-line-division bg-line-division text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
     ]}
   >
     {#each shortcuts as shortcut (shortcut.label + shortcut.keys.join())}
@@ -851,14 +851,14 @@
   <button
     type="button"
     class={[
-      "flex h-9 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+      "flex h-9 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
     ]}
     onclick={openSuggest}
   >
     {t("help.suggest")}
     <span class={["text-xs font-normal text-surface-700-300"]}>{t("help.suggestNote")}</span>
   </button>
-  <p class={["flex h-9 border-t border-surface-200-800 items-center justify-between px-3 text-xs"]}>
+  <p class={["flex h-9 border-t border-line-division items-center justify-between px-3 text-xs"]}>
     <span class={["text-surface-700-300"]}>{t("help.icons")}</span>
     <a
       class={["flex h-full items-center underline"]}
@@ -867,7 +867,7 @@
       rel="noreferrer">{titleOf(set)}</a
     >
   </p>
-  <p class={["flex h-9 border-t border-surface-200-800 items-center justify-between px-3 text-xs"]}>
+  <p class={["flex h-9 border-t border-line-division items-center justify-between px-3 text-xs"]}>
     <span class={["text-surface-700-300"]}>{t("help.license")}</span>
     <a
       class={["flex h-full items-center underline"]}
@@ -876,12 +876,12 @@
       rel="noreferrer">{set.license.name}</a
     >
   </p>
-  <p class={["flex h-9 items-center justify-between border-t border-surface-200-800 px-3 text-xs"]}>
+  <p class={["flex h-9 items-center justify-between border-t border-line-division px-3 text-xs"]}>
     <span class={["text-surface-700-300"]}>{t("help.version")}</span>
     <span class={["tabular-nums select-all"]}>{version}</span>
   </p>
   {#if set.kind === "logo"}
-    <p class={["border-t border-surface-200-800 px-3 py-2 text-xs text-surface-700-300"]}>
+    <p class={["border-t border-line-division px-3 py-2 text-xs text-surface-700-300"]}>
       {t("help.logo")}
     </p>
   {/if}
@@ -891,7 +891,7 @@
   bind:this={historyBox}
   aria-labelledby="history-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-surface-950-50 bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
   ]}
   onclick={(event) => {
     if (event.target === historyBox) historyBox.close();
@@ -899,7 +899,7 @@
 >
   <div
     class={[
-      "sticky top-0 z-10 flex h-11 items-stretch border-b border-surface-950-50 bg-surface-50-950",
+      "sticky top-0 z-10 flex h-11 items-stretch border-b border-line-structure bg-surface-50-950",
     ]}
   >
     <h2
@@ -913,7 +913,7 @@
       <button
         type="button"
         class={[
-          "border-s border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "border-s border-line-division px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={() => onClearRecent?.()}
       >
@@ -925,7 +925,7 @@
       aria-label={t("close")}
       title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
       ]}
       onclick={() => historyBox?.close()}
     >
@@ -933,8 +933,8 @@
     </button>
   </div>
   {#if myAi.length > 0}
-    <section aria-labelledby="my-ai-title" class={["border-b border-surface-950-50"]}>
-      <div class={["flex h-9 items-stretch border-b border-surface-200-800"]}>
+    <section aria-labelledby="my-ai-title" class={["border-b border-line-structure"]}>
+      <div class={["flex h-9 items-stretch border-b border-line-division"]}>
         <h3
           id="my-ai-title"
           class={["flex flex-1 items-center gap-1.5 px-3 text-xs font-semibold"]}
@@ -944,7 +944,7 @@
         <button
           type="button"
           class={[
-            "border-s border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+            "border-s border-line-division px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
           ]}
           onclick={() => onClearAi?.()}
         >
@@ -994,14 +994,14 @@
   aria-labelledby="sets-title"
   class={[
     // 거를 때마다 높이가 바뀌어 창이 위아래로 뛰지 않게 높이를 고정한다.
-    "m-auto h-[calc(100dvh-2rem)] max-h-[44rem] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-surface-950-50 bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto h-[calc(100dvh-2rem)] max-h-[44rem] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
   ]}
   onclick={(event) => {
     if (event.target === setsBox) setsBox.close();
   }}
 >
   <div class={["sticky top-0 z-10 bg-surface-50-950"]}>
-    <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+    <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
       <h2 id="sets-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
         {t("sets.title")}
       </h2>
@@ -1010,7 +1010,7 @@
         aria-label={t("close")}
         title={t("close")}
         class={[
-          "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={() => setsBox?.close()}
       >
@@ -1036,14 +1036,14 @@
   bind:this={suggestBox}
   aria-labelledby="suggest-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-surface-950-50 bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
   ]}
   onclick={(event) => {
     if (event.target === suggestBox) suggestBox.close();
   }}
   onclose={() => (suggesting = false)}
 >
-  <div class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
+  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
     <h2 id="suggest-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
       {t("suggest.title")}
     </h2>
@@ -1052,7 +1052,7 @@
       aria-label={t("close")}
       title={t("close")}
       class={[
-        "flex w-11 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
       ]}
       onclick={() => suggestBox?.close()}
     >

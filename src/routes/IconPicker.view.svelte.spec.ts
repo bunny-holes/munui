@@ -14,6 +14,8 @@ import { contrastTable, formatTable, layoutTree, platform } from "./text-snapsho
 
 // 작업창 문서(app.html)와 같은 테마.
 document.documentElement.dataset.theme = "meok";
+// 작업창처럼 옅은 색온도의 먹과 강조색을 쓴다(pane/+page.svelte의 data-pane).
+document.body.dataset.pane = "";
 import IconPicker from "./IconPicker.view.svelte";
 
 // 미리보기 주소가 바깥으로 나가지 않게, 세트는 진짜 정의에 SVG 주소만 data URL로 바꾼다.

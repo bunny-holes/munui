@@ -49,10 +49,10 @@
   }
 
   const blank = " ";
-  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
-<form class={["flex flex-col border-b border-surface-950-50"]} onsubmit={submit} oninput={onEdit}>
+<form class={["flex flex-col border-b border-line-structure"]} onsubmit={submit} oninput={onEdit}>
   <label class={["flex flex-col"]}>
     <span class={["sr-only"]}>{t("suggest.body")}</span>
     <textarea
@@ -68,12 +68,12 @@
       ]}
       bind:value={body}></textarea>
   </label>
-  <fieldset class={["grid grid-cols-2 gap-px border-t border-surface-200-800 bg-surface-200-800"]}>
+  <fieldset class={["grid grid-cols-2 gap-px border-t border-line-division bg-line-division"]}>
     <legend class={["sr-only"]}>{t("suggest.visibility")}</legend>
     {#each choices as choice (choice.value)}
       <label
         class={[
-          "relative flex h-9 cursor-pointer items-center justify-center bg-surface-50-950 text-sm has-checked:bg-surface-950-50 has-checked:font-semibold has-checked:text-surface-50-950 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-surface-500",
+          "relative flex h-9 cursor-pointer items-center justify-center bg-surface-50-950 text-sm has-checked:bg-accent-mid has-checked:font-semibold has-checked:text-on-tone has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
         ]}
       >
         <input
@@ -87,12 +87,10 @@
       </label>
     {/each}
   </fieldset>
-  <p
-    class={["border-t border-surface-200-800 px-3 py-1.5 text-xs break-keep text-surface-700-300"]}
-  >
+  <p class={["border-t border-line-division px-3 py-1.5 text-xs break-keep text-surface-700-300"]}>
     {t(hint[visibility])}
   </p>
-  <div class={["flex items-stretch border-t border-surface-950-50"]}>
+  <div class={["flex items-stretch border-t border-line-structure"]}>
     <p
       aria-live="polite"
       class={[
@@ -106,7 +104,7 @@
       type="submit"
       disabled={sending}
       class={[
-        "h-10 shrink-0 bg-surface-950-50 px-5 text-sm font-semibold text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:opacity-50",
+        "h-10 shrink-0 bg-accent px-5 text-sm font-semibold text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
       ]}>{sending ? t("suggest.sending") : t("suggest.send")}</button
     >
   </div>
@@ -116,7 +114,7 @@
   <h3
     id="mine-title"
     class={[
-      "flex items-baseline justify-between gap-2 border-b border-surface-200-800 px-3 py-2 text-xs font-semibold",
+      "flex items-baseline justify-between gap-2 border-b border-line-division px-3 py-2 text-xs font-semibold",
     ]}
   >
     {t("suggest.mine")}
@@ -125,14 +123,14 @@
   {#if items && items.length > 0}
     <ol>
       {#each items as item (item.id)}
-        <li class={["flex flex-col gap-2 border-b border-surface-200-800 px-3 py-3 text-sm"]}>
+        <li class={["flex flex-col gap-2 border-b border-line-division px-3 py-3 text-sm"]}>
           <p dir="auto" class={["break-words whitespace-pre-wrap"]}>{item.body}</p>
           <p class={["text-xs text-surface-700-300"]}>
             {item.visibility === "private" ? t("suggest.private") : t("suggest.public")} ·
             <time datetime={item.createdAt}>{dayOf(item.createdAt)}</time>
           </p>
           {#if item.answer}
-            <div class={["flex flex-col gap-1 border-s-2 border-surface-950-50 ps-3"]}>
+            <div class={["flex flex-col gap-1 border-s-2 border-line-structure ps-3"]}>
               <p class={["text-xs font-semibold"]}>
                 {t("suggest.answer")}{#if item.answeredAt}{" · "}<time datetime={item.answeredAt}
                     >{dayOf(item.answeredAt)}</time
@@ -147,12 +145,12 @@
       {/each}
     </ol>
   {:else if failure}
-    <div role="alert" class={["flex items-stretch border-b border-surface-200-800"]}>
+    <div role="alert" class={["flex items-stretch border-b border-line-division"]}>
       <p class={["flex flex-1 items-center px-3 py-2 text-xs text-error-700-300"]}>{failure}</p>
       <button
         type="button"
         class={[
-          "h-9 shrink-0 border-s border-surface-200-800 px-3 text-xs hover:bg-surface-100-900",
+          "h-9 shrink-0 border-s border-line-division px-3 text-xs hover:bg-accent-hover",
           focusRing,
         ]}
         onclick={onRetry}>{t("retry")}</button

@@ -75,13 +75,13 @@
         : null,
   );
   const cell =
-    "flex w-9 shrink-0 items-center justify-center border-s border-surface-200-800 -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500";
+    "flex w-9 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-ai-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
-<section aria-label={t("aiSketch.label")} class={["border-b border-surface-950-50"]}>
-  <div class={["flex h-9 items-stretch border-b border-surface-200-800"]}>
+<section aria-label={t("aiSketch.label")} class={["border-b border-line-structure"]}>
+  <div class={["flex h-9 items-stretch border-b border-line-division"]}>
     <h2 class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-xs font-semibold"]}>
-      <Glyph name="spark" size="size-4" />
+      <span class={["text-ai"]}><Glyph name="spark" size="size-4" /></span>
       <span class={["truncate"]}>{query}</span>
     </h2>
     {#if count}
@@ -101,10 +101,10 @@
         <label
           title={t(option.label)}
           class={[
-            "relative flex w-9 items-center justify-center border-s border-surface-200-800 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+            "relative flex w-9 items-center justify-center border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
             style === option.value
-              ? "bg-surface-950-50 text-surface-50-950"
-              : "text-surface-600-400 hover:bg-surface-100-900",
+              ? "bg-ai-mid text-on-tone"
+              : "text-surface-600-400 hover:bg-ai-hover",
           ]}
         >
           <input

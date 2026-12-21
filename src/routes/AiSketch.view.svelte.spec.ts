@@ -16,6 +16,8 @@ import AiSketchTile from "./AiSketchTile.view.svelte";
 import IconPicker from "./IconPicker.view.svelte";
 
 document.documentElement.dataset.theme = "meok";
+// 작업창처럼 옅은 색온도의 먹과 강조색을 쓴다(pane/+page.svelte의 data-pane).
+document.body.dataset.pane = "";
 
 const quota = (left: number) => ({ left, limit: 40, costs: { set: 8, sketch: 4, redraw: 1 } });
 const glyph =

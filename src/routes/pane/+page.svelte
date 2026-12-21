@@ -15,7 +15,7 @@
   <title>{t("pane.title")}</title>
 </svelte:head>
 
-<div class={["flex h-dvh flex-col"]}>
+<div data-pane class={["flex h-dvh flex-col bg-surface-50-950"]}>
   {#if !trial}
     <PaneTabs
       {tab}

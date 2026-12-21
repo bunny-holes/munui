@@ -178,10 +178,10 @@
   {:else}
     <ul bind:this={list} class={["-me-px grid", grids[columns]]}>
       {#if lead}
-        <li class={["min-w-0 border-r border-b border-surface-200-800"]}>{@render lead()}</li>
+        <li class={["min-w-0 border-r border-b border-line-hair"]}>{@render lead()}</li>
       {/if}
       {#each icons as icon, index (icon.name)}
-        <li class={["min-w-0 border-r border-b border-surface-200-800"]}>
+        <li class={["min-w-0 border-r border-b border-line-hair"]}>
           <button
             type="button"
             data-cell
@@ -190,12 +190,12 @@
             onkeydown={(event) => onKeydown(event, index)}
             aria-pressed={pressed(icon.name)}
             class={[
-              "relative flex aspect-square w-full flex-col select-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500",
+              "relative flex aspect-square w-full flex-col select-none -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent aria-pressed:focus-visible:outline-on-tone",
               pressed(icon.name)
                 ? colorFixed(icon.name)
-                  ? "bg-surface-100-900 outline-2 outline-surface-950-50"
-                  : "bg-surface-950-50 text-surface-50-950"
-                : "hover:bg-surface-100-900",
+                  ? "bg-accent-low outline-2 outline-accent"
+                  : "bg-accent text-on-tone"
+                : "hover:bg-accent-hover",
             ]}
             onclick={(event) =>
               choose(index, {
