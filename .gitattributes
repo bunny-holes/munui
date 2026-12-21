@@ -1,0 +1,6 @@
+# 윈도우에서 받아도 줄 끝을 LF로 둔다. 포맷 검사(vp fmt)가 LF를 기대한다.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.webm binary
