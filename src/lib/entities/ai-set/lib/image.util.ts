@@ -86,25 +86,45 @@ export function cropSquare(pixels: Pixels, box: SquareBox): Pixels {
   return { data, width: box.size, height: box.size };
 }
 
+/** 가장자리 칸의 색(채널마다 가운데 값). 그림 모델이 "흰 바탕"이라 해도 조금 회색이나 누런 빛이 돈다. */
+function edgeColor(pixels: Pixels): [number, number, number] {
+  const { data, width, height } = pixels;
+  const channels: number[][] = [[], [], []];
+  const add = (x: number, y: number) => {
+    const at = (y * width + x) * 4;
+    for (let channel = 0; channel < 3; channel++) channels[channel].push(data[at + channel]);
+  };
+  for (let x = 0; x < width; x++) {
+    add(x, 0);
+    add(x, height - 1);
+  }
+  for (let y = 0; y < height; y++) {
+    add(0, y);
+    add(width - 1, y);
+  }
+  const middle = (values: number[]) => values.sort((a, b) => a - b)[values.length >> 1];
+  return [middle(channels[0]), middle(channels[1]), middle(channels[2])];
+}
+
 /**
- * 컬러 그림의 흰 바탕을 투명하게 한다. 가장자리에서 시작해 이어진 흰 칸만 지우므로(flood fill) 그림 안의 흰 곳은
- * 남는다. 지운 곳에 닿은 밝은 칸은 밝은 만큼 비쳐 보이게 해 테두리가 하얗게 뜨지 않게 한다.
+ * 컬러 그림의 바탕을 투명하게 한다. 가장자리의 색을 바탕색으로 보고, 가장자리에서 시작해 바탕색과 거의 같은 칸만
+ * 지운다(flood fill). 그래서 그림 안의 흰 곳과 아주 연한 파스텔 면은 남는다. 지운 곳에 닿은 칸은 바탕색에 가까운
+ * 만큼 비쳐 보이게 해 테두리가 하얗게 뜨지 않게 한다. `tolerance`는 채널마다 바탕색과 벌어져도 되는 값이다.
  */
-export function clearBackground(pixels: Pixels, tolerance = 40): Pixels {
+export function clearBackground(pixels: Pixels, tolerance = 10): Pixels {
   const { width, height } = pixels;
   const data = new Uint8ClampedArray(pixels.data);
-  const floor = 255 - tolerance;
-  const whiteish = (at: number) =>
-    data[at] >= floor &&
-    data[at + 1] >= floor &&
-    data[at + 2] >= floor &&
-    Math.max(data[at], data[at + 1], data[at + 2]) -
-      Math.min(data[at], data[at + 1], data[at + 2]) <=
-      24;
+  const [red, green, blue] = edgeColor(pixels);
+  const distance = (at: number) =>
+    Math.max(
+      Math.abs(data[at] - red),
+      Math.abs(data[at + 1] - green),
+      Math.abs(data[at + 2] - blue),
+    );
   const cleared = new Uint8Array(width * height);
   const stack: number[] = [];
   const visit = (index: number) => {
-    if (cleared[index] || !whiteish(index * 4)) return;
+    if (cleared[index] || distance(index * 4) > tolerance) return;
     cleared[index] = 1;
     stack.push(index);
   };
@@ -124,6 +144,8 @@ export function clearBackground(pixels: Pixels, tolerance = 40): Pixels {
     if (index >= width) visit(index - width);
     if (index < width * (height - 1)) visit(index + width);
   }
+  /** 이만큼 벌어지면 다 보인다. 그 사이는 벌어진 만큼 비친다. */
+  const feather = 24;
   for (let index = 0; index < cleared.length; index++) {
     const at = index * 4;
     if (cleared[index]) {
@@ -137,8 +159,8 @@ export function clearBackground(pixels: Pixels, tolerance = 40): Pixels {
       (index >= width && cleared[index - width]) ||
       (index < width * (height - 1) && cleared[index + width]);
     if (!touches) continue;
-    const light = Math.min(data[at], data[at + 1], data[at + 2]);
-    if (light > 200) data[at + 3] = Math.round((data[at + 3] * (255 - light)) / 55);
+    const share = Math.min(1, (distance(at) - tolerance) / feather);
+    data[at + 3] = Math.round(data[at + 3] * share);
   }
   return { data, width, height };
 }

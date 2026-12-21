@@ -29,6 +29,20 @@ describe("clearBackground", () => {
   });
 });
 
+describe("clearBackground의 연한 색", () => {
+  it("흰 바탕에 아주 연한 파스텔 면도 남긴다", () => {
+    // 그림 모델이 그리는 바탕은 아주 조금 회색이다.
+    const pale = picture(40, (x, y) =>
+      x >= 10 && x < 30 && y >= 10 && y < 30 ? [228, 240, 228] : [251, 251, 250],
+    );
+    const cleared = clearBackground(pale);
+    expect(alpha(cleared, 0, 0)).toBe(0);
+    expect(alpha(cleared, 5, 20)).toBe(0);
+    expect(alpha(cleared, 20, 20)).toBe(255);
+    expect(alpha(cleared, 10, 20)).toBeGreaterThan(0);
+  });
+});
+
 describe("inkBox, trimColor", () => {
   it("그림 둘레의 정사각형에 여백을 둔다", () => {
     const box = picture(100, (x, y) => (x >= 40 && x < 60 && y >= 30 && y < 70 ? [0, 0, 0] : null));
