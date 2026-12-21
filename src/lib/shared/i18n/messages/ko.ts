@@ -275,7 +275,7 @@ export default {
   "ai.glyph": "단색 SVG",
   "ai.glyphNote": "색과 배경을 바꿔 넣습니다",
   "ai.color": "컬러 PNG",
-  "ai.colorNote": "파스텔 색 그대로 넣습니다",
+  "ai.colorNote": "그린 색 그대로 넣습니다",
   "ai.glyphShort": "단색",
   "ai.colorShort": "컬러",
   "ai.make": "{count}개 만들기",

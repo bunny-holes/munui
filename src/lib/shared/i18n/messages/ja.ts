@@ -288,7 +288,7 @@ export default {
   "ai.glyph": "単色 SVG",
   "ai.glyphNote": "色と背景を変えて挿入します",
   "ai.color": "カラー PNG",
-  "ai.colorNote": "パステルカラーのまま挿入します",
+  "ai.colorNote": "描いた色のまま挿入します",
   "ai.glyphShort": "単色",
   "ai.colorShort": "カラー",
   "ai.make": "{count}個作成",

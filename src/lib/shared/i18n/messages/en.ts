@@ -290,7 +290,7 @@ export default {
   "ai.glyph": "Mono SVG",
   "ai.glyphNote": "Change color and background when inserting",
   "ai.color": "Color PNG",
-  "ai.colorNote": "Inserted in its pastel colors",
+  "ai.colorNote": "Inserted in its own colors",
   "ai.glyphShort": "Mono",
   "ai.colorShort": "Color",
   "ai.make": "Make {count}",
