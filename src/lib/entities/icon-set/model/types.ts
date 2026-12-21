@@ -112,9 +112,10 @@ export interface IconSetDefinition {
 
 export type BackgroundShape = "none" | "square" | "rounded" | "circle";
 
-/** 슬라이드에 넣을 모양. 색은 `#rrggbb`다. 크기는 고르지 않는다(넣은 뒤 PowerPoint에서 늘린다). */
+/** 슬라이드에 넣을 모양. 색은 `#rrggbb`다. 크기(pt)는 아이콘의 긴 변이고, 없으면 `insertSize`다. */
 export interface IconLook {
   color: string;
   background: BackgroundShape;
   backgroundColor: string;
+  size?: number;
 }

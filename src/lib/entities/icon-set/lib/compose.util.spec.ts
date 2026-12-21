@@ -55,6 +55,13 @@ describe("composeSvg", () => {
     expect(svgSize(composeSvg(material, look()))).toBe(48);
   });
 
+  it("크기를 고르면 긴 변이 그 크기(pt)이고, 배경은 그 둘레로 같은 비율만큼 넓어진다", () => {
+    expect(svgSize(composeSvg(material, { ...look(), size: 96 }))).toBe(96);
+    expect(svgSize(composeSvg(material, { ...look(), size: 24 }))).toBe(24);
+    const framed = composeSvg(material, { ...look(), size: 24, background: "circle" });
+    expect(svgSize(framed)).toBeCloseTo(24 / 0.7, 2);
+  });
+
   it("가로로 긴 그림은 긴 변이 48pt이고 세로는 비율대로 줄어든다", () => {
     const wide =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 50"><path d="M0 0"/></svg>';

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { defaultValues, iconSets } from "#lib/entities/icon-set/index.js";
-import { allSets, IconPickerState, pageSize } from "./icon-picker.svelte.js";
+import { allSets, favoriteSets, IconPickerState, pageSize } from "./icon-picker.svelte.js";
 
 const svg = '<svg viewBox="0 0 24 24"><path d="M0 0h24v24H0z"/></svg>';
 
@@ -8,6 +8,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   // 세트를 고르면 저장소에 남아 다음 시험의 첫 세트가 바뀐다.
   localStorage.removeItem("munui.set");
+  localStorage.removeItem("munui.size");
 });
 
 describe("IconPickerState", () => {
@@ -116,5 +117,78 @@ describe("IconPickerState", () => {
 
     picker.select("broken");
     expect(await picker.composed()).toBeNull();
+  });
+
+  it("즐겨찾기는 전체 세트처럼 `세트/아이콘` 칸을 고르고, 다음에 열 때도 즐겨찾기로 시작한다", () => {
+    const picker = new IconPickerState(iconSets, defaultValues);
+    picker.chooseSet(favoriteSets);
+    expect(picker.scope).toBe("favorites");
+    picker.select("tabler/home");
+    expect(picker.picked).toEqual({ setId: "tabler", name: "home" });
+    picker.restore("lucide", "star", { stroke: 1 });
+    expect(picker.scope).toBe("favorites");
+    expect(picker.selected).toBe("lucide/star");
+    expect(picker.values).toEqual({ stroke: 1 });
+    expect(new IconPickerState(iconSets, defaultValues).scope).toBe("favorites");
+    picker.chooseSet("tabler");
+    expect(picker.scope).toBe("set");
+    expect(picker.selected).toBeNull();
+  });
+
+  it("여러 개 고르면 고른 차례대로 넣을 칸이 되고, 하나만 고르거나 세트를 바꾸면 푼다", () => {
+    const picker = new IconPickerState(iconSets, defaultValues);
+    picker.mark(["home", "search", "add"], "add");
+    expect(picker.selected).toBe("add");
+    expect(picker.pickedAll.map((icon) => icon.name)).toEqual(["home", "search", "add"]);
+    picker.select("menu");
+    expect(picker.marked).toEqual([]);
+    expect(picker.pickedAll).toEqual([{ setId: iconSets[0].id, name: "menu" }]);
+    picker.mark(["home"], "home");
+    expect(picker.marked).toEqual([]);
+    expect(picker.selected).toBe("home");
+    picker.mark(["home", "add"], "home");
+    picker.chooseSet("tabler");
+    expect(picker.marked).toEqual([]);
+    picker.mark(["home", "add"], "home");
+    picker.clear();
+    expect(picker.selected).toBeNull();
+    expect(picker.pickedAll).toEqual([]);
+  });
+
+  it("넣는 크기를 고르면 그 크기로 만들고, 다음에 열 때도 쓴다", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response(svg, { status: 200 })),
+    );
+    const picker = new IconPickerState(iconSets, defaultValues);
+    expect(picker.look.size).toBe(48);
+    picker.setLook({ size: 96 });
+    picker.select("home");
+    expect(await picker.composed()).toContain('width="96"');
+    expect(new IconPickerState(iconSets, defaultValues).look.size).toBe(96);
+    localStorage.setItem("munui.size", "50");
+    expect(new IconPickerState(iconSets, defaultValues).look.size).toBe(48);
+  });
+
+  it("여러 개 넣을 때 칸마다 같은 모양으로 만들고, 다른 세트의 칸은 그 세트 값으로 그린다", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) =>
+        url.includes("broken") ? new Response("", { status: 404 }) : new Response(svg),
+      ),
+    );
+    const picker = new IconPickerState(iconSets, defaultValues);
+    picker.chooseSet(allSets);
+    picker.setLook({ size: 24, color: "#ff0000" });
+    const material = iconSets[0].id;
+    picker.mark([`${material}/home`, "lucide/house", `${material}/broken`], `${material}/home`);
+    const made = await picker.composedAll((setId) =>
+      setId === "lucide" ? { stroke: 1 } : undefined,
+    );
+    expect(made.map((icon) => icon.name)).toEqual(["home", "house", "broken"]);
+    expect(made[0].svg).toContain('width="24"');
+    expect(made[1].svg).toContain('fill="#ff0000"');
+    expect(made[1].values).toMatchObject({ stroke: 1 });
+    expect(made[2].svg).toBeNull();
   });
 });

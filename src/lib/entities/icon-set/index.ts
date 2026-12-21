@@ -27,6 +27,7 @@ export {
 export {
   composeSvg,
   insertSize,
+  insertSizes,
   safeColor,
   svgBox,
   svgDataUrl,

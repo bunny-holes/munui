@@ -65,10 +65,18 @@ function round(n: number): number {
 }
 
 /**
- * 슬라이드에 넣는 크기(pt). SVG라 넣은 뒤 PowerPoint에서 늘려도 깨지지 않으니 하나로 둔다. 다만 늘리면 선도 같이
- * 굵어지므로 두께는 넣기 전에 굵기로 고른다.
+ * 슬라이드에 넣는 기본 크기(pt). SVG라 넣은 뒤 PowerPoint에서 늘려도 깨지지 않는다. 다만 늘리면 선도 같이 굵어지므로
+ * 두께는 넣기 전에 굵기로 고른다.
  */
 export const insertSize = 48;
+
+/** 넣는 크기의 단계(pt). 여러 개를 한 번에 넣어도 같은 단계면 같은 크기로 들어간다. */
+export const insertSizes = [
+  { value: 24, label: "S" },
+  { value: 48, label: "M" },
+  { value: 72, label: "L" },
+  { value: 96, label: "XL" },
+] as const;
 
 /**
  * 세트가 준 SVG에 색과 배경을 입혀 슬라이드에 넣을 SVG 한 장을 만든다. 아이콘은 원래 좌표계 그대로 두어 배경이
@@ -87,10 +95,11 @@ export function composeSvg(raw: string, look: IconLook): string {
     width: icon.width * grow,
     height: icon.height * grow,
   };
-  // 긴 변이 `insertSize`다. 가로로 긴 로고는 높이가 그만큼 줄어 네모 안에 작게 들어가지 않는다.
+  // 긴 변이 고른 크기다. 가로로 긴 로고는 높이가 그만큼 줄어 네모 안에 작게 들어가지 않는다.
+  const size = look.size && look.size > 0 ? look.size : insertSize;
   const long = Math.max(icon.width, icon.height);
-  const width = round((insertSize * box.width) / long);
-  const height = round((insertSize * box.height) / long);
+  const width = round((size * box.width) / long);
+  const height = round((size * box.height) / long);
   return [
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="${round(box.x)} ${round(box.y)} ${round(box.width)} ${round(box.height)}">`,
     backgroundMarkup(look.background, box, background),
