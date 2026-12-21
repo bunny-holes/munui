@@ -203,14 +203,12 @@ function paintOf(value: string): string | null {
 
 /**
  * 창 없이 그린 장면: SVG 그림에서 지금 보이는 도형을 그리는 차례대로 적는다. 줄마다 모양, viewBox 단위의 박스(움직임과
- * 변형을 더한 자리), 칠과 선의 색이다. 글자는 글꼴마다 박스가 달라 내용과 놓인 점(x, y)만 적는다.
+ * 변형을 더한 자리, 소수 한 자리), 칠과 선의 색이다. 글자는 글꼴마다 박스가 달라 내용과 놓인 점(x, y)만 적는다.
  * 숨긴 것(opacity 0, display none)과 <defs> 안의 원본은 뺀다.
  */
 export function sceneList(svg: SVGSVGElement): string {
-  const view = svg.viewBox.baseVal;
-  const frame = svg.getBoundingClientRect();
-  const sx = view.width / frame.width;
-  const sy = view.height / frame.height;
+  // 화면 픽셀이 아니라 그림의 좌표계(viewBox)에서 잰다. 그림이 몇 px로 그려지든 같은 값이 나온다.
+  const toView = svg.getScreenCTM()!.inverse();
   const visible = (el: Element): boolean => {
     for (let node: Element | null = el; node && node !== svg; node = node.parentElement) {
       if (["defs", "symbol"].includes(node.tagName)) return false;
@@ -220,8 +218,9 @@ export function sceneList(svg: SVGSVGElement): string {
     }
     return true;
   };
+  const round = (n: number) => Math.round(n * 10) / 10;
   const lines: string[] = [];
-  for (const el of svg.querySelectorAll("*")) {
+  for (const el of svg.querySelectorAll<SVGGraphicsElement>("*")) {
     if (!shapeTags.has(el.tagName) || !visible(el)) continue;
     const style = getComputedStyle(el);
     const fill = paintOf(style.fill);
@@ -232,12 +231,20 @@ export function sceneList(svg: SVGSVGElement): string {
       lines.push(`text "${text(el)}" @ ${el.getAttribute("x")},${el.getAttribute("y")} ${paint}`);
       continue;
     }
-    const box = el.getBoundingClientRect();
-    const x = Math.round((box.x - frame.x) * sx + view.x);
-    const y = Math.round((box.y - frame.y) * sy + view.y);
-    const w = Math.round(box.width * sx);
-    const h = Math.round(box.height * sy);
-    lines.push(`${el.tagName} @ ${x},${y} ${w}×${h} ${paint}`);
+    // 도형의 박스 네 귀를 움직임과 변형까지 더해 그림 좌표로 옮긴다.
+    const box = el.getBBox();
+    const matrix = toView.multiply(el.getScreenCTM()!);
+    const corners = [
+      [box.x, box.y],
+      [box.x + box.width, box.y],
+      [box.x, box.y + box.height],
+      [box.x + box.width, box.y + box.height],
+    ].map(([x, y]) => new DOMPoint(x, y).matrixTransform(matrix));
+    const xs = corners.map((point) => point.x);
+    const ys = corners.map((point) => point.y);
+    const [x, y] = [Math.min(...xs), Math.min(...ys)];
+    const [w, h] = [Math.max(...xs) - x, Math.max(...ys) - y];
+    lines.push(`${el.tagName} @ ${round(x)},${round(y)} ${round(w)}×${round(h)} ${paint}`);
   }
   return lines.join("\n");
 }

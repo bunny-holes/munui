@@ -18,6 +18,7 @@
     "manifest": "vpx scripts/manifest-windows.ts",
     "ko-terms": "vpx scripts/ko-terms.ts",
     "inert": "vpx scripts/inert.ts",
+    "readme-art": "vpx scripts/readme-art.ts",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vp check --deny-warnings",
     "check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
     "test": "vp test",
