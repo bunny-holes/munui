@@ -46,8 +46,8 @@ function toMine(row: Row): MySuggestion {
   return { ...toSuggestion(row), visibility: row.visibility };
 }
 
-/** 요청의 작업창 열쇠를 저장할 값(SHA-256 16진수)으로. 열쇠가 없거나 모양이 틀리면 null. */
-async function clientOf(request: Request): Promise<string | null> {
+/** 요청의 작업창 열쇠를 저장할 값(SHA-256 16진수)으로. 열쇠가 없거나 모양이 틀리면 null. AI 세트도 쓴다. */
+export async function clientOf(request: Request): Promise<string | null> {
   const key = request.headers.get(clientHeader);
   if (!isClientKey(key)) return null;
   const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
