@@ -237,26 +237,39 @@ vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id 
 
 ### AI 아이콘 만들기
 
-작업창 맨 위의 만들기 탭에서 주제로 아이콘 8개짜리 세트를 Cloudflare Workers AI로 만든다. 가입은 없다.
+Cloudflare Workers AI로 아이콘을 그린다. 가입은 없다. 두 곳에서 쓴다.
 
-- 흐름: 주제 → 글 모델(`@cf/google/gemma-4-26b-a4b-it`, 생각 끔·JSON 스키마)이 그리기 쉬운 사물 이름 8개를 제안
-  → 사용자가 고침 → 단색 SVG나 컬러 PNG를 고름 → 만들기. 주제와 이름은 먼저 `@cf/meta/llama-guard-3-8b`로 거른다. 만들 때
-  글 모델이 이름을 주제 맥락으로 읽어 칸마다 그릴 사물 하나의 영어 묘사와 세트의 팔레트(색 셋)를 준다. 그림은
-  `@cf/black-forest-labs/flux-2-klein-4b`가 512px로 칸마다 그리고(같은 seed, 같은 틀의 프롬프트, 컬러는 같은 팔레트),
-  원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를 직접 쓰게 하면 그림이 형편없어 쓰지 않는다. 모델을
-  고른 근거는 `worker/ai-models.ts` 머리에 있다.
-- 칸 다시 그리기: 만든 작업창은 칸을 골라 다시 그린다(`POST /api/ai/sets/<id>/icons/<n>/redraw`). 칸의 seed를 하나 옮겨
-  그리고, 칸의 판(`tries`)을 올려 그림 주소에 `?v=<판>`을 붙인다.
+- 찾기 탭의 "AI로 그리기": 검색어가 있으면 결과 격자 맨 앞에(맞는 것이 없으면 빈 화면 대신 크게) "AI로 그리기" 칸이
+  선다. 누르면 그 검색어 하나로 안 4개를 seed만 바꿔 동시에 그린다(`POST /api/ai/sketches`). 검색어는 먼저
+  `@cf/meta/llama-guard-3-8b`로 거르고, 같은 때 글 모델(`@cf/google/gemma-4-26b-a4b-it`, 생각 끔·JSON 스키마)이 그릴
+  사물 하나의 영어 묘사로 옮긴다. 답은 NDJSON이라 그림은 끝나는 대로 한 줄씩 오고, 작업창은 전체를 기다리지 않고 칸마다
+  채운다. 단색이 기본이고 판에서 컬러로 바꿔 다시 그린다. 고른 안은 세트 아이콘처럼 색·배경을 입혀 넣거나 복사하고,
+  넣거나 복사한 것은 기록 대화 상자의 "내 AI 아이콘"(이 기기의 저장소, 24개)에 남는다. 이 그림은 서버에 남지 않는다.
+- 만들기 탭의 세트: 주제 하나와 갈래(단색 SVG·컬러 PNG)를 고르고 "만들기"를 한 번 누른다. 글 모델이 한 번에 이름 8개와
+  칸마다 그릴 영어 묘사, 세트의 팔레트(색 셋)를 정하고(안전 검사와 동시에 돈다), 세트를 연 뒤 칸을 넷씩 그린다. 칸은 끝나는
+  대로 보이고 그 전에는 칸마다 진행 표시가 있다. 그림은 `@cf/black-forest-labs/flux-2-klein-4b`가 512px로 그리고(같은
+  seed, 같은 틀의 프롬프트, 컬러는 같은 팔레트), 원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를
+  직접 쓰게 하면 그림이 형편없어 쓰지 않는다. 모델을 고른 근거는 `worker/ai-models.ts` 머리에 있다.
+- 칸 다시 그리기: 만든 작업창은 칸을 골라 그대로 다시 그리거나 이름을 바꿔 다시 그린다
+  (`POST /api/ai/sets/<id>/icons/<n>/redraw`, 몸에 `{ "name": … }`). 이름을 바꾸면 글 모델이 그 이름을 주제 맥락의 영어
+  묘사로 옮긴다. 칸의 seed를 하나 옮겨 그리고, 칸의 판(`tries`)을 올려 그림 주소에 `?v=<판>`을 붙인다.
+- 그림 제공자: 그리기는 `worker/ai-provider.ts`의 `PictureProvider`(프롬프트·seed·크기 → PNG) 뒤에 있다. 지금은 Workers
+  AI 하나이고, 나중에 사용자 자신의 AI(API 키나 로컬 모델)를 붙이면 제공자를 하나 더 만들고 `pictureProviderOf`가 고르게
+  한다.
 - 다듬기는 작업창(브라우저)이 한다. Workers 무료 플랜은 요청마다 CPU 10ms까지인데 512px 그림 하나를 풀어 따는 데만
   10~35ms가 든다. 단색은 imagetracerjs(Unlicense)로 SVG 패스를 따고(Potrace는 GPL이라 쓰지 않는다), 컬러는 가장자리 색과
   이어진 바탕을 지운다. 올라온 SVG는 Worker가 `viewBox`와 `<path d>`만 남겨 다시 쓰고, PNG는 머리(정사각형)를 본다.
 - 넣기: 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 그림(`CoercionType.Image`)으로 넣는다.
 - 공유: 세트는 `/s/<id>`로 누구나 보고, 작업창 만들기 탭의 "공유 주소 붙여 넣기"로 내 AI 세트에 더한다. 공유 페이지에서
   신고하면 `ai_reports`에 남고, 그날 다른 IP 3곳이 신고하면 세트를 내린다(`hidden`).
-- 한도: IP마다 하루(UTC) 5세트와 다시 그리기 20칸, 서비스 전체 하루 `AI_DAILY_SETS`(`wrangler.jsonc`의 `vars`)세트와 그
-  두 배 칸의 다시 그리기. 그림 하나가 약 26 neuron이라 세트 하나는 약 230 neuron이다(무료 하루 10,000). D1 `ai_usage`에 날짜와
-  함께 해시한 IP로만 센다(비밀 값 `IP_HASH_SALT`를 두면 섞는다). 판단은 `worker/ai-quota.ts` 한곳이라 계정별 한도는 거기에
-  더한다. 이름 제안·만들기·신고는 IP마다 1분에 20번(`AI_LIMIT`)이다.
+- 한도는 모두 그림 장수로 센다: 세트 8장, 찾기의 AI로 그리기 4장, 칸 다시 그리기 1장. IP마다 하루(UTC) 40장, 서비스 전체
+  하루 `AI_DAILY_PICTURES`(`wrangler.jsonc`의 `vars`, 280)장이다. 그림 하나가 약 26 neuron이고 글 모델·안전 검사를 더하면
+  장당 약 32 neuron이라 무료 하루 10,000 neuron 안에 들고, 같은 계정을 쓰는 개발·미리 보기 몫을 남긴다(계산은
+  `worker/ai-quota.ts` 머리). 모자라면 한 장도 쓰지 않고 거절한다. D1 `ai_usage.pictures`에 날짜와 함께 해시한 IP로만
+  센다(비밀 값 `IP_HASH_SALT`를 두면 섞는다). 판단은 `worker/ai-quota.ts` 한곳이라 계정별 한도는 거기에 더한다. 만들기·AI로
+  그리기·이름 바꿔 다시 그리기·신고는 IP마다 1분에 20번(`AI_LIMIT`)이다.
+- 개발: `MUNUI_FAKE_AI=1 vp dev`로 띄우면 개발 서버가 Workers AI 대신 가짜(`worker/fake-ai.ts`, 실제 모델과 비슷하게
+  기다리고 seed마다 도형을 그린다)를 써서 계정의 하루 한도를 쓰지 않고 화면 흐름을 본다.
 
 ```sh
 # 신고 보기, 세트 내리기·되돌리기
