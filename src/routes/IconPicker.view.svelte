@@ -363,7 +363,7 @@
   {/if}
 {/snippet}
 
-<div class={["flex h-dvh flex-col bg-surface-50-950 text-surface-950-50"]}>
+<div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   <header class={["border-b border-surface-950-50"]}>
     <div class={["flex h-11 items-stretch"]}>
       <label class={["flex min-w-0 flex-1"]}>

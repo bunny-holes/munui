@@ -1,4 +1,4 @@
-import { svgBox } from "#lib/entities/icon-set/index.js";
+import { insertSize, svgBox } from "#lib/entities/icon-set/index.js";
 
 /**
  * 작업창이 열린 곳. PowerPoint 안이면 넣고, 밖(브라우저)이면 복사만 한다.
@@ -72,6 +72,49 @@ export class OfficeHost {
       this.busy = false;
     }
   };
+
+  /**
+   * 지금 슬라이드의 선택 자리에 PNG(base64, 머리 없이)를 그림으로 넣는다. AI 컬러 세트가 쓴다. 크기(pt)는 아이콘과
+   * 같은 `insertSize`다. 체험 작업창에서는 넣지 않는다(체험 슬라이드는 SVG만 받는다).
+   */
+  insertPng = async (base64: string, size = insertSize): Promise<void> => {
+    if (this.state !== "powerpoint") return;
+    this.busy = true;
+    this.error = null;
+    try {
+      await new Promise<void>((resolve, reject) => {
+        Office.context.document.setSelectedDataAsync(
+          base64,
+          { coercionType: Office.CoercionType.Image, imageWidth: size, imageHeight: size },
+          (result) => {
+            if (result.status === Office.AsyncResultStatus.Succeeded) resolve();
+            else reject(new Error(result.error.message));
+          },
+        );
+      });
+    } catch (error) {
+      this.error = `넣지 못했습니다: ${String(error)}`;
+    } finally {
+      this.busy = false;
+    }
+  };
+
+  /** PNG 그림을 클립보드에 복사한다. 붙여 넣으면 그림으로 들어간다. */
+  copyPng = async (png: Blob): Promise<void> => {
+    this.error = null;
+    try {
+      await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+      this.#copiedNow();
+    } catch (error) {
+      this.error = `복사하지 못했습니다: ${String(error)}`;
+    }
+  };
+
+  #copiedNow(): void {
+    this.copied = true;
+    clearTimeout(this.#copiedTimer);
+    this.#copiedTimer = setTimeout(() => (this.copied = false), COPIED_MS);
+  }
 
   copy = async (svg: string): Promise<void> => {
     this.error = null;
