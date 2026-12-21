@@ -108,9 +108,10 @@ export default {
   "option.weight": "굵기",
 
   // AI 세트의 칸 다시 그리기
-  "aiRedraw.cell": "{name} 다시 그리기",
   "aiRedraw.busy": "다시 그리는 중…",
-  "aiRedraw.left": "오늘 {left}/{limit}칸",
+  "aiRedraw.name": "칸 이름",
+  "aiRedraw.again": "다시 그리기 · {cost}장",
+  "aiRedraw.rename": "이름 바꿔 다시 그리기 · {cost}장",
   "aiRedraw.fail": "칸을 다시 그리지 못했습니다.",
 
   // 건의
@@ -264,13 +265,10 @@ export default {
 
   // AI 아이콘 만들기 탭
   "ai.title": "AI 아이콘 세트 만들기",
-  "ai.quota": "오늘 {left}/{limit}세트 남음",
+  "ai.quota": "오늘 그림 {left}/{limit}장 남음",
   "ai.topic": "주제",
   "ai.topicPlaceholder": "주제 (예: 커피 가게, 캠핑, 회계)",
-  "ai.ideas": "이름 받기",
   "ai.receiving": "받는 중…",
-  "ai.names": "아이콘 이름 {count}개",
-  "ai.name": "{n}번 이름",
   "ai.styleLabel": "그림 갈래",
   "ai.glyph": "단색 SVG",
   "ai.glyphNote": "색과 배경을 바꿔 넣습니다",
@@ -278,10 +276,9 @@ export default {
   "ai.colorNote": "그린 색 그대로 넣습니다",
   "ai.glyphShort": "단색",
   "ai.colorShort": "컬러",
-  "ai.make": "{count}개 만들기",
-  "ai.opening": "여는 중…",
+  "ai.make": "만들기 · {cost}장",
   "ai.notice":
-    "주제와 이름은 Cloudflare Workers AI로 보내고, 만든 세트는 공유 주소를 아는 누구나 봅니다.",
+    "주제는 Cloudflare Workers AI로 보내 이름 8개를 정하고 그립니다. 만든 세트는 공유 주소를 아는 누구나 봅니다.",
   "ai.saved": "내 AI 세트",
   "ai.savedEmpty": "만들었거나 공유 주소로 더한 세트가 여기에 남습니다.",
   "ai.forget": "목록에서 빼기",
@@ -293,7 +290,12 @@ export default {
   "ai.copyLink": "공유 주소 복사",
   "ai.share": "공유",
   "ai.report": "신고",
-  "ai.drawing": "그리는 중입니다. 칸 하나에 몇 초씩 걸립니다.",
+  "ai.drawing": "끝나는 칸부터 보입니다. 칸 하나에 몇 초씩 걸립니다.",
+  "ai.planning": "이름 8개를 정하는 중입니다. 곧 칸마다 그리기 시작합니다.",
+  "ai.doneHint": "마음에 들지 않는 칸은 골라 이름을 바꿔 다시 그립니다.",
+  "ai.notEnough":
+    "오늘 남은 그림이 {left}장이라 세트({cost}장)를 만들 수 없습니다. 내일 다시 와 주세요.",
+  "ai.cellNumber": "{n}번 칸",
   "ai.failedCells": "{count}칸을 그리지 못했습니다.",
   "ai.redraw": "다시 그리기",
   "ai.cellDrawing": "{name} · 그리는 중",
@@ -304,11 +306,30 @@ export default {
   "ai.reported": "신고했습니다. 살펴보겠습니다.",
   "ai.reason": "까닭 (선택)",
   "ai.reportSend": "신고하기",
+  "aiCell.waiting": "준비 중",
+  "aiCell.drawing": "그리는 중",
+  "aiCell.failed": "실패",
+  "aiSketch.tile": "AI로 그리기",
+  "aiSketch.tileFor": "AI로 그리기: {query}",
+  "aiSketch.note": "{count}가지 안 · {cost}장",
+  "aiSketch.noteLeft": "{count}가지 안 · {cost}장 · 오늘 {left}장 남음",
+  "aiSketch.noQuota": "오늘 그릴 수 있는 그림을 다 썼습니다. 내일 다시 와 주세요.",
+  "aiSketch.label": "AI로 그린 안",
+  "aiSketch.title": "AI · {query}",
+  "aiSketch.cell": "{query} · {n}안",
+  "aiSketch.close": "AI 안 닫기",
+  "aiSketch.planning": "그릴 것을 정하는 중…",
+  "aiSketch.drawing": "그리는 중… {done}/{count}",
+  "aiSketch.hint": "누르면 고르고, 두 번 누르면 바로 넣습니다.",
+  "aiSketch.left": "오늘 그림 {left}/{limit}장 남음",
+  "aiSketch.again": "다시 그리기 · {cost}장",
+  "aiSketch.asGlyph": "단색으로 그리기 · {cost}장",
+  "aiSketch.asColor": "컬러로 그리기 · {cost}장",
+  "aiSketch.fail": "AI로 그리지 못했습니다.",
+  "myAi.title": "내 AI 아이콘",
 
   // 만들기 탭이 알리는 실패
-  "ai.fail.ideas": "이름을 받지 못했습니다. 인터넷 연결을 확인하세요.",
-  "ai.fail.names": "이름을 받지 못했습니다.",
-  "ai.fail.quota": "남은 수를 받지 못했습니다.",
+  "ai.fail.quota": "남은 장수를 받지 못했습니다.",
   "ai.fail.create": "세트를 만들지 못했습니다.",
   "ai.fail.open": "세트를 받지 못했습니다.",
   "ai.fail.link": "공유 주소를 읽지 못했습니다. 무늬의 /s/… 주소를 붙여 넣어 주세요.",
@@ -398,13 +419,13 @@ export default {
     "무늬(Munui)는 PowerPoint 작업창에서 아이콘을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기와 AI 아이콘 만들기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 광고와 사용 분석 도구도 쓰지 않습니다.",
   "privacy.documents": "문서와 검색어",
   "privacy.documentsBody":
-    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘을 슬라이드에 넣기만 합니다. 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다.",
+    '무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘을 슬라이드에 넣기만 합니다. 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 다만 찾기 탭에서 "AI로 그리기"를 누르면 그 검색어 하나를 아래 AI 아이콘 만들기처럼 Cloudflare Workers AI로 보냅니다.',
   "privacy.suggestions": "건의하기",
   "privacy.suggestionsBody":
     "{link}로 보낸 내용과 적은 이름(선택), 공개 여부, 보낸 시각을 Cloudflare D1에 저장합니다. 공개 건의는 건의 페이지에서 누구나 보고, 비공개 건의는 운영자와 보낸 작업창에서만 봅니다. 보낸 건의를 다시 보게 하려고 작업창(브라우저)에 무작위 열쇠를 하나 만들어 그 안에 기억해 두고, 서버에는 그 열쇠를 되돌릴 수 없게 바꾼 값(SHA-256)만 건의와 함께 저장합니다. 이 열쇠에는 이름이나 기기 정보가 들어 있지 않습니다. 보낼 때의 IP 주소는 너무 잦은 요청을 막는 데만 쓰고 저장하지 않습니다. 보낸 건의를 지우고 싶으면 건의하기로 알려 주세요.",
   "privacy.ai": "AI 아이콘 만들기",
   "privacy.aiBody":
-    "작업창의 만들기 탭에서 입력한 주제와 아이콘 이름은 Cloudflare Workers AI로 보내 안전 검사와 이름 제안, 그림 그리기에 씁니다. 만든 세트(주제, 이름, 그림)는 Cloudflare D1과 R2에 저장하고, 공유 주소(/s/…)를 아는 사람은 누구나 볼 수 있습니다. 세트를 만든 작업창을 알아보려고 건의하기와 같은 무작위 열쇠의 SHA-256만 함께 저장합니다. 하루에 만들 수 있는 수를 세려고 IP 주소를 날짜와 함께 되돌릴 수 없게 바꾼 값으로만 세고, IP 주소는 저장하지 않으며 센 값도 이틀 뒤에 지웁니다. 공유 세트를 신고하면 신고 까닭(선택)과 같은 방식으로 바꾼 값을 저장합니다. 세트를 지우고 싶으면 건의하기로 공유 주소를 알려 주세요.",
+    '작업창의 만들기 탭에서 입력한 주제와 칸 이름, 찾기 탭에서 "AI로 그리기"를 누른 검색어는 Cloudflare Workers AI로 보내 안전 검사와 이름 정하기, 그림 그리기에 씁니다. 찾기 탭에서 그린 그림은 서버에 저장하지 않고, 넣거나 복사한 것만 작업창(브라우저) 안에 남깁니다. 만든 세트(주제, 이름, 그림)는 Cloudflare D1과 R2에 저장하고, 공유 주소(/s/…)를 아는 사람은 누구나 볼 수 있습니다. 세트를 만든 작업창을 알아보려고 건의하기와 같은 무작위 열쇠의 SHA-256만 함께 저장합니다. 하루에 그릴 수 있는 그림 수를 세려고 IP 주소를 날짜와 함께 되돌릴 수 없게 바꾼 값으로만 세고, IP 주소는 저장하지 않으며 센 값도 이틀 뒤에 지웁니다. 공유 세트를 신고하면 신고 까닭(선택)과 같은 방식으로 바꾼 값을 저장합니다. 세트를 지우고 싶으면 건의하기로 공유 주소를 알려 주세요.',
   "privacy.requests": "외부 서비스에 보내는 요청",
   "privacy.requestsBody":
     "화면과 아이콘을 받을 때 아래 서비스에 요청이 갑니다. 웹 요청이므로 IP 주소와 브라우저 정보, 요청한 파일의 주소가 전달되며, 각 회사의 방침에 따라 처리됩니다.",
@@ -434,18 +455,14 @@ export default {
   "apiError.request_too_long": "요청이 너무 깁니다.",
   "apiError.topic_empty": "주제를 적어 주세요.",
   "apiError.topic_too_long": "주제는 {max}자까지입니다.",
-  "apiError.names_count": "아이콘 이름 {count}개를 적어 주세요.",
   "apiError.name_empty": "비어 있는 이름이 있습니다.",
   "apiError.style_invalid": "단색과 컬러 중 하나를 골라 주세요.",
   "apiError.ai_busy": "AI가 답하지 않습니다. 잠시 뒤에 다시 해 주세요.",
-  "apiError.ai_unsafe": "이 주제나 이름으로는 만들 수 없습니다. 다른 말로 적어 주세요.",
-  "apiError.quota_exceeded": "오늘은 세트를 {limit}개까지 만들 수 있습니다. 내일 다시 와 주세요.",
+  "apiError.ai_unsafe": "이 말로는 그릴 수 없습니다. 다른 말로 적어 주세요.",
+  "apiError.quota_exceeded":
+    "오늘 남은 그림은 {left}장이라 {need}장을 그릴 수 없습니다(하루 {limit}장). 내일 다시 와 주세요.",
   "apiError.service_quota_exceeded":
-    "오늘 무늬 전체에서 만들 수 있는 세트가 다 찼습니다. 내일 다시 와 주세요.",
-  "apiError.redraw_quota_exceeded":
-    "오늘은 칸을 {limit}번까지 다시 그릴 수 있습니다. 내일 다시 와 주세요.",
-  "apiError.service_redraw_quota_exceeded":
-    "오늘 무늬 전체에서 다시 그릴 수 있는 칸이 다 찼습니다. 내일 다시 와 주세요.",
+    "오늘 무늬 전체에서 그릴 수 있는 그림이 다 찼습니다. 내일 다시 와 주세요.",
   "apiError.set_not_saved": "세트를 저장하지 못했습니다.",
   "apiError.set_not_found": "없는 세트입니다.",
   "apiError.set_hidden": "신고가 쌓여 내린 세트입니다.",

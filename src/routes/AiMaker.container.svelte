@@ -1,4 +1,4 @@
-<!-- @component 만들기 탭 배선: AiMaker 상태(Workers AI 세트)를 AiMaker 화면에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 PNG 그림으로 넣는다. -->
+<!-- @component 만들기 탭 배선: AiMaker 상태(주제 하나로 만드는 Workers AI 세트)를 AiMaker 화면에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 PNG 그림으로 넣는다. -->
 <script lang="ts">
   import { onMount } from "svelte";
   import { base64Of } from "#lib/entities/ai-set/index.js";
@@ -79,9 +79,9 @@
 
 <AiMakerView
   topic={maker.topic}
-  names={maker.names}
   style={maker.style}
   quota={maker.quota}
+  costs={maker.costs}
   busy={maker.busy}
   error={maker.error}
   saved={maker.saved}
@@ -102,9 +102,7 @@
   insertError={office.error}
   copied={office.copied}
   onTopic={(topic) => (maker.topic = topic)}
-  onName={maker.setName}
   onStyle={(style) => (maker.style = style)}
-  onSuggest={maker.suggest}
   onMake={maker.make}
   onOpen={maker.open}
   onForget={maker.forget}

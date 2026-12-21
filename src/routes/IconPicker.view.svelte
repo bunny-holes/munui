@@ -1,4 +1,4 @@
-<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 아래에 색·굵기·배경·스타일·채움). 목록이 오기 전에는 격자 자리에 안내만 둔다. -->
+<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 아래에 색·굵기·배경·스타일·채움). 목록이 오기 전에는 격자 자리에 안내만 둔다. 검색어가 있으면 격자 맨 앞(맞는 것이 없으면 크게)에 "AI로 그리기" 칸이 서고, 그린 안은 격자 위 판에 보인다. -->
 <script lang="ts">
   import { version } from "$app/env";
   import { untrack, type Snippet } from "svelte";
@@ -82,6 +82,16 @@
     onInsert: () => void;
     onCopy: () => void;
     onRetry: () => void;
+    /** "AI로 그리기" 칸. 인자가 true면 넓게(맞는 아이콘이 없을 때) 그린다. 없으면 칸을 두지 않는다(체험 작업창). */
+    aiTile?: Snippet<[big: boolean]>;
+    /** AI로 그린 안의 판. 격자 위에 둔다. */
+    aiPanel?: Snippet;
+    /** AI 그림을 골랐으면 그 이름과 제 색인지. 넣기 판이 세트 설정 없이 그것을 보인다. */
+    aiPicked?: { name: string; fixedColor: boolean } | null;
+    /** 내 AI 아이콘(넣거나 복사한 AI 그림). 기록 대화 상자 위쪽에 보인다. */
+    myAi?: { key: string; name: string; url: string; fixedColor: boolean }[];
+    onRestoreAi?: (key: string) => void;
+    onClearAi?: () => void;
   };
 
   let {
@@ -122,7 +132,23 @@
     recent = [],
     onRestore,
     onClearRecent,
+    aiTile,
+    aiPanel,
+    aiPicked = null,
+    myAi = [],
+    onRestoreAi,
+    onClearAi,
   }: Props = $props();
+
+  /** 검색어가 있으면 "AI로 그리기" 칸을 둔다. */
+  const askAi = $derived(Boolean(aiTile) && query.trim() !== "");
+  const myAiKeys = $derived(
+    myAi.map((item) => ({ name: item.key, tags: [], category: "", popularity: 0 })),
+  );
+  function restoreAi(key: string): void {
+    onRestoreAi?.(key);
+    historyBox?.close();
+  }
 
   const everywhere = $derived(scope === "all");
 
@@ -323,7 +349,7 @@
       />
     </label>
   </div>
-  {#if settingOptions.length > 0}
+  {#if settingOptions.length > 0 && !aiPicked}
     <div
       class={[
         "grid gap-px border-t border-surface-200-800 bg-surface-200-800 *:bg-surface-50-950",
@@ -461,12 +487,16 @@
   </header>
 
   <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+    {@render aiPanel?.()}
     {#if catalog && nothingHere}
       {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}
       <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
         <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
           {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
         </p>
+        {#if askAi}
+          <div class={["py-3"]}>{@render aiTile?.(true)}</div>
+        {/if}
         {#if !elsewhere}
           <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
             {t("elsewhere.searching")}
@@ -523,6 +553,11 @@
         <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
           {t("loading.index")}
         </p>
+      {:else if results.length === 0 && askAi}
+        <p class={["px-3 pt-8 pb-3 text-center text-sm text-surface-700-300"]}>
+          {t("grid.empty")}
+        </p>
+        {@render aiTile?.(true)}
       {:else}
         <IconGrid
           icons={results.slice(0, limit)}
@@ -535,6 +570,7 @@
           {onMore}
           fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
           label={crossLabel}
+          lead={askAi ? aiLead : undefined}
         />
       {/if}
     {:else if catalog}
@@ -548,6 +584,7 @@
         {onPick}
         {onMore}
         fixedColor={set.fixedColor ?? false}
+        lead={askAi ? aiLead : undefined}
       />
     {:else if failure}
       <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
@@ -569,10 +606,10 @@
   </main>
 
   <InsertPanel
-    name={selected && everywhere ? crossLabel(selected) : selected}
+    name={aiPicked ? aiPicked.name : selected && everywhere ? crossLabel(selected) : selected}
     {preview}
     {look}
-    options={panelOptions}
+    options={aiPicked ? [] : panelOptions}
     {values}
     {onOption}
     {canInsert}
@@ -582,10 +619,15 @@
     {onLook}
     {onInsert}
     {onCopy}
-    fixedColor={set.fixedColor ?? false}
-    settings={lookSettings}
+    fixedColor={aiPicked ? aiPicked.fixedColor : (set.fixedColor ?? false)}
+    settings={aiPicked?.fixedColor ? undefined : lookSettings}
+    copyLabel={aiPicked?.fixedColor ? t("ai.copyPng") : undefined}
   />
 </div>
+
+{#snippet aiLead()}
+  {@render aiTile?.(false)}
+{/snippet}
 
 <dialog
   bind:this={help}
@@ -726,6 +768,39 @@
       <Glyph name="close" />
     </button>
   </div>
+  {#if myAi.length > 0}
+    <section aria-labelledby="my-ai-title" class={["border-b border-surface-950-50"]}>
+      <div class={["flex h-9 items-stretch border-b border-surface-200-800"]}>
+        <h3
+          id="my-ai-title"
+          class={["flex flex-1 items-center gap-1.5 px-3 text-xs font-semibold"]}
+        >
+          <Glyph name="spark" />{t("myAi.title")}
+        </h3>
+        <button
+          type="button"
+          class={[
+            "border-s border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          ]}
+          onclick={() => onClearAi?.()}
+        >
+          {t("history.clear")}
+        </button>
+      </div>
+      <IconGrid
+        icons={myAiKeys}
+        total={myAiKeys.length}
+        selected={null}
+        columns={3}
+        previewUrl={(key) => myAi.find((item) => item.key === key)?.url ?? ""}
+        onSelect={restoreAi}
+        onPick={restoreAi}
+        onMore={() => {}}
+        fixedColor={(key) => myAi.find((item) => item.key === key)?.fixedColor ?? false}
+        label={(key) => myAi.find((item) => item.key === key)?.name ?? key}
+      />
+    </section>
+  {/if}
   {#if recent.length === 0}
     <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
       {t("history.empty")}

@@ -27,9 +27,9 @@ const aiSet: AiSet = {
 function maker() {
   return render(AiMakerView, {
     topic: "",
-    names: Array(8).fill(""),
     style: "glyph",
-    quota: { left: 3, limit: 5, redrawLeft: 20, redrawLimit: 20 },
+    quota: { left: 3, limit: 40, costs: { set: 8, sketch: 4, redraw: 1 } },
+    costs: { set: 8, sketch: 4, redraw: 1 },
     busy: null,
     error: null,
     saved: [],
@@ -50,9 +50,7 @@ function maker() {
     insertError: null,
     copied: false,
     onTopic: vi.fn(),
-    onName: vi.fn(),
     onStyle: vi.fn(),
-    onSuggest: vi.fn(),
     onMake: vi.fn(),
     onOpen: vi.fn(),
     onForget: vi.fn(),
@@ -80,19 +78,23 @@ describe("AI 만들기와 작업창 탭", () => {
     await expect
       .element(page.getByRole("heading", { name: "AI 아이콘 세트 만들기" }))
       .toBeVisible();
-    await expect.element(page.getByText("오늘 3/5세트 남음")).toBeVisible();
-    await expect.element(page.getByRole("button", { name: "8개 만들기" })).toBeInTheDocument();
+    await expect.element(page.getByText("오늘 그림 3/40장 남음")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "만들기 · 8장" })).toBeInTheDocument();
+    // 남은 장수가 세트 하나에 모자라면 그렇다고 알린다.
+    await expect.element(page.getByText(/오늘 남은 그림이 3장이라/)).toBeVisible();
   });
 
   it("영어로 바꾸면 폼과 남은 수가 영어다", async () => {
     await setLocale("en-US");
     await maker();
     await expect.element(page.getByRole("heading", { name: "Make an AI icon set" })).toBeVisible();
-    await expect.element(page.getByText("3/5 sets left today")).toBeVisible();
+    await expect.element(page.getByText("3/40 pictures left today")).toBeVisible();
     await expect
       .element(page.getByPlaceholder("Topic (e.g. coffee shop, camping, accounting)"))
       .toBeVisible();
-    await expect.element(page.getByRole("button", { name: "Make 8" })).toBeInTheDocument();
+    await expect
+      .element(page.getByRole("button", { name: "Make · 8 pictures" }))
+      .toBeInTheDocument();
     await expect.element(page.getByRole("radiogroup", { name: "Image style" })).toBeVisible();
   });
 
@@ -176,9 +178,9 @@ describe("Worker 오류 코드", () => {
   const quota = () =>
     Response.json(
       {
-        error: "오늘은 세트를 5개까지 만들 수 있습니다. 내일 다시 와 주세요.",
+        error: "오늘 남은 그림은 2장이라 8장을 그릴 수 없습니다(하루 40장). 내일 다시 와 주세요.",
         code: "quota_exceeded",
-        params: { limit: 5 },
+        params: { limit: 40, left: 2, need: 8 },
       },
       { status: 429 },
     );
@@ -188,15 +190,15 @@ describe("Worker 오류 코드", () => {
     expect(error).toBeInstanceOf(ApiError);
     expect(error.code).toBe("quota_exceeded");
     expect(tError(error, "ai.fail.create")).toBe(
-      "오늘은 세트를 5개까지 만들 수 있습니다. 내일 다시 와 주세요.",
+      "오늘 남은 그림은 2장이라 8장을 그릴 수 없습니다(하루 40장). 내일 다시 와 주세요.",
     );
     await setLocale("en");
     expect(tError(error, "ai.fail.create")).toBe(
-      "You can make up to 5 sets a day. Please come back tomorrow.",
+      "You have 2 pictures left today, but this needs 8 (daily limit 40). Please come back tomorrow.",
     );
     await setLocale("ja");
     expect(tError(error, "ai.fail.create")).toBe(
-      "今日作成できるセットは5個までです。明日またお越しください。",
+      "今日の残りは2枚のため、8枚は描けません（1日40枚まで）。明日またお越しください。",
     );
   });
 

@@ -1,5 +1,6 @@
 <!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르면 바로 넣는다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮긴다. 칸이 크면 이름도 보인다. 더 있으면 끝에 닿기 전에 다음 묶음을 저절로 받는다(무한 스크롤). -->
 <script lang="ts">
+  import type { Snippet } from "svelte";
   import type { IconEntry } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
 
@@ -20,6 +21,8 @@
     fixedColor?: boolean | ((name: string) => boolean);
     /** 칸에 보이는 이름. 전체 세트에서는 `세트/아이콘` 대신 "아이콘 · 세트"를 보인다. */
     label?: (name: string) => string;
+    /** 격자 맨 앞에 서는 칸(찾기의 "AI로 그리기"). 화살표 옮기기에는 들지 않는다. */
+    lead?: Snippet;
   };
 
   let {
@@ -33,6 +36,7 @@
     onMore,
     fixedColor = false,
     label = (name) => name,
+    lead,
   }: Props = $props();
 
   const colorFixed = (name: string) =>
@@ -91,7 +95,7 @@
     event.preventDefault();
     const next = Math.min(Math.max(move(active), 0), icons.length - 1);
     cursor = next;
-    list?.querySelectorAll("button")[next]?.focus();
+    list?.querySelectorAll<HTMLButtonElement>("button[data-cell]")[next]?.focus();
   }
   const named = $derived(columns <= 3);
 </script>
@@ -101,10 +105,14 @@
     <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>{t("grid.empty")}</p>
   {:else}
     <ul bind:this={list} class={["-me-px grid", grids[columns]]}>
+      {#if lead}
+        <li class={["min-w-0 border-r border-b border-surface-200-800"]}>{@render lead()}</li>
+      {/if}
       {#each icons as icon, index (icon.name)}
         <li class={["min-w-0 border-r border-b border-surface-200-800"]}>
           <button
             type="button"
+            data-cell
             title={label(icon.name)}
             tabindex={index === active ? 0 : -1}
             onkeydown={onKeydown}

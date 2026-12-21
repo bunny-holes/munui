@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vite-plus/test";
-import { aiSetIdOf, checkAiDraft, checkTopic, cleanGlyphSvg, pngSize } from "./ai-set.util.js";
-
-const names = ["컵", "원두", "주전자", "빵", "케이크", "메뉴판", "영수증", "간판"];
+import {
+  aiSetIdOf,
+  checkAiDraft,
+  checkName,
+  checkTopic,
+  cleanGlyphSvg,
+  pngSize,
+} from "./ai-set.util.js";
 
 describe("checkTopic, checkAiDraft", () => {
   it("공백을 다듬고 한도를 본다", () => {
@@ -15,21 +20,25 @@ describe("checkTopic, checkAiDraft", () => {
     });
   });
 
-  it("이름 8개와 갈래를 받는다", () => {
-    const draft = checkAiDraft({
-      topic: "커피",
-      names: names.map((name) => ` ${name} `),
-      style: "color",
-    });
-    expect(draft).toEqual({ ok: true, value: { topic: "커피", names, style: "color" } });
-    expect(checkAiDraft({ topic: "커피", names: names.slice(1), style: "glyph" })).toMatchObject({
+  it("만들기는 주제와 갈래만 받는다(이름은 Worker가 정한다)", () => {
+    const draft = checkAiDraft({ topic: " 커피 ", names: ["무시"], style: "color" });
+    expect(draft).toEqual({ ok: true, value: { topic: "커피", style: "color" } });
+    expect(checkAiDraft({ topic: "커피", style: "photo" })).toMatchObject({
       ok: false,
+      code: "style_invalid",
     });
-    expect(
-      checkAiDraft({ topic: "커피", names: [...names.slice(1), " "], style: "glyph" }),
-    ).toEqual({ ok: false, error: "비어 있는 이름이 있습니다.", code: "name_empty" });
-    expect(checkAiDraft({ topic: "커피", names, style: "photo" })).toMatchObject({ ok: false });
+    expect(checkAiDraft({ topic: " ", style: "glyph" })).toMatchObject({ code: "topic_empty" });
     expect(checkAiDraft(null)).toMatchObject({ ok: false });
+  });
+
+  it("칸 이름 하나를 다듬고 한도를 본다", () => {
+    expect(checkName("  텀블러   컵 ")).toEqual({ ok: true, value: "텀블러 컵" });
+    expect(checkName(" ")).toEqual({
+      ok: false,
+      error: "비어 있는 이름이 있습니다.",
+      code: "name_empty",
+    });
+    expect(checkName("가".repeat(25))).toMatchObject({ ok: false, code: "name_too_long" });
   });
 });
 

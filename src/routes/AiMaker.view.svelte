@@ -1,21 +1,23 @@
-<!-- @component 만들기 탭: 주제를 적어 이름 8개를 제안받아 고치고, 갈래(단색 SVG·컬러 PNG)를 골라 Workers AI로 세트를 만든다. 만든 세트는 격자에 칸마다 그려지는 대로 보이고, 아래 넣기 판으로 넣거나 복사한다. 기억하는 세트와 공유 주소로 더하기도 여기 있다. -->
+<!-- @component 만들기 탭: 주제 하나와 갈래(단색 SVG·컬러 PNG)를 고르고 "만들기"를 한 번 누르면 Workers AI가 이름 8개를 정하고 칸을 그린다. 칸은 끝나는 대로 하나씩 보이고 그 전에는 칸마다 진행 표시를 둔다. 마음에 들지 않는 칸은 골라 이름을 바꿔 다시 그린다. 아래 넣기 판으로 넣거나 복사한다. 기억하는 세트와 공유 주소로 더하기도 여기 있다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
   import type { AiQuota, AiSet, AiStyle, SavedAiSet } from "#lib/entities/ai-set/index.js";
-  import { aiLimits, aiSetSize } from "#lib/entities/ai-set/index.js";
+  import { aiLimits } from "#lib/entities/ai-set/index.js";
   import type { BackgroundShape, IconLook } from "#lib/entities/icon-set/index.js";
   import { t, type MessageKey } from "#lib/shared/i18n/index.js";
+  import AiCells from "./AiCells.view.svelte";
   import type { AiCell } from "./ai-maker.svelte.js";
   import Glyph from "./Glyph.view.svelte";
-  import IconGrid from "./IconGrid.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
 
   type Props = {
     topic: string;
-    names: string[];
     style: AiStyle;
     quota: AiQuota | null;
-    busy: "ideas" | "create" | "open" | null;
+    /** 일마다 쓰는 그림 장수. */
+    costs: AiQuota["costs"];
+    /** 기다리는 일: 세트 만들기(이름 정하기), 공유 세트 받기. */
+    busy: "create" | "open" | null;
     error: string | null;
     saved: SavedAiSet[];
     current: AiSet | null;
@@ -38,9 +40,7 @@
     insertError: string | null;
     copied: boolean;
     onTopic: (topic: string) => void;
-    onName: (index: number, name: string) => void;
     onStyle: (style: AiStyle) => void;
-    onSuggest: () => void;
     onMake: () => void;
     onOpen: (id: string) => void;
     onForget: (id: string) => void;
@@ -49,7 +49,8 @@
     onSelect: (index: number) => void;
     onPick: (index: number) => void;
     onRetry: () => void;
-    onRedraw: (index: number) => void;
+    /** 칸을 다시 그린다. 이름이 칸 이름과 다르면 이름을 바꿔 그린다. */
+    onRedraw: (index: number, name: string) => void;
     onReport: (reason: string) => void;
     onCopyLink: () => void;
     onLook: (change: Partial<IconLook>) => void;
@@ -59,9 +60,9 @@
 
   let {
     topic,
-    names,
     style,
     quota,
+    costs,
     busy,
     error,
     saved,
@@ -82,9 +83,7 @@
     insertError,
     copied,
     onTopic,
-    onName,
     onStyle,
-    onSuggest,
     onMake,
     onOpen,
     onForget,
@@ -118,19 +117,19 @@
   let reportBox: HTMLDialogElement | undefined = $state();
   let reportReason = $state("");
 
-  const cellKeys = $derived(
-    cells.map((_, index) => ({ name: String(index), tags: [], category: "", popularity: 0 })),
-  );
-  const cellLabel = (key: string) => {
-    const index = Number(key);
-    const name = current?.names[index] ?? key;
-    const cell = cells[index];
-    if (cell?.state === "drawing") return t("ai.cellDrawing", { name });
-    if (cell?.state === "waiting") return t("ai.cellWaiting", { name });
-    if (cell?.state === "failed") return t("ai.cellFailed", { name });
-    return name;
-  };
+  /** 칸 이름. 이름을 정하기 전에는 몇 번째 칸인지만 보인다. */
+  const cellLabel = (index: number) =>
+    current?.names[index] ?? t("ai.cellNumber", { n: index + 1 });
   const failed = $derived(cells.filter((cell) => cell.state === "failed"));
+  /** 고른 칸의 새 이름. 칸을 바꾸면 그 칸 이름으로 돌아간다. */
+  let rename = $derived(selected === null ? "" : (current?.names[selected] ?? ""));
+  const renamed = $derived(
+    selected !== null &&
+      rename.trim() !== "" &&
+      rename.trim().replace(/\s+/g, " ") !== current?.names[selected],
+  );
+  /** 세트 화면: 연 세트가 있거나, 만들기를 눌러 이름을 정하는 중. */
+  const showing = $derived(current !== null || busy === "create");
   const styleTitle = (value: AiStyle) => t(value === "glyph" ? "ai.glyphShort" : "ai.colorShort");
   const field =
     "h-10 w-full border-0 bg-surface-50-950 px-3 text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50";
@@ -180,7 +179,7 @@
 {/snippet}
 
 <div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
-  {#if current}
+  {#if showing}
     <header class={["flex h-11 items-stretch border-b border-surface-950-50"]}>
       <button
         type="button"
@@ -194,22 +193,24 @@
         <Glyph name="close" />
       </button>
       <h2 class={["flex min-w-0 flex-1 items-center gap-2 px-3 text-sm font-semibold"]}>
-        <span class={["truncate"]}>{current.topic}</span>
+        <span class={["truncate"]}>{current?.topic ?? topic}</span>
         <span class={["shrink-0 text-xs font-normal text-surface-700-300"]}
-          >{styleTitle(current.style)} · {done}/{cells.length}</span
+          >{styleTitle(current?.style ?? style)} · {done}/{cells.length}</span
         >
       </h2>
-      <button
-        type="button"
-        title={t("ai.copyLink")}
-        class={[
-          "shrink-0 border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
-        ]}
-        onclick={onCopyLink}
-      >
-        {linkCopied ? t("insert.copied") : t("ai.share")}
-      </button>
-      {#if !current.mine}
+      {#if current}
+        <button
+          type="button"
+          title={t("ai.copyLink")}
+          class={[
+            "shrink-0 border-l border-surface-200-800 px-3 text-xs -outline-offset-2 hover:bg-surface-100-900 focus-visible:outline-2 focus-visible:outline-surface-500",
+          ]}
+          onclick={onCopyLink}
+        >
+          {linkCopied ? t("insert.copied") : t("ai.share")}
+        </button>
+      {/if}
+      {#if current && !current.mine}
         <button
           type="button"
           aria-haspopup="dialog"
@@ -224,45 +225,64 @@
     </header>
 
     <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
-      <IconGrid
-        icons={cellKeys}
-        total={cellKeys.length}
-        selected={selected === null ? null : String(selected)}
-        columns={2}
-        previewUrl={(key) => cellUrl(Number(key))}
-        onSelect={(key) => onSelect(Number(key))}
-        onPick={(key) => onPick(Number(key))}
-        onMore={() => {}}
-        fixedColor={current.style === "color"}
-        label={cellLabel}
-      />
-      {#if current.mine && selected !== null}
-        <div class={["flex h-10 items-stretch border-y border-surface-200-800"]}>
+      <section aria-label={t("grid.label")}>
+        <AiCells
+          {cells}
+          label={cellLabel}
+          {selected}
+          columns={2}
+          {cellUrl}
+          fixedColor={(current?.style ?? style) === "color"}
+          {onSelect}
+          {onPick}
+          selectFailed={current?.mine === true}
+        />
+      </section>
+      {#if current?.mine && selected !== null}
+        <form
+          class={[
+            // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
+            "sticky bottom-0 z-10 flex h-10 items-stretch border-y border-surface-200-800 bg-surface-50-950",
+          ]}
+          onsubmit={(event) => {
+            event.preventDefault();
+            if (selected !== null && canRedraw) onRedraw(selected, rename);
+          }}
+        >
+          <label class={["min-w-0 flex-1"]}>
+            <span class={["sr-only"]}>{t("aiRedraw.name")}</span>
+            <input
+              class={[field, "h-full text-xs"]}
+              maxlength={aiLimits.name}
+              bind:value={rename}
+            />
+          </label>
           <button
-            type="button"
-            class={[button, "min-w-0 flex-1 justify-start hover:bg-surface-100-900"]}
+            type="submit"
+            class={[
+              button,
+              "h-full shrink-0 border-l border-surface-200-800 text-xs hover:bg-surface-100-900",
+            ]}
             disabled={!canRedraw}
-            onclick={() => selected !== null && onRedraw(selected)}
           >
-            <span class={["truncate"]}
-              >{redrawing === selected
-                ? t("aiRedraw.busy")
-                : t("aiRedraw.cell", { name: current.names[selected] })}</span
-            >
+            {redrawing === selected
+              ? t("aiRedraw.busy")
+              : renamed
+                ? t("aiRedraw.rename", { cost: costs.redraw })
+                : t("aiRedraw.again", { cost: costs.redraw })}
           </button>
-          {#if quota}
-            <span
-              class={[
-                "flex shrink-0 items-center border-l border-surface-200-800 px-3 text-xs text-surface-700-300 tabular-nums",
-              ]}>{t("aiRedraw.left", { left: quota.redrawLeft, limit: quota.redrawLimit })}</span
-            >
-          {/if}
-        </div>
+        </form>
       {/if}
-      {#if done < cells.length && failed.length === 0 && redrawing === null}
+      {#if busy === "create"}
+        <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
+          {t("ai.planning")}
+        </p>
+      {:else if done < cells.length && failed.length === 0 && redrawing === null}
         <p role="status" class={["px-3 py-2 text-xs text-surface-700-300"]}>
           {t("ai.drawing")}
         </p>
+      {:else if current?.mine && done === cells.length && selected === null}
+        <p class={["px-3 py-2 text-xs text-surface-700-300"]}>{t("ai.doneHint")}</p>
       {/if}
       {#if failed.length > 0}
         <div role="alert" class={["flex items-center justify-between gap-2 px-3 py-2 text-xs"]}>
@@ -270,7 +290,7 @@
             {t("ai.failedCells", { count: failed.length })}
             {failed[0].state === "failed" ? failed[0].error : ""}
           </span>
-          {#if current.mine}
+          {#if current?.mine}
             <button
               type="button"
               class={[button, "h-8 shrink-0 bg-surface-950-50 text-surface-50-950"]}
@@ -285,7 +305,7 @@
     </main>
 
     <InsertPanel
-      name={selected === null ? null : current.names[selected]}
+      name={selected === null || !current ? null : current.names[selected]}
       {preview}
       {look}
       options={[]}
@@ -298,9 +318,9 @@
       {onLook}
       {onInsert}
       {onCopy}
-      fixedColor={current.style === "color"}
-      copyLabel={current.style === "color" ? t("ai.copyPng") : t("insert.copy")}
-      settings={current.style === "glyph" ? lookSettings : undefined}
+      fixedColor={(current?.style ?? style) === "color"}
+      copyLabel={(current?.style ?? style) === "color" ? t("ai.copyPng") : t("insert.copy")}
+      settings={(current?.style ?? style) === "glyph" ? lookSettings : undefined}
     />
   {:else}
     <header class={["flex h-11 items-center justify-between border-b border-surface-950-50 px-3"]}>
@@ -317,84 +337,61 @@
         class={["flex flex-col"]}
         onsubmit={(event) => {
           event.preventDefault();
-          onSuggest();
+          onMake();
         }}
       >
-        <div class={["flex border-b border-surface-200-800"]}>
-          <label class={["min-w-0 flex-1"]}>
-            <span class={["sr-only"]}>{t("ai.topic")}</span>
-            <input
-              class={[field]}
-              placeholder={t("ai.topicPlaceholder")}
-              maxlength={aiLimits.topic}
-              value={topic}
-              oninput={(event) => onTopic(event.currentTarget.value)}
-            />
-          </label>
-          <button
-            type="submit"
-            class={[button, "shrink-0 border-l border-surface-200-800 hover:bg-surface-100-900"]}
-            disabled={!topic.trim() || busy !== null}
-          >
-            {busy === "ideas" ? t("ai.receiving") : t("ai.ideas")}
-          </button>
+        <label class={["flex border-b border-surface-200-800"]}>
+          <span class={["sr-only"]}>{t("ai.topic")}</span>
+          <input
+            class={[field]}
+            placeholder={t("ai.topicPlaceholder")}
+            maxlength={aiLimits.topic}
+            value={topic}
+            oninput={(event) => onTopic(event.currentTarget.value)}
+          />
+        </label>
+
+        <div
+          role="radiogroup"
+          aria-label={t("ai.styleLabel")}
+          class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
+        >
+          {#each styles as option (option.value)}
+            <label
+              class={[
+                "relative flex cursor-pointer flex-col gap-0.5 px-3 py-2 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
+                style === option.value
+                  ? "bg-surface-950-50 text-surface-50-950"
+                  : "bg-surface-50-950 hover:bg-surface-100-900",
+              ]}
+            >
+              <input
+                type="radio"
+                name="ai-style"
+                class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
+                value={option.value}
+                checked={style === option.value}
+                onchange={() => onStyle(option.value)}
+              />
+              <span class={["text-sm font-semibold"]}>{t(option.label)}</span>
+              <span class={["text-xs opacity-75"]}>{t(option.note)}</span>
+            </label>
+          {/each}
         </div>
+
+        <button
+          type="submit"
+          class={[button, "w-full bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200"]}
+          disabled={!canMake}
+        >
+          {t("ai.make", { cost: costs.set })}
+        </button>
       </form>
-
-      <fieldset
-        class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
-      >
-        <legend class={["sr-only"]}>{t("ai.names", { count: aiSetSize })}</legend>
-        {#each names as name, index (index)}
-          <label class={["flex bg-surface-50-950"]}>
-            <span class={["sr-only"]}>{t("ai.name", { n: index + 1 })}</span>
-            <input
-              class={[field, "h-9 text-xs"]}
-              placeholder={t("ai.name", { n: index + 1 })}
-              maxlength={aiLimits.name}
-              value={name}
-              oninput={(event) => onName(index, event.currentTarget.value)}
-            />
-          </label>
-        {/each}
-      </fieldset>
-
-      <div
-        role="radiogroup"
-        aria-label={t("ai.styleLabel")}
-        class={["grid grid-cols-2 gap-px border-b border-surface-200-800 bg-surface-200-800"]}
-      >
-        {#each styles as option (option.value)}
-          <label
-            class={[
-              "relative flex cursor-pointer flex-col gap-0.5 px-3 py-2 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-surface-500",
-              style === option.value
-                ? "bg-surface-950-50 text-surface-50-950"
-                : "bg-surface-50-950 hover:bg-surface-100-900",
-            ]}
-          >
-            <input
-              type="radio"
-              name="ai-style"
-              class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-              value={option.value}
-              checked={style === option.value}
-              onchange={() => onStyle(option.value)}
-            />
-            <span class={["text-sm font-semibold"]}>{t(option.label)}</span>
-            <span class={["text-xs opacity-75"]}>{t(option.note)}</span>
-          </label>
-        {/each}
-      </div>
-
-      <button
-        type="button"
-        class={[button, "w-full bg-surface-950-50 text-surface-50-950 hover:bg-surface-800-200"]}
-        disabled={!canMake || quota?.left === 0}
-        onclick={onMake}
-      >
-        {busy === "create" ? t("ai.opening") : t("ai.make", { count: aiSetSize })}
-      </button>
+      {#if quota && quota.left < costs.set}
+        <p class={["px-3 py-2 text-xs text-surface-700-300"]}>
+          {t("ai.notEnough", { left: quota.left, cost: costs.set })}
+        </p>
+      {/if}
       {#if error}
         <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
       {/if}
@@ -404,7 +401,6 @@
           >{t("footer.privacy")}</a
         >
       </p>
-
       <section aria-labelledby="ai-saved-title" class={["border-t border-surface-950-50"]}>
         <h3 id="ai-saved-title" class={["px-3 pt-3 pb-2 text-xs font-semibold"]}>
           {t("ai.saved")}

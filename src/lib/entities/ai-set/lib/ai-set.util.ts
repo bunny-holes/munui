@@ -4,6 +4,9 @@ import type { AiSetDraft, AiStyle } from "../model/types.js";
 /** 세트 하나의 아이콘 수. */
 export const aiSetSize = 8;
 
+/** 찾기 탭의 "AI로 그리기"가 검색어 하나로 한 번에 그리는 안의 수. seed만 다르다. */
+export const aiSketchSize = 4;
+
 /** 글자 수 한도. 화면의 maxlength와 Worker의 검사, D1의 CHECK가 같은 값을 쓴다. */
 export const aiLimits = { topic: 40, name: 24, reason: 200 } as const;
 
@@ -34,23 +37,30 @@ export function checkTopic(input: unknown): Checked<string> {
   return { ok: true, value: topic };
 }
 
-/** 만들기 요청을 읽는다. 이름은 8개 모두 있어야 한다. */
+/** 아이콘 이름 하나를 읽는다(칸 이름을 바꿔 다시 그릴 때). */
+export function checkName(input: unknown): Checked<string> {
+  if (typeof input !== "string" || !input.trim()) return refuse("name_empty");
+  const name = input.trim().replace(/\s+/g, " ");
+  if (name.length > aiLimits.name) return refuse("name_too_long", { max: aiLimits.name });
+  return { ok: true, value: name };
+}
+
+/** 그림 갈래를 읽는다. */
+export function checkStyle(input: unknown): Checked<AiStyle> {
+  return aiStyles.includes(input as AiStyle)
+    ? { ok: true, value: input as AiStyle }
+    : refuse("style_invalid");
+}
+
+/** 만들기 요청을 읽는다: 주제와 갈래뿐이다. 이름은 Worker가 주제로 정한다. */
 export function checkAiDraft(input: unknown): Checked<AiSetDraft> {
   if (typeof input !== "object" || input === null) return refuse("request_unreadable");
-  const { topic, names, style } = input as Partial<Record<keyof AiSetDraft, unknown>>;
+  const { topic, style } = input as Partial<Record<keyof AiSetDraft, unknown>>;
   const checked = checkTopic(topic);
   if (!checked.ok) return checked;
-  if (!Array.isArray(names) || names.length !== aiSetSize)
-    return refuse("names_count", { count: aiSetSize });
-  const cleaned: string[] = [];
-  for (const name of names) {
-    if (typeof name !== "string" || !name.trim()) return refuse("name_empty");
-    const trimmed = name.trim().replace(/\s+/g, " ");
-    if (trimmed.length > aiLimits.name) return refuse("name_too_long", { max: aiLimits.name });
-    cleaned.push(trimmed);
-  }
-  if (!aiStyles.includes(style as AiStyle)) return refuse("style_invalid");
-  return { ok: true, value: { topic: checked.value, names: cleaned, style: style as AiStyle } };
+  const styled = checkStyle(style);
+  if (!styled.ok) return styled;
+  return { ok: true, value: { topic: checked.value, style: styled.value } };
 }
 
 /** 세트 id: 숫자와 영문 12자. */

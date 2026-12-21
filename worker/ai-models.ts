@@ -1,4 +1,5 @@
-// Workers AI 부르기: 안전 검사, 이름 제안, 그림 모델에 줄 영어 묘사, 그림. 모델 이름과 프롬프트를 여기에 모은다.
+// Workers AI 부르기: 안전 검사, 세트 정하기(이름과 영어 묘사), 검색어 묘사, 그림 프롬프트. 모델 이름과 프롬프트를 여기에
+// 모은다. 그림을 실제로 그리는 곳은 ai-provider.ts(제공자)다.
 // 글 모델이 SVG를 직접 쓰게 하면 그림이 형편없어(2026-12 사전 시험) 그림은 늘 그림 모델이 그린다.
 //
 // 글 모델 고르기(2026-12-21 시험, 주제 7개 × 이름 8개): qwen2.5-coder-32b는 "물뿌리개"를 spray bottle로, "코펠"을
@@ -7,7 +8,7 @@
 // gpt-oss-120b도 맞았지만 50~80 neuron에 10~25초, gpt-oss-20b와 llama-3.3-70b는 군데군데 틀렸고(침낭 → inflatable,
 // 코펠 → coffee cup), qwen3.8-27b는 80~90 neuron에 "카페테리어"를 잎사귀로 옮겼다. gemma는 생각(thinking)을 끄고
 // JSON 스키마로 답을 받는다.
-import { aiImageSize, aiLimits, aiSetSize } from "../src/lib/entities/ai-set/lib/ai-set.util.js";
+import { aiLimits, aiSetSize } from "../src/lib/entities/ai-set/lib/ai-set.util.js";
 import type { AiStyle } from "../src/lib/entities/ai-set/model/types.js";
 
 /** 쓰는 모델. 모두 Workers 무료 플랜에서 된다. */
@@ -112,14 +113,14 @@ export function planOf(answer: unknown): Plan {
 }
 
 /** 글 모델에 묻는다. 생각을 끄고 JSON 스키마로 답하게 해 빠르고 싸다. */
-async function ask(ai: AiRunner, system: string, user: string): Promise<Plan> {
+async function ask(ai: AiRunner, system: string, user: string, temperature = 0.2): Promise<Plan> {
   const result = await ai.run(aiModels.text, {
     messages: [
       { role: "system", content: system },
       { role: "user", content: user },
     ],
     max_tokens: 800,
-    temperature: 0.2,
+    temperature,
     chat_template_kwargs: { enable_thinking: false },
     response_format: { type: "json_schema", json_schema: planSchema },
   });
@@ -130,26 +131,78 @@ async function ask(ai: AiRunner, system: string, user: string): Promise<Plan> {
 const drawable =
   "one concrete physical object that reads clearly as a small flat icon: a tool, item, device, vehicle, food, plant or building part with a distinctive outline";
 
-/** 주제로 아이콘 이름 8개를 제안받는다. 모자라면 빈 이름으로 채워 사용자가 적게 한다. */
-export async function suggestNames(ai: AiRunner, topic: string): Promise<string[]> {
-  const { items } = await ask(
-    ai,
-    `You plan icon sets for slides. Given a topic, suggest ${aiSetSize} icons. Each icon must be ${drawable}. Avoid people, body parts, actions, feelings, abstract ideas, places, whole scenes, and things that are mostly text (signs, menus, documents with writing). No two icons may be the same kind of object, and their shapes should differ clearly. Write each name in the language of the topic text (English for an English topic, Korean for a Korean topic, Japanese for a Japanese topic), short (at most 12 characters), no numbering. Also give the English object to draw in 3 to 8 words, and a palette of 3 color names for the set.`,
-    `Topic: ${JSON.stringify(topic)}`,
-  );
-  const names = items.map((item) => item.name).filter(Boolean);
-  const unique = [...new Set(names)].slice(0, aiSetSize);
-  return [...unique, ...Array<string>(aiSetSize - unique.length).fill("")];
+/** 주제로 정한 세트: 칸마다 사용자 말의 이름과 그림 모델에 줄 영어 묘사, 컬러 세트가 같이 쓸 팔레트. */
+export interface SetPlan {
+  names: string[];
+  subjects: string[];
+  palette: string;
 }
 
-/** 세트를 그릴 계획: 칸마다 그림 모델에 줄 영어 묘사와, 컬러 세트가 같이 쓸 팔레트(없으면 빈 글). */
+/**
+ * 주제 하나로 세트를 정한다: 이름 8개와 칸마다 그릴 사물의 영어 묘사, 팔레트를 글 모델 한 번으로 받는다. 예전에는
+ * 이름 제안과 영어 묘사를 따로 불렀고 사용자가 그 사이에 이름을 고쳤다(만들기까지 단계가 다섯이었다). 이제 만들기 한
+ * 번이고, 마음에 들지 않는 칸은 만든 뒤 이름을 바꿔 다시 그린다. 이름이 모자라면(같은 이름, 빈 이름) 한 번 더 묻고,
+ * 그래도 모자라면 던진다(Worker는 ai_busy로 답한다).
+ */
+export async function planSet(ai: AiRunner, topic: string): Promise<SetPlan> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { items, palette } = await ask(
+      ai,
+      `You plan icon sets for slides. Given a topic, suggest ${aiSetSize} icons. Each icon must be ${drawable}. Avoid people, body parts, actions, feelings, abstract ideas, places, whole scenes, and things that are mostly text (signs, menus, documents with writing). No two icons may be the same kind of object, and their shapes should differ clearly. Write each name in the language of the topic text (English for an English topic, Korean for a Korean topic, Japanese for a Japanese topic), short (at most 12 characters), no numbering. For each icon also give the English object to draw in 2 to 8 words: start with its plain common English name, then add at most a few words about its most recognizable shape or part. Also choose one harmonious palette of 3 color names that suits the topic.`,
+      `Topic: ${JSON.stringify(topic)}`,
+      attempt === 0 ? 0.2 : 0.6,
+    );
+    const seen = new Set<string>();
+    const picked = items.filter((item) => {
+      if (!item.name || !item.object || seen.has(item.name)) return false;
+      seen.add(item.name);
+      return true;
+    });
+    if (picked.length >= aiSetSize) {
+      const chosen = picked.slice(0, aiSetSize);
+      return {
+        names: chosen.map((item) => item.name),
+        subjects: chosen.map((item) => item.object),
+        palette,
+      };
+    }
+  }
+  throw new Error("글 모델이 이름을 다 주지 않았습니다.");
+}
+
+/** 검색어 하나로 그릴 것: 그림 모델에 줄 영어 묘사와 팔레트. */
+export interface SketchPlan {
+  subject: string;
+  palette: string;
+}
+
+/**
+ * 찾기 탭의 검색어를 그림 모델에 줄 영어 묘사로 옮긴다. 검색어는 어느 말이든 되고, 추상어("성장", "협업")는 사람들이
+ * 그 뜻으로 쓰는 사물 하나로 바꾼다. 읽지 못하면 검색어를 그대로 쓴다(그림 모델은 한국어도 어느 정도 읽는다).
+ */
+export async function describeQuery(ai: AiRunner, query: string): Promise<SketchPlan> {
+  try {
+    const { items, palette } = await ask(
+      ai,
+      `You write image prompts for an icon generator. The user searched an icon library for a word in any language and wants an icon for it. Decide the single ${drawable} that best shows the word. If the word is abstract, a place, a person or an action, pick the one object people use as its symbol (for example "growth" becomes a seedling sprouting from soil, "teamwork" becomes interlocking puzzle pieces). Return one item: name is the word as given, object is a short English description of that one object, 2 to 8 words, starting with its plain common English name. Do not mention faces, text, letters, backgrounds, scenes or several objects. Also choose one palette of 3 color names that suits the word.`,
+      `Search: ${JSON.stringify(query)}`,
+    );
+    const subject = items[0]?.object;
+    if (subject) return { subject, palette };
+  } catch {
+    // 옮기지 못하면 검색어를 그대로 쓴다.
+  }
+  return { subject: oneLine(query, 60), palette: "" };
+}
+
+/** 이름을 그릴 계획: 칸마다 그림 모델에 줄 영어 묘사와, 컬러 세트가 같이 쓸 팔레트(없으면 빈 글). */
 export interface SubjectPlan {
   subjects: string[];
   palette: string;
 }
 
 /**
- * 그림 모델에 줄 영어 묘사. 사용자가 고친 이름을 주제와 함께 한 번에 옮긴다: 이름을 낱말 그대로 옮기지 않고, 주제
+ * 그림 모델에 줄 영어 묘사. 사용자가 바꾼 칸 이름을 주제와 함께 옮긴다: 이름을 낱말 그대로 옮기지 않고, 주제
  * 안에서 그 이름을 가장 잘 보여 주는 사물 하나를 짧게 묘사하게 한다(정원의 "화분"은 요리 냄비가 아니라 꽃 화분).
  * 같은 답에서 주제에 맞는 색 셋(팔레트)을 받아 컬러 세트의 칸마다 같이 넣는다: 칸마다 색이 제각각이던 것이 한 벌로
  * 모였다(2026-12-21 시험). 답을 읽지 못하거나 수가 맞지 않으면 이름을 그대로 쓴다(그림 모델은 한국어도 어느 정도
@@ -193,19 +246,4 @@ const styleFrames: Record<AiStyle, (subject: string, palette: string) => string>
 
 export function imagePrompt(subject: string, style: AiStyle, palette = ""): string {
   return styleFrames[style](subject, palette);
-}
-
-/** 그림 모델로 512px PNG를 그린다. 입력은 multipart form이고 답은 base64 PNG다. */
-export async function drawImage(ai: AiRunner, prompt: string, seed: number): Promise<Uint8Array> {
-  const form = new FormData();
-  form.append("prompt", prompt);
-  form.append("width", String(aiImageSize));
-  form.append("height", String(aiImageSize));
-  form.append("seed", String(seed));
-  const body = new Response(form);
-  const result = (await ai.run(aiModels.image, {
-    multipart: { body: body.body, contentType: body.headers.get("Content-Type") },
-  })) as { image?: unknown } | null;
-  if (typeof result?.image !== "string") throw new Error("그림 모델이 그림을 주지 않았습니다.");
-  return Uint8Array.from(atob(result.image), (char) => char.charCodeAt(0));
 }

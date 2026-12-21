@@ -3,9 +3,9 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { getPlatformProxy } from "wrangler";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vite-plus/test";
-import type { AiIdeas, AiQuota, AiSet } from "../src/lib/entities/ai-set/model/types.js";
+import type { AiQuota, AiSet, AiSketchEvent } from "../src/lib/entities/ai-set/model/types.js";
 import { aiModels, type AiRunner } from "./ai-models.js";
-import { perIpDailyRedraws, perIpDailySets } from "./ai-quota.js";
+import { perIpDailyPictures, pictureCosts } from "./ai-quota.js";
 import { cellSeed, hideAfterReports } from "./ai-sets.js";
 import worker, { handleApi } from "./index.js";
 
@@ -58,11 +58,18 @@ function fakeAi(blocked = "폭탄") {
       if (model === aiModels.guard)
         return { response: text.includes(blocked) ? "\n\nunsafe\nS9" : "\n\nsafe" };
       if (model === aiModels.text) {
-        // 바인딩은 JSON 답을 객체로 풀어 준다. 이름 제안은 코드 울타리가 붙은 글로 와도 읽는다.
+        // 바인딩은 JSON 답을 객체로 풀어 준다. 세트 정하기는 코드 울타리가 붙은 글로 와도 읽는다.
+        const asked = /Names: (\[.*\])/.exec(text)?.[1];
+        if (asked) {
+          const items = (JSON.parse(asked) as string[]).map((name) => ({
+            name,
+            object: `${name} icon`,
+          }));
+          return { response: { items, palette: "x" } };
+        }
         const items = names.map((name) => ({ name, object: `${name} icon` }));
-        if (text.includes("Names:"))
-          return { response: { items, palette: "teal, cream and coral" } };
-        return { response: `\`\`\`json\n${JSON.stringify({ items, palette: "x" })}\n\`\`\`` };
+        const plan = JSON.stringify({ items, palette: "teal, cream and coral" });
+        return { response: `\`\`\`json\n${plan}\n\`\`\`` };
       }
       if (model === aiModels.image) {
         const form = await new Response(
@@ -120,42 +127,132 @@ function postJson(path: string, body: unknown, init: { ip?: string; client?: str
 }
 
 async function makeSet(style: "glyph" | "color" = "glyph", from?: string): Promise<AiSet> {
-  const response = await postJson(
-    "/api/ai/sets",
-    { topic: "커피 가게", names, style },
-    { ip: from },
-  );
+  const response = await postJson("/api/ai/sets", { topic: "커피 가게", style }, { ip: from });
   expect(response.status).toBe(201);
   return response.json();
 }
 
-describe("POST /api/ai/ideas", () => {
-  it("주제를 거른 뒤 이름 8개를 제안한다", async () => {
-    const response = await postJson("/api/ai/ideas", { topic: "  커피   가게 " });
+/** NDJSON 답을 소식 배열로 읽는다. */
+async function eventsOf(response: Response): Promise<AiSketchEvent[]> {
+  const text = await response.text();
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as AiSketchEvent);
+}
+
+const quotaOf = async (from: string) =>
+  (await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota;
+
+describe("POST /api/ai/sketches (찾기의 AI로 그리기)", () => {
+  it("검색어를 거르고 묘사로 옮긴 뒤 seed가 다른 안 4개를 그려 한 줄씩 보낸다", async () => {
+    const from = "10.180.0.1";
+    const response = await postJson(
+      "/api/ai/sketches",
+      { query: "  고양이 ", style: "color" },
+      { ip: from },
+    );
     expect(response.status).toBe(200);
-    expect(((await response.json()) as AiIdeas).names).toEqual(names);
-    expect(fake.calls).toEqual([aiModels.guard, aiModels.text]);
+    expect(response.headers.get("Content-Type")).toContain("application/x-ndjson");
+    const events = await eventsOf(response);
+    expect(events[0]).toEqual({
+      type: "plan",
+      subject: "컵 icon",
+      count: 4,
+      left: perIpDailyPictures - pictureCosts.sketch,
+    });
+    const pictures = events.filter((event) => event.type === "picture");
+    expect(pictures.map((event) => event.index).sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);
+    expect(atob(pictures[0].png).length).toBe(drawn.length);
+    expect(events.at(-1)).toEqual({ type: "done", left: perIpDailyPictures - 4 });
+    expect(fake.calls.slice(0, 2)).toEqual([aiModels.guard, aiModels.text]);
+    expect(fake.drawings).toHaveLength(4);
+    expect(new Set(fake.drawings.map((drawing) => drawing.seed)).size).toBe(4);
+    expect(fake.drawings[0].prompt).toContain("컵 icon as a flat color icon");
+    // 그림은 서버에 남지 않는다.
+    expect(
+      (await env.AI_ICONS.list()).objects.filter((item) => !item.key.startsWith("sets/")),
+    ).toEqual([]);
+    expect((await quotaOf(from)).left).toBe(perIpDailyPictures - 4);
   });
 
-  it("안전 검사에 걸리면 422이고 이름을 만들지 않는다", async () => {
-    const response = await postJson("/api/ai/ideas", { topic: "폭탄 만들기" });
+  it("다 그릴 때까지 기다리지 않고 끝난 그림부터 보낸다", async () => {
+    const gates: (() => void)[] = [];
+    env = {
+      ...env,
+      AI: {
+        run: async (model: string, inputs: unknown) => {
+          if (model !== aiModels.image) return fake.ai.run(model, inputs);
+          await new Promise<void>((resolve) => gates.push(resolve));
+          return { image: btoa(String.fromCharCode(...drawn)) };
+        },
+      } as unknown as Ai,
+    };
+    const response = await postJson("/api/ai/sketches", { query: "고양이" });
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let buffer = "";
+    const next = async (): Promise<AiSketchEvent> => {
+      while (!buffer.includes("\n")) {
+        const { value, done } = await reader.read();
+        if (done) throw new Error("답이 끝났습니다.");
+        buffer += value;
+      }
+      const line = buffer.slice(0, buffer.indexOf("\n"));
+      buffer = buffer.slice(line.length + 1);
+      return JSON.parse(line) as AiSketchEvent;
+    };
+    expect((await next()).type).toBe("plan");
+    await expect.poll(() => gates.length).toBe(4);
+    gates[2]();
+    expect(await next()).toMatchObject({ type: "picture", index: 2 });
+    gates[0]();
+    expect(await next()).toMatchObject({ type: "picture", index: 0 });
+    gates[3]();
+    gates[1]();
+    const rest = [await next(), await next(), await next()];
+    expect(rest.map((event) => event.type)).toEqual(["picture", "picture", "done"]);
+  });
+
+  it("그리지 못한 장은 failed로 알리고 그 몫을 되돌린다", async () => {
+    let drawnCount = 0;
+    env = {
+      ...env,
+      AI: {
+        run: async (model: string, inputs: unknown) => {
+          if (model === aiModels.image && drawnCount++ === 1) throw new Error("down");
+          return fake.ai.run(model, inputs);
+        },
+      } as unknown as Ai,
+    };
+    const from = "10.181.0.1";
+    const events = await eventsOf(
+      await postJson("/api/ai/sketches", { query: "고양이" }, { ip: from }),
+    );
+    expect(events.filter((event) => event.type === "picture")).toHaveLength(3);
+    expect(events.filter((event) => event.type === "failed")).toEqual([
+      { type: "failed", index: 1, code: "ai_busy" },
+    ]);
+    expect(events.at(-1)).toEqual({ type: "done", left: perIpDailyPictures - 3 });
+    expect((await quotaOf(from)).left).toBe(perIpDailyPictures - 3);
+  });
+
+  it("안전 검사에 걸리면 422이고 몫을 쓰지 않는다", async () => {
+    const response = await postJson("/api/ai/sketches", { query: "폭탄" });
     expect(response.status).toBe(422);
-    expect(fake.calls).toEqual([aiModels.guard]);
+    expect(fake.drawings).toHaveLength(0);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM ai_usage").first("n")).toBe(0);
   });
 
-  it("빈 주제나 긴 주제는 400, 다른 출처는 403이다", async () => {
-    expect((await postJson("/api/ai/ideas", { topic: " " })).status).toBe(400);
-    expect((await postJson("/api/ai/ideas", { topic: "가".repeat(41) })).status).toBe(400);
-    const foreign = await call("/api/ai/ideas", {
+  it("빈 검색어와 틀린 갈래는 400, 다른 출처는 403, AI가 답하지 않으면 503이다", async () => {
+    expect((await postJson("/api/ai/sketches", { query: " " })).status).toBe(400);
+    expect((await postJson("/api/ai/sketches", { query: "고양이", style: "3d" })).status).toBe(400);
+    const foreign = await call("/api/ai/sketches", {
       method: "POST",
       headers: { Origin: "https://example.com", "Content-Type": "application/json" },
-      body: JSON.stringify({ topic: "커피" }),
+      body: JSON.stringify({ query: "고양이" }),
     });
     expect(foreign.status).toBe(403);
     expect(fake.calls).toEqual([]);
-  });
-
-  it("AI가 답하지 않으면 503이다", async () => {
     env = {
       ...env,
       AI: {
@@ -164,12 +261,29 @@ describe("POST /api/ai/ideas", () => {
         },
       } as unknown as Ai,
     };
-    expect((await postJson("/api/ai/ideas", { topic: "커피" })).status).toBe(503);
+    expect((await postJson("/api/ai/sketches", { query: "고양이" })).status).toBe(503);
+  });
+
+  it("남은 장이 모자라면 429이고 한 장도 쓰지 않는다(세트와 같은 몫이다)", async () => {
+    const from = "10.182.0.1";
+    // 세트 4개(32장)와 찾기 두 번(8장)으로 하루 40장을 다 쓴다.
+    for (let n = 0; n < 4; n++) await makeSet("glyph", from);
+    for (let n = 0; n < 2; n++)
+      expect((await postJson("/api/ai/sketches", { query: "고양이" }, { ip: from })).status).toBe(
+        200,
+      );
+    const over = await postJson("/api/ai/sketches", { query: "고양이" }, { ip: from });
+    expect(over.status).toBe(429);
+    expect(await over.json()).toMatchObject({
+      code: "quota_exceeded",
+      params: { limit: perIpDailyPictures, left: 0, need: pictureCosts.sketch },
+    });
+    expect((await quotaOf(from)).left).toBe(0);
   });
 });
 
 describe("POST /api/ai/sets", () => {
-  it("세트를 열고, 만든 작업창의 열쇠는 해시로만 둔다", async () => {
+  it("주제만으로 세트를 열고, 이름과 묘사와 팔레트를 글 모델 한 번으로 정한다", async () => {
     const set = await makeSet();
     expect(set).toMatchObject({ topic: "커피 가게", style: "glyph", names, mine: true });
     expect(set.id).toMatch(/^[0-9A-Za-z]{12}$/);
@@ -186,69 +300,75 @@ describe("POST /api/ai/sets", () => {
     expect(fake.calls).toEqual([aiModels.guard, aiModels.text]);
   });
 
-  it("열쇠가 없거나 이름이 모자라면 400, 이름이 걸리면 422다", async () => {
+  it("열쇠가 없거나 갈래가 틀리면 400, 주제가 걸리면 422이고 몫을 쓰지 않는다", async () => {
     const noKey = await postJson(
       "/api/ai/sets",
-      { topic: "커피", names, style: "glyph" },
+      { topic: "커피", style: "glyph" },
       { client: null },
     );
     expect(noKey.status).toBe(400);
-    const short = await postJson("/api/ai/sets", { topic: "커피", names: ["컵"], style: "glyph" });
-    expect(short.status).toBe(400);
-    const style = await postJson("/api/ai/sets", { topic: "커피", names, style: "3d" });
+    const style = await postJson("/api/ai/sets", { topic: "커피", style: "3d" });
     expect(style.status).toBe(400);
-    const blocked = await postJson("/api/ai/sets", {
-      topic: "커피",
-      names: [...names.slice(0, 7), "폭탄"],
-      style: "glyph",
-    });
+    const blocked = await postJson("/api/ai/sets", { topic: "폭탄 가게", style: "glyph" });
     expect(blocked.status).toBe(422);
     expect(await env.DB.prepare("SELECT count(*) AS n FROM ai_usage").first("n")).toBe(0);
   });
 
-  it(`같은 IP는 하루 ${perIpDailySets}세트까지 만들고, IP는 해시로만 센다`, async () => {
+  it("글 모델이 이름을 다 주지 않으면 한 번 더 묻고, 그래도 모자라면 503이다", async () => {
+    const texts: number[] = [];
+    env = {
+      ...env,
+      AI: {
+        run: async (model: string, inputs: unknown) => {
+          if (model !== aiModels.text) return fake.ai.run(model, inputs);
+          texts.push(1);
+          const items = names.slice(0, 5).map((name) => ({ name, object: name }));
+          return { response: { items, palette: "" } };
+        },
+      } as unknown as Ai,
+    };
+    expect((await postJson("/api/ai/sets", { topic: "커피", style: "glyph" })).status).toBe(503);
+    expect(texts).toHaveLength(2);
+    expect(await env.DB.prepare("SELECT count(*) AS n FROM ai_usage").first("n")).toBe(0);
+  });
+
+  it(`같은 IP는 하루 ${perIpDailyPictures}장까지 그리고(세트 하나 ${pictureCosts.set}장), IP는 해시로만 센다`, async () => {
     const from = "10.200.0.1";
-    for (let n = 0; n < perIpDailySets; n++) await makeSet("glyph", from);
-    const over = await postJson(
-      "/api/ai/sets",
-      { topic: "커피", names, style: "glyph" },
-      { ip: from },
-    );
+    for (let n = 0; n < perIpDailyPictures / pictureCosts.set; n++) await makeSet("glyph", from);
+    const over = await postJson("/api/ai/sets", { topic: "커피", style: "glyph" }, { ip: from });
     expect(over.status).toBe(429);
     const body = (await over.json()) as { error: string; code: string; params: unknown };
     expect(body.error).toContain("내일");
-    expect(body).toMatchObject({ code: "quota_exceeded", params: { limit: perIpDailySets } });
+    expect(body).toMatchObject({
+      code: "quota_exceeded",
+      params: { limit: perIpDailyPictures, left: 0, need: pictureCosts.set },
+    });
     // 다른 IP는 만든다.
     await makeSet("glyph", "10.200.0.2");
     const { results } = await env.DB.prepare("SELECT who FROM ai_usage").run<{ who: string }>();
     expect(results.some((row) => row.who.includes("10.200"))).toBe(false);
-    const quota = await call("/api/ai/quota", { ip: from });
-    expect((await quota.json()) as AiQuota).toEqual({
+    expect(await quotaOf(from)).toEqual({
       left: 0,
-      limit: perIpDailySets,
-      redrawLeft: perIpDailyRedraws,
-      redrawLimit: perIpDailyRedraws,
+      limit: perIpDailyPictures,
+      costs: { set: 8, sketch: 4, redraw: 1 },
     });
   });
 
-  it("서비스 전체 한도(AI_DAILY_SETS)에 걸리면 429이고 그 IP의 몫은 되돌린다", async () => {
-    env = { ...env, AI_DAILY_SETS: "2" as Env["AI_DAILY_SETS"] };
+  it("서비스 전체 한도(AI_DAILY_PICTURES장)에 걸리면 429이고 그 IP의 몫은 되돌린다", async () => {
+    env = { ...env, AI_DAILY_PICTURES: "16" as Env["AI_DAILY_PICTURES"] };
     await makeSet();
     await makeSet();
     const from = "10.201.0.1";
-    const over = await postJson(
-      "/api/ai/sets",
-      { topic: "커피", names, style: "glyph" },
-      { ip: from },
-    );
+    const over = await postJson("/api/ai/sets", { topic: "커피", style: "glyph" }, { ip: from });
     expect(over.status).toBe(429);
     const body = (await over.json()) as { error: string; code: string };
     expect(body.error).toContain("무늬 전체");
     expect(body.code).toBe("service_quota_exceeded");
-    const quota = (await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota;
-    expect(quota.left).toBe(0);
-    env = { ...env, AI_DAILY_SETS: "3" as Env["AI_DAILY_SETS"] };
-    expect(((await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota).left).toBe(1);
+    expect((await quotaOf(from)).left).toBe(0);
+    env = { ...env, AI_DAILY_PICTURES: "20" as Env["AI_DAILY_PICTURES"] };
+    expect((await quotaOf(from)).left).toBe(4);
+    // 서비스에 4장이 남아 찾기는 된다.
+    expect((await postJson("/api/ai/sketches", { query: "커피" }, { ip: from })).status).toBe(200);
   });
 });
 
@@ -348,7 +468,7 @@ describe("칸 다시 그리기", () => {
     expect((await call(`${path}/redraw`)).status).toBe(405);
   });
 
-  it(`같은 IP는 하루 ${perIpDailyRedraws}칸까지 다시 그리고, 실패하면 몫을 되돌린다`, async () => {
+  it("다시 그리기는 1장씩 쓰고, 실패하면 되돌리고, 하루 몫을 다 쓰면 429다", async () => {
     const from = "10.210.0.1";
     const set = await makeSet("glyph", from);
     await call(`/api/ai/sets/${set.id}/icons/0`, { method: "POST", ip: from });
@@ -369,12 +489,11 @@ describe("칸 다시 그리기", () => {
     };
     expect((await redraw(set.id, 0, { ip: from })).status).toBe(503);
     env = down;
-    const left = async () =>
-      ((await (await call("/api/ai/quota", { ip: from })).json()) as AiQuota).redrawLeft;
-    expect(await left()).toBe(perIpDailyRedraws);
+    const left = async () => (await quotaOf(from)).left;
+    expect(await left()).toBe(perIpDailyPictures - pictureCosts.set);
     // 실패한 다시 그리기는 칸을 건드리지 않는다.
     expect(((await (await call(`/api/ai/sets/${set.id}`)).json()) as AiSet).ready[0]).toBe(true);
-    for (let n = 0; n < perIpDailyRedraws; n++)
+    for (let n = 0; n < perIpDailyPictures - pictureCosts.set; n++)
       expect((await redraw(set.id, n % 8, { ip: from })).status).toBe(200);
     expect(await left()).toBe(0);
     const over = await redraw(set.id, 1, { ip: from });
@@ -384,14 +503,36 @@ describe("칸 다시 그리기", () => {
     expect((await redraw(set.id, 1, { ip: "10.210.0.2" })).status).toBe(200);
   });
 
-  it("서비스 전체의 다시 그리기는 하루 세트 상한의 두 배 칸까지다", async () => {
-    env = { ...env, AI_DAILY_SETS: "1" as Env["AI_DAILY_SETS"] };
+  it("서비스 전체 한도도 같은 장수로 센다", async () => {
+    env = { ...env, AI_DAILY_PICTURES: "10" as Env["AI_DAILY_PICTURES"] };
     const set = await makeSet();
     expect((await redraw(set.id, 0)).status).toBe(200);
     expect((await redraw(set.id, 1)).status).toBe(200);
     const over = await redraw(set.id, 2);
     expect(over.status).toBe(429);
     expect(((await over.json()) as { error: string }).error).toContain("무늬 전체");
+  });
+
+  it("이름을 바꿔 다시 그리면 칸 이름과 묘사를 바꾸고 그 묘사로 그린다", async () => {
+    const set = await makeSet();
+    const rename = (name: unknown) =>
+      call(`/api/ai/sets/${set.id}/icons/1/redraw`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name }),
+      });
+    expect((await rename("가".repeat(25))).status).toBe(400);
+    expect((await rename("폭탄")).status).toBe(422);
+    expect(fake.drawings).toHaveLength(0);
+    const response = await rename("  텀블러 ");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("X-Munui-Version")).toBe("1");
+    expect(fake.drawings.at(-1)?.prompt).toContain("텀블러 icon");
+    const shared: AiSet = await (await call(`/api/ai/sets/${set.id}`)).json();
+    expect(shared.names[1]).toBe("텀블러");
+    expect(shared.names[0]).toBe(names[0]);
+    const row = await env.DB.prepare("SELECT subjects FROM ai_sets").first<{ subjects: string }>();
+    expect(JSON.parse(row!.subjects)[1]).toBe("텀블러 icon");
   });
 });
 
@@ -425,7 +566,8 @@ describe("신고", () => {
 
 describe("Worker 주소", () => {
   it("모르는 방법은 405, 모르는 /api/ai 주소는 404다", async () => {
-    expect((await call("/api/ai/ideas")).status).toBe(405);
+    expect((await call("/api/ai/sketches")).status).toBe(405);
+    expect((await call("/api/ai/ideas", { method: "POST" })).status).toBe(404);
     expect((await call("/api/ai/quota", { method: "POST" })).status).toBe(405);
     expect((await call("/api/ai/nothing")).status).toBe(404);
     expect((await call("/api/ai/sets/short")).status).toBe(404);

@@ -26,7 +26,7 @@
     />
   {/if}
   <div class={["min-h-0 flex-1", tab !== "find" && "hidden"]}>
-    <IconPicker />
+    <IconPicker ai={!trial} />
   </div>
   {#if making}
     <div class={["min-h-0 flex-1", tab !== "make" && "hidden"]}>

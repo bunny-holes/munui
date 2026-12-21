@@ -1,31 +1,30 @@
 import { apiErrorOf, t, type MessageKey } from "../../../shared/i18n/index.js";
 import { aiApi, aiIconUrl, clientHeader } from "../lib/ai-set.util.js";
-import type { AiIdeas, AiQuota, AiRedraw, AiSet, AiSetDraft, AiStyle } from "../model/types.js";
+import type {
+  AiQuota,
+  AiRedraw,
+  AiSet,
+  AiSetDraft,
+  AiSketchEvent,
+  AiStyle,
+} from "../model/types.js";
 
 /** 실패 응답을 ApiError로. Worker가 준 오류 코드가 있으면 화면이 지금 언어로 옮긴다. */
 const failure = (response: Response, fallback: MessageKey) => apiErrorOf(response, t(fallback));
 
 const jsonHeaders = { "Content-Type": "application/json", Accept: "application/json" };
 
-/** 주제로 아이콘 이름 8개를 제안받는다. 주제가 안전 검사에 걸리면 그 까닭을 담은 Error를 던진다. */
-export async function fetchIdeas(topic: string, fetcher: typeof fetch = fetch): Promise<AiIdeas> {
-  const response = await fetcher(`${aiApi}/ideas`, {
-    method: "POST",
-    headers: jsonHeaders,
-    body: JSON.stringify({ topic }),
-  });
-  if (!response.ok) throw await failure(response, "ai.fail.names");
-  return (await response.json()) as AiIdeas;
-}
-
-/** 오늘 더 만들 수 있는 세트 수. */
+/** 오늘 더 그릴 수 있는 그림 장수와 일마다 쓰는 장수. */
 export async function fetchAiQuota(fetcher: typeof fetch = fetch): Promise<AiQuota> {
   const response = await fetcher(`${aiApi}/quota`, { headers: { Accept: "application/json" } });
   if (!response.ok) throw await failure(response, "ai.fail.quota");
   return (await response.json()) as AiQuota;
 }
 
-/** 세트를 연다(하루 한도를 하나 쓴다). 그림은 칸마다 drawAiIcon으로 받는다. */
+/**
+ * 주제로 세트를 연다(그림 8장 몫을 쓴다). 이름 8개는 Worker가 정해 세트에 담아 준다. 그림은 칸마다 drawAiIcon으로
+ * 받는다.
+ */
 export async function createAiSet(
   draft: AiSetDraft,
   client: string,
@@ -69,18 +68,21 @@ export async function drawAiIcon(
 }
 
 /**
- * 칸 하나를 새 seed로 다시 그려 원본 PNG와 새 판을 받는다. 하루 다시 그리기 몫을 하나 쓴다. 받은 원본은 다듬어 다시
- * 올린다(uploadAiIcon). 만든 사람만 부른다.
+ * 칸 하나를 새 seed로 다시 그려 원본 PNG와 새 판을 받는다. 그림 1장 몫을 쓴다. `name`을 주면 칸 이름을 바꿔 그
+ * 이름으로 그린다. 받은 원본은 다듬어 다시 올린다(uploadAiIcon). 만든 사람만 부른다.
  */
 export async function redrawAiIcon(
   id: string,
   index: number,
   client: string,
+  name: string | null = null,
   fetcher: typeof fetch = fetch,
 ): Promise<AiRedraw> {
   const response = await fetcher(`${aiIconUrl(id, index)}/redraw`, {
     method: "POST",
-    headers: { [clientHeader]: client },
+    headers:
+      name === null ? { [clientHeader]: client } : { ...jsonHeaders, [clientHeader]: client },
+    body: name === null ? undefined : JSON.stringify({ name }),
   });
   if (!response.ok) throw await failure(response, "aiRedraw.fail");
   return {
@@ -145,4 +147,43 @@ export async function reportAiSet(
     body: JSON.stringify({ reason }),
   });
   if (!response.ok) throw await failure(response, "ai.fail.report");
+}
+
+/** base64 PNG(머리 없이)를 Blob으로. */
+export function pngOfBase64(base64: string): Blob {
+  return new Blob([Uint8Array.from(atob(base64), (char) => char.charCodeAt(0))], {
+    type: "image/png",
+  });
+}
+
+/**
+ * 찾기 탭의 "AI로 그리기": 검색어 하나로 안 4개를 그린다(그림 4장 몫). Worker가 한 줄씩 흘려보내는 소식을 오는 대로
+ * `onEvent`에 넘기고, 답이 끝나면 돌아온다. 시작 전에 거절되면(한도, 안전 검사) 까닭을 담은 ApiError를 던진다.
+ */
+export async function drawSketches(
+  query: string,
+  style: AiStyle,
+  onEvent: (event: AiSketchEvent) => void,
+  fetcher: typeof fetch = fetch,
+): Promise<void> {
+  const response = await fetcher(`${aiApi}/sketches`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Accept: "application/x-ndjson" },
+    body: JSON.stringify({ query, style }),
+  });
+  if (!response.ok || !response.body) throw await failure(response, "aiSketch.fail");
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  let buffer = "";
+  const flush = (all: boolean) => {
+    const lines = buffer.split("\n");
+    buffer = all ? "" : (lines.pop() ?? "");
+    for (const line of lines) if (line.trim()) onEvent(JSON.parse(line) as AiSketchEvent);
+  };
+  for (;;) {
+    const { value, done } = await reader.read();
+    if (done) break;
+    buffer += value;
+    flush(false);
+  }
+  flush(true);
 }
