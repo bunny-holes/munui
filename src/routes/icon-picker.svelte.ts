@@ -218,6 +218,21 @@ export class IconPickerState {
     this.limit += pageSize;
   };
 
+  /** 아무 아이콘이나 정한 값과 모양으로 그린 SVG. 받지 못했으면 null. */
+  drawn = async (
+    icon: { setId: string; name: string; values: OptionValues },
+    look: IconLook,
+  ): Promise<string | null> => {
+    const set = this.#sets.find((candidate) => candidate.id === icon.setId);
+    if (!set) return null;
+    try {
+      const values = { ...this.#defaults(set), ...icon.values };
+      return composeSvg(await fetchSvg(set.svgUrl(icon.name, values)), look);
+    } catch {
+      return null;
+    }
+  };
+
   /**
    * 넣을 칸마다 지금 모양을 입힌 SVG. 지금 세트의 칸은 지금 값으로, 다른 세트의 칸은 `valuesOf`(즐겨찾기의 값)나 그
    * 세트의 기본값으로 그린다. 받지 못한 칸은 svg가 null이다. 모양은 누른 순간의 것이라 모두 같은 크기로 들어간다.

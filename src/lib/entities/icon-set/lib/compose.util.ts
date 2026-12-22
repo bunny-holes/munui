@@ -88,7 +88,7 @@ export function composeSvg(raw: string, look: IconLook): string {
   const icon = parseViewBox(raw);
   const color = safeColor(look.color, "#000000");
   const background = safeColor(look.backgroundColor, "#ffffff");
-  const grow = look.background === "none" ? 1 : 1 / iconShare;
+  const grow = growthOf(look);
   const box: ViewBox = {
     x: icon.x - (icon.width * (grow - 1)) / 2,
     y: icon.y - (icon.height * (grow - 1)) / 2,
@@ -107,6 +107,10 @@ export function composeSvg(raw: string, look: IconLook): string {
     `</svg>`,
   ].join("");
 }
+
+/** 배경까지 친 긴 변이 아이콘 긴 변의 몇 배인지. */
+export const growthOf = (look: Pick<IconLook, "background">): number =>
+  look.background === "none" ? 1 : 1 / iconShare;
 
 /** 만든 SVG의 가로·세로(pt). 슬라이드에 넣을 때 쓴다. 읽지 못한 변은 `insertSize`. */
 export function svgBox(svg: string): { width: number; height: number } {

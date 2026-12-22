@@ -1,8 +1,10 @@
 <!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. Shift·Ctrl(⌘)을 누른 채 누르면 여러 개를 고른다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮기고, Shift+화살표로 이어 고르고 Ctrl+Space로 하나씩 더한다. 즐겨찾기 칸은 귀퉁이에 작은 별이 선다. 칸이 크면 이름도 보인다. 더 있으면 열 화면 앞서 다음 묶음을 저절로 받는다(무한 스크롤). -->
 <script lang="ts">
+  import { tick } from "svelte";
   import type { IconEntry } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
+  import { Reorder } from "./reorder.svelte.js";
   import { ScrollAhead } from "./scroll-ahead.svelte.js";
 
   type Props = {
@@ -31,6 +33,8 @@
     onMark?: (names: string[], primary: string | null) => void;
     /** 즐겨찾기에 든 칸이면 true. 귀퉁이에 작은 별을 둔다. */
     starred?: (name: string) => boolean;
+    /** 칸을 다른 칸 앞으로 옮긴다(null이면 맨 뒤). 있으면 끌거나 Alt+화살표로 순서를 바꾼다. */
+    onReorder?: (name: string, before: string | null) => void;
   };
 
   let {
@@ -47,6 +51,7 @@
     marked = [],
     onMark,
     starred = () => false,
+    onReorder,
   }: Props = $props();
 
   const colorFixed = (name: string) =>
@@ -127,6 +132,11 @@
     list?.querySelectorAll<HTMLButtonElement>("button[data-cell]")[index]?.focus();
   }
 
+  const reorder = new Reorder(() => ({
+    keys: icons.map((icon) => icon.name),
+    onMove: onReorder,
+  }));
+
   /** 칸에서 누른 키. `at`은 포커스가 선 칸이다. */
   function onKeydown(event: KeyboardEvent, at: number) {
     if (event.key === "Enter") {
@@ -143,6 +153,14 @@
     const move = moves[event.key];
     if (!move) return;
     event.preventDefault();
+    if (event.altKey && onReorder) {
+      const to = reorder.nudge(icons[at].name, move(at) - at);
+      if (to === null) return;
+      cursor = to;
+      // 칸이 옮겨 가며 잃은 포커스를 되돌린다.
+      void tick().then(() => focusCell(to));
+      return;
+    }
     const next = Math.min(Math.max(move(at), 0), icons.length - 1);
     if (event.shiftKey && onMark) {
       if (anchor === null) anchor = at;
@@ -171,7 +189,22 @@
       style:grid-template-columns={`repeat(${across}, minmax(0, 1fr))`}
     >
       {#each icons as icon, index (icon.name)}
-        <li class={["min-w-0 border-r border-b border-line-hair"]}>
+        <li
+          {...reorder.cell(icon.name)}
+          class={[
+            "relative min-w-0 border-r border-b border-line-hair",
+            reorder.dragged === icon.name && "opacity-40",
+          ]}
+        >
+          {#if reorder.mark(icon.name)}
+            <span
+              aria-hidden="true"
+              class={[
+                "pointer-events-none absolute inset-y-0 z-10 w-0.75 bg-accent",
+                reorder.mark(icon.name) === "before" ? "start-0" : "end-0",
+              ]}
+            ></span>
+          {/if}
           <button
             type="button"
             data-cell
@@ -207,6 +240,7 @@
                 alt={named ? "" : label(icon.name)}
                 loading={index < ahead.eager ? "eager" : "lazy"}
                 decoding="async"
+                draggable="false"
                 class={[
                   "aspect-square w-[44%]",
                   colorFixed(icon.name)

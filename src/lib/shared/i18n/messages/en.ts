@@ -193,6 +193,72 @@ export default {
   "features.photos": "Photos too",
   "features.photosBody":
     "Search photos, illustrations and textures from {count} providers at once, including Unsplash and Pixabay.",
+  "slide.picked": "{count} selected on the slide",
+  "slide.swap": "Swap",
+  "slide.swapHint": "Swap for this icon, keeping place and size",
+  "slide.restyle": "Restyle",
+  "slide.restyleHint": "Give the selected munui icons this color and background",
+  "slide.recall": "Edit",
+  "slide.recallHint": "Load this icon into the pane to edit it",
+  "slide.fill": "Fill the frame",
+  "slide.fillHint": "Crop to fit the selected shape or picture",
+  "insert.themeColors": "Theme colors",
+  "insert.image": "Copy image",
+  "insert.imageHint": "Copy image (PNG)",
+  "photo.favoritesEmpty": "Photos you star are kept here.",
+  "keys.reorder": "Reorder favorites (or drag)",
+  "connect.title": "Use munui in AI apps",
+  "connect.lead":
+    "Add one address to Claude or ChatGPT, and the AI finds icons and photos in munui while it makes your slides. Free, with no account and no key.",
+  "connect.address": "Connection address",
+  "connect.copy": "Copy address",
+  "connect.claudeStep1": "Open the connectors page in Claude.",
+  "connect.openConnectors": "Open connectors",
+  "connect.claudeStep2":
+    "Choose “+ Add”, then “Add custom connector”, and paste the address above.",
+  "connect.claudeStep3":
+    "Leave the sign-in method as “No sign-in” and add it. Turn it on in a chat with the + button > Connectors.",
+  "connect.claudeNote":
+    "The Free plan allows one custom connector. On Team and Enterprise, an organization owner has to add it first.",
+  "connect.chatgptStep1": "Open the Plugins page in ChatGPT on the web.",
+  "connect.chatgptStep2":
+    "Select the plus button, then “Add custom MCP server”. Name it munui and enter the address above as the Server URL.",
+  "connect.chatgptStep3":
+    "Set authentication to “No authentication”, create it and install it. In a chat, type @ and choose munui.",
+  "connect.chatgptNote": "On a work account, your admin's settings may not allow adding it.",
+  "connect.code": "Claude Code",
+  "connect.codeBody": "Run this line in your terminal.",
+  "connect.codeCopy": "Copy command",
+  "connect.others": "Other apps",
+  "connect.othersBody":
+    "Any app that accepts remote MCP servers works, such as VS Code. The type is HTTP, the address is the one above, and there is no authentication.",
+  "connect.ask": "Try asking",
+  "connect.ask1":
+    "“Make three slides on cost reduction, collaboration and security, and add one navy icon from munui to each.”",
+  "connect.ask2":
+    "“Find photos of a team meeting in munui and show me three options for the cover.”",
+  "connect.ask3":
+    "“Pick icons from one munui set that fit this agenda and give them to me as PNG.”",
+  "connect.can": "What the AI can do",
+  "connect.can1": "Find icons in {sets} sets, in English, Korean or Japanese",
+  "connect.can2": "Get them as SVG or PNG in the color, background and size you want",
+  "connect.can3": "Find free stock photos and illustrations (except Unsplash)",
+  "connect.can4": "It only finds things. It does not read or change your documents.",
+  "footer.connect": "AI apps",
+  "landing.connectTitle": "Works in Claude and ChatGPT too",
+  "landing.connectBody":
+    "Add one address, and the slides your AI makes can use icons and photos from munui.",
+  "landing.connectMore": "How to connect",
+  "features.edit": "Edit after inserting",
+  "features.editBody":
+    "Select an icon on the slide and swap it for another without losing its place and size. Match the color and background of several at once.",
+  "features.fit": "Photos that fit",
+  "features.fitBody":
+    "Select a shape or picture, and the photo is cropped to fit it. No cropping or resizing by hand.",
+  "try.open": "Open in a new window",
+  "privacy.ai": "When connected to an AI app",
+  "privacy.aiBody":
+    "If you connect munui to an AI app (such as Claude or ChatGPT), the AI app sends the words to search for and the names, colors and sizes of the icons it chooses to the munui server (munui.xiyo.dev/mcp). munui does not store them, and because there is no sign-in it does not tell senders apart. When it looks for photos, the search terms are sent to the photo providers above (except Unsplash). IP addresses are used only to block excessive requests and are not stored. Your conversation with the AI app is handled under that app's policy.",
   "features.title": "Features",
   "features.search": "Search by meaning",
   "features.searchBody":
@@ -258,7 +324,10 @@ export default {
     "Yes. We only include icon sets whose license does not require credit on your slides. Logos are trademarks of their companies, so follow their guidelines. Photos follow each provider’s license, and when a photo must be credited, the credit is written into the photo as you insert it.",
   "faq.private": "Does my document leave my computer?",
   "faq.privateAnswer":
-    "No. munui does not read your document. Icon search runs on your device; only photo search words go through the munui server to the photo providers.",
+    "No. munui does not read the text in your document. It only looks at the position and size of the shapes you select and the theme colors, on your device, and sends them nowhere. Icon search runs on your device; only photo search words go through the munui server to the photo providers.",
+  "faq.standalone": "Can I use it without PowerPoint?",
+  "faq.standaloneAnswer":
+    "Yes. Open it with “Open in a new window” in the try-it section and double-click an icon to copy it as a picture, then paste it into Google Slides or Word. In Chrome and Edge you can also install it like an app with the install button in the address bar.",
   "faq.internet": "Do I need the internet?",
   "faq.internetAnswer":
     "Yes. The pane and icon images are downloaded when opened. Icons you already inserted are saved in the file and show without the internet.",
@@ -368,7 +437,7 @@ export default {
     "munui (무늬) is an add-in that finds icons and photos in a PowerPoint task pane and inserts them into slides. munui has no accounts. It stores nothing except what you send yourself through the feedback page, and beyond that it only sends the requests that load the screen, icons and photos. It uses no advertising or usage analytics tools.",
   "privacy.documents": "Documents and search terms",
   "privacy.documentsBody":
-    "munui does not read the content of your presentations. It only inserts the icon or photo you choose into the slide. Icon searches run on your device, and those search terms are not sent anywhere. Photo search terms are sent through the munui server to the photo providers (Unsplash, Pixabay, Pexels, Openverse, Korea Tourism Organization, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons). Your IP address is not passed on with them, and munui does not store who searched for what. So that the same search is fast, the search results are kept in the Cloudflare cache for one day, and small photos from Pixabay and Wikimedia are stored in Cloudflare R2 and reused. Unsplash search results (photo addresses, descriptions and photographer names) are also stored in R2 and shared by all users, with the search term replaced by an unreadable value.",
+    "munui does not read the text or pictures in your presentations. To swap a picture or fit a photo into a frame, it reads only the type, position and size of the shapes you select on the slide, the mark it leaves on icons it inserted (icon name and look), the theme colors and the slide size. It reads these on your device and does not send or store them anywhere. Icon searches run on your device, and those search terms are not sent anywhere. Photo search terms are sent through the munui server to the photo providers (Unsplash, Pixabay, Pexels, Openverse, Korea Tourism Organization, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons). Your IP address is not passed on with them, and munui does not store who searched for what. So that the same search is fast, the search results are kept in the Cloudflare cache for one day, and small photos from Pixabay and Wikimedia are stored in Cloudflare R2 and reused. Unsplash search results (photo addresses, descriptions and photographer names) are also stored in R2 and shared by all users, with the search term replaced by an unreadable value.",
   "privacy.suggestions": "Feedback",
   "privacy.suggestionsBody":
     "The text you send through the {link}, the name you enter (optional), whether it is public, and the time it was sent are stored in Cloudflare D1. Anyone can see public feedback on the feedback page; private feedback is seen only by the operator and the pane that sent it. So that you can see your feedback again, a random key is created in the pane (browser) and kept there, and the server stores only an irreversible transformation of that key (SHA-256) with your feedback. This key contains no name or device information. Your IP address at the time of sending is used only to block excessive requests and is not stored. If you want feedback you sent removed, let us know through the feedback page.",

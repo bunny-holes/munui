@@ -57,7 +57,7 @@ function workerApi(): Plugin {
       });
       const protocol = server.config.server.https ? "https" : "http";
       server.middlewares.use((req, res, next) => {
-        if (!req.url?.startsWith("/api/")) return next();
+        if (!req.url?.startsWith("/api/") && !/^\/mcp(\?|$)/.test(req.url ?? "")) return next();
         void (async () => {
           platform ??= import("wrangler").then(({ getPlatformProxy }) => getPlatformProxy());
           const { env } = await platform;

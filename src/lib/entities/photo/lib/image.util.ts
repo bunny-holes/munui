@@ -44,6 +44,39 @@ export async function withCredit(file: Blob, credit: string): Promise<Blob> {
   });
 }
 
+/** 가운데를 남기고 `ratio`(가로÷세로)로 자른다. 거의 같으면 그대로 준다. */
+export async function cropTo(file: Blob, ratio: number): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const { width, height } = bitmap;
+  const wide = Math.min(width, height * ratio);
+  const tall = Math.min(height, width / ratio);
+  if (width - wide < 2 && height - tall < 2) {
+    bitmap.close();
+    return file;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(wide);
+  canvas.height = Math.round(tall);
+  canvas
+    .getContext("2d")!
+    .drawImage(
+      bitmap,
+      (width - wide) / 2,
+      (height - tall) / 2,
+      wide,
+      tall,
+      0,
+      0,
+      canvas.width,
+      canvas.height,
+    );
+  bitmap.close();
+  const type = file.type === "image/png" ? "image/png" : "image/jpeg";
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("crop"))), type, 0.92);
+  });
+}
+
 /** 그림을 PNG로 바꾼다. 클립보드는 PNG만 받는다. */
 export async function pngOf(file: Blob): Promise<Blob> {
   if (file.type === "image/png") return file;

@@ -1,22 +1,29 @@
 <!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 여러 개 골랐으면 차례로 넣고, 즐겨찾기와 최근 쓴 색을 이 기기에 남긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. -->
 <script lang="ts">
   import {
+    crossKey,
     defaultValues,
     fetchDrawings,
     fetchIndex,
     fetchLocalCatalog,
     iconifySpecs,
     fetchSamples,
+    growthOf,
     iconSets,
+    pngOfSvg,
+    svgBox,
     svgDataUrl,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t } from "#lib/shared/i18n/index.js";
   import { readerFor, readingOf, type Reader } from "#lib/shared/meaning/index.js";
   import IconPicker from "./IconPicker.view.svelte";
+  import SlideBar from "./SlideBar.view.svelte";
   import SuggestBox from "./SuggestBox.container.svelte";
   import { IconPickerState } from "./icon-picker.svelte.js";
   import { OfficeHost } from "./office-host.svelte.js";
   import { FavoriteIcons, RecentColors, RecentIcons } from "./saved-lists.svelte.js";
+  import { arrange, aroundCenter, fitInside } from "./slide-layout.js";
+  import { slideLink, type IconTag, type PickedShape } from "./slide-link.svelte.js";
 
   const picker = new IconPickerState(iconSets, defaultValues);
   /** 넣거나 복사한 아이콘의 기록. */
@@ -31,6 +38,13 @@
     if (!picked || office.error) return;
     recent.add({ ...picked, values: picker.values });
     if (!picker.set.fixedColor) colors.add(picker.look.color);
+  }
+  /** 즐겨찾기의 칸(`세트/아이콘`)을 다른 칸 앞으로 옮긴다. */
+  function reorder(key: string, before: string | null): void {
+    const find = (wanted: string | null) =>
+      favorites.items.find((item) => crossKey(item.setId, item.name) === wanted);
+    const icon = find(key);
+    if (icon) favorites.move(icon, find(before) ?? null);
   }
   /** 고른 아이콘의 별을 켜거나 끈다. 넣을 때의 세트 값도 함께 남긴다. */
   function star(): void {
@@ -150,10 +164,101 @@
   async function insert(): Promise<void> {
     if (office.busy) return;
     if (picker.marked.length > 1) return insertMany();
+    const icon = tagNow();
+    const svg = await current();
+    if (!svg || !icon) return;
+    await office.insert(svg, { alt: await altOf(icon), icon });
+    remember();
+  }
+
+  /** 지금 고른 아이콘과 모양. 넣은 도형에 꼬리표로 단다. */
+  function tagNow(): IconTag | null {
+    const { picked, values, look } = picker;
+    return picked && { ...picked, values: { ...values }, look: { ...look } };
+  }
+
+  /** 화면 낭독기가 읽을 이름: 사용자 언어의 이름, 없으면 아이콘 이름을 띄어 쓴 것. */
+  async function altOf({ setId, name }: { setId: string; name: string }): Promise<string> {
+    const known =
+      searchIndex?.[setId]?.find(([other]) => other === name)?.[1][0] ??
+      (picker.scope === "set"
+        ? (await fetchLocalCatalog(setId, locale.wanted)).icons.find((icon) => icon.name === name)
+            ?.terms?.[0]
+        : undefined);
+    return known ?? name.replaceAll(/[-_]+/g, " ");
+  }
+
+  /** 슬라이드에서 고른 것 가운데 무늬가 넣은 아이콘. */
+  const placed = $derived(
+    slideLink.picked.filter((shape): shape is PickedShape & { icon: IconTag } => !!shape.icon),
+  );
+  /** 고른 아이콘으로 바꿀 수 있는 것: 무늬 아이콘과 그림. */
+  const swappable = $derived(slideLink.picked.filter((shape) => shape.icon ?? shape.picture));
+
+  /** 도형을 새 그림으로 바꾼다. 무늬 아이콘은 배경이 있든 없든 아이콘 크기를 지키고, 다른 그림은 그 자리 안에 맞춘다. 새 도형의 id를 돌려준다. */
+  async function replace(shape: PickedShape, svg: string, icon: IconTag): Promise<string | null> {
+    const size = svgBox(svg);
+    const long = Math.max(shape.width, shape.height);
+    const box = shape.icon
+      ? aroundCenter(size, (long / growthOf(shape.icon.look)) * growthOf(icon.look), shape)
+      : fitInside(size, shape);
+    const made = await office.insert(svg, { alt: await altOf(icon), icon, box });
+    return made && (await office.removeShape(shape.id)) ? made : null;
+  }
+
+  /** 슬라이드에서 고른 그림들을 지금 아이콘으로 바꾼다. 자리와 크기는 그대로다. */
+  async function swap(): Promise<void> {
+    const targets = swappable;
+    const icon = tagNow();
+    if (!icon || office.busy) return;
     const svg = await current();
     if (!svg) return;
-    await office.insert(svg);
+    const made: string[] = [];
+    for (const shape of targets) {
+      const id = await replace(shape, svg, icon);
+      if (!id) break;
+      made.push(id);
+    }
     remember();
+    await slideLink.select(made);
+  }
+
+  /** 슬라이드에서 고른 무늬 아이콘들에 지금 색과 배경을 입힌다. 같은 세트면 굵기와 스타일도 맞춘다. */
+  async function restyle(): Promise<void> {
+    const targets = placed;
+    const { look, values, set } = picker;
+    if (office.busy) return;
+    await fetchDrawings(
+      targets.map((shape) => shape.icon),
+      (setId) => withBodies.has(setId),
+    ).catch(() => {});
+    const made: string[] = [];
+    for (const shape of targets) {
+      const icon: IconTag = {
+        ...shape.icon,
+        values: shape.icon.setId === set.id ? { ...values } : shape.icon.values,
+        look: { ...look },
+      };
+      const svg = await picker.drawn(icon, look);
+      if (!svg) office.error = t("error.drawing");
+      else {
+        const id = await replace(shape, svg, icon);
+        if (!id) break;
+        made.push(id);
+      }
+    }
+    colors.add(look.color);
+    await slideLink.select(made);
+  }
+
+  /** 슬라이드에서 고른 무늬 아이콘을 작업창으로 불러와 그 모양에서 이어 고친다. */
+  async function recall(): Promise<void> {
+    const icon = placed[0]?.icon;
+    if (!icon) return;
+    await fetchDrawings([icon], (setId) => withBodies.has(setId)).catch(() => {});
+    picker.restore(icon.setId, icon.name, icon.values);
+    const { color, background, backgroundColor } = icon.look;
+    picker.setLook({ color, background, backgroundColor });
   }
 
   /**
@@ -162,13 +267,19 @@
    */
   async function insertMany(): Promise<void> {
     const made = await picker.composedAll((setId, name) => favorites.find(setId, name)?.values);
+    const look = { ...picker.look };
+    // 한자리에 겹치지 않게 슬라이드 가운데에 줄지어 놓는다.
+    const boxes = arrange(
+      made.map((icon) => svgBox(icon.svg ?? "")),
+      slideLink.slide,
+    );
     let missing = 0;
-    for (const icon of made) {
-      if (!icon.svg) {
+    for (const [at, { svg, ...icon }] of made.entries()) {
+      if (!svg) {
         missing += 1;
         continue;
       }
-      await office.insert(icon.svg);
+      await office.insert(svg, { alt: await altOf(icon), icon: { ...icon, look }, box: boxes[at] });
       if (office.error) return;
       recent.add({ setId: icon.setId, name: icon.name, values: icon.values });
     }
@@ -183,11 +294,23 @@
     remember();
   }
 
-  /** 두 번 누른 아이콘을 지금 모양으로 바로 넣는다. PowerPoint 밖이면 복사한다. */
+  /** 그림(PNG)으로 복사한다. PowerPoint 밖에서 다른 앱에 바로 붙여 넣는다. */
+  async function copyImage(): Promise<void> {
+    // 누른 순간에 클립보드를 잡아야 해서, 그리는 중인 그림을 약속으로 넘긴다.
+    await office.copyPng(
+      picker.composed().then((svg) => {
+        if (!svg) throw new Error(t("error.drawing"));
+        return pngOfSvg(svg);
+      }),
+    );
+    remember();
+  }
+
+  /** 두 번 누른 아이콘을 지금 모양으로 바로 넣는다. PowerPoint 밖이면 그림으로 복사한다. */
   async function pick(name: string): Promise<void> {
     selectIcon(name);
     if (office.canInsert) await insert();
-    else await copy();
+    else await copyImage();
   }
 
   // 찾기 목록, 견본, 조각 수는 shared에 넣지 않고 따로 넘긴다. shared에 넣으면 하나만 바뀌어도 모든 값이 바뀐 것으로
@@ -225,6 +348,9 @@
     onClear: picker.clear,
     favorites: favorites.items,
     onStar: star,
+    onReorder: reorder,
+    themeColors: slideLink.theme,
+    onCopyImage: office.state === "outside" ? copyImage : undefined,
     recentColors: colors.items,
     onMore: picker.more,
     onColumns: picker.setColumns,
@@ -232,8 +358,38 @@
     onInsert: insert,
     onCopy: copy,
     suggest,
+    slideBar: swappable.length > 0 ? slideBar : undefined,
   });
 </script>
+
+{#snippet slideBar()}
+  <SlideBar
+    count={swappable.length}
+    actions={[
+      {
+        glyph: "swap",
+        label: t("slide.swap"),
+        hint: t("slide.swapHint"),
+        run: swap,
+        disabled: !picker.picked || office.busy,
+      },
+      {
+        glyph: "brush",
+        label: t("slide.restyle"),
+        hint: t("slide.restyleHint"),
+        run: restyle,
+        disabled: placed.length === 0 || office.busy,
+      },
+      {
+        glyph: "recall",
+        label: t("slide.recall"),
+        hint: t("slide.recallHint"),
+        run: recall,
+        disabled: placed.length !== 1 || office.busy,
+      },
+    ]}
+  />
+{/snippet}
 
 {#snippet suggest()}
   <SuggestBox />

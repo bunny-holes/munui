@@ -2,6 +2,8 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { refuse, type App } from "./api.js";
+import { icons } from "./icons.js";
+import { mcp } from "./mcp.js";
 import { photos } from "./photos.js";
 import { suggestions } from "./suggestions.js";
 
@@ -12,6 +14,8 @@ const app = new Hono<App>()
   })
   .route("/api/suggestions", suggestions)
   .route("/api/photos", photos)
+  .route("/api/icons", icons)
+  .route("/mcp", mcp)
   .all("/api/*", () => {
     throw refuse(404, "not_found");
   })

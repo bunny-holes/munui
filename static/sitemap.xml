@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://munui.xiyo.dev/</loc></url>
+  <url><loc>https://munui.xiyo.dev/connect</loc></url>
   <url><loc>https://munui.xiyo.dev/support</loc></url>
   <url><loc>https://munui.xiyo.dev/suggestions</loc></url>
   <url><loc>https://munui.xiyo.dev/license</loc></url>

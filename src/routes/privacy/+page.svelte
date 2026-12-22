@@ -20,6 +20,8 @@
   <p>{t("privacy.intro")}</p>
   <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.documents")}</h2>
   <p>{t("privacy.documentsBody")}</p>
+  <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.ai")}</h2>
+  <p>{t("privacy.aiBody")}</p>
   <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.suggestions")}</h2>
   <p>
     {suggestions[0]}<a class={[link]} href={resolve("/suggestions")}>

@@ -61,7 +61,11 @@ export const photoScale = 50;
 export function photoBox(
   { width, height }: Pick<Photo, "width" | "height">,
   scale: number,
+  slide = { width: 960, height: 540 },
 ): { width: number; height: number } {
-  const ratio = Math.min((960 * scale) / 100 / width, (540 * scale) / 100 / height);
+  const ratio = Math.min(
+    (slide.width * scale) / 100 / width,
+    (slide.height * scale) / 100 / height,
+  );
   return { width: Math.round(width * ratio), height: Math.round(height * ratio) };
 }

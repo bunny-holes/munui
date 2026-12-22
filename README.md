@@ -52,6 +52,9 @@ background, and place it on the current slide as crisp SVG.
 | **Pick by design**              | Filter sets by look — line, fill, two-tone, color, logo — and compare the same six samples across sets.             |
 | **Weight, color, background**   | Step through weights, pick any color, and lay a square, rounded or circle background behind the icon.               |
 | **Insert or copy**              | Double-click or press _Insert_ to place the icon as it looks right now. Copy the SVG to paste anywhere else.        |
+| **Edit on the slide**           | Select an inserted icon to swap it, restyle several at once, or load it back into the pane.                         |
+| **Photos that fit**             | Select a shape or picture and the photo is cropped to its place and ratio.                                          |
+| **Works in AI apps**            | Add `https://munui.xiyo.dev/mcp` to Claude or ChatGPT ([how to](https://munui.xiyo.dev/connect)). No sign-up.       |
 | **History**                     | Icons you inserted or copied are kept on this device with their set and style, ready to pick again.                 |
 | **Sharp at any size**           | Everything lands as SVG, so it stays sharp however far you scale it.                                                |
 
@@ -115,16 +118,21 @@ Send ideas or problems at <https://munui.xiyo.dev/suggestions> — no sign-up ne
 
 ### 하는 일
 
-|                             |                                                                                                             |
-| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등.  |
-| **뜻으로 찾기**             | 모든 세트를 한글과 영어로 기기 안에서 찾는다. "비용 절감", "리스크" 같은 업무 말도 그 뜻의 그림으로 잇는다. |
-| **사진**                    | Unsplash, Pixabay, 한국관광공사 등 11곳의 사진·일러스트·텍스처를 한 번에 찾아 넣는다.                       |
-| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                      |
-| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                       |
-| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.                  |
-| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                             |
-| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                                |
+|                             |                                                                                                                                         |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등.                              |
+| **뜻으로 찾기**             | 모든 세트를 한글과 영어로 기기 안에서 찾는다. "비용 절감", "리스크" 같은 업무 말도 그 뜻의 그림으로 잇는다.                             |
+| **사진**                    | Unsplash, Pixabay, 한국관광공사 등 11곳의 사진·일러스트·텍스처를 한 번에 찾아 넣는다.                                                   |
+| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                                                  |
+| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                                                   |
+| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.                                              |
+| **슬라이드에서 고치기**     | 넣은 아이콘을 고르면 자리와 크기를 지킨 채 바꾸고, 여러 개의 색과 배경을 한 번에 맞추고, 작업창으로 불러와 고친다.                      |
+| **틀에 맞는 사진**          | 도형이나 그림을 고르고 넣으면 그 자리와 비율로 잘라 넣는다.                                                                             |
+| **즐겨찾기 순서**           | 아이콘과 사진에 별을 달고, 끌거나 Alt+화살표로 순서를 바꾼다.                                                                           |
+| **AI 앱에서**               | Claude나 ChatGPT에 `https://munui.xiyo.dev/mcp`를 더하면 AI가 아이콘과 사진을 찾아 쓴다([연결하는 법](https://munui.xiyo.dev/connect)). |
+| **PowerPoint 밖에서**       | <https://munui.xiyo.dev/pane>을 브라우저로 열어 그림(PNG)으로 복사한다. Chrome과 Edge에서는 앱으로 설치된다.                            |
+| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                                                         |
+| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                                                            |
 
 ### 설치
 
@@ -270,7 +278,7 @@ vp run sideload:mac:dev   # 주소를 localhost로 바꾼 manifest를 넣는다.
 
 - 화면과 Worker: `vp run deploy`가 빌드하고, D1에 아직 적용하지 않은 마이그레이션(`migrations/`)을 적용한 뒤
   정적 파일(`build/`)과 Worker(`worker/index.ts`)를 Cloudflare(`wrangler.jsonc`)의 <https://munui.xiyo.dev>에 올린다.
-  Worker는 `/api/*`만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시 설치하지 않는다.
+  Worker는 `/api/*`와 `/mcp`만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시 설치하지 않는다.
 - 설치: `static/manifest.xml`, `manifest.windows.xml`, `install.sh`, `install.ps1`, `uninstall.ps1`도 같은 곳에서
   내려준다. Mac 설치(`install.sh`)는 `manifest.xml`을 PowerPoint의 `wef` 폴더에 넣는다. Windows 설치(`install.ps1`)는
   `manifest.xml`을 `%LOCALAPPDATA%\Munui`에 받고 그 폴더를 신뢰할 수 있는 공유 폴더 카탈로그
@@ -349,6 +357,21 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 - `scripts/meaning.ts`와 `scripts/sources/meaning/`: 사진 검색어를 영어로 옮기는 뜻 표. 낱말을 더하거나 고칠 때는 갈래 파일이나
   `00-fixed.txt`에 `영어|한국어,…|일본어,…` 한 줄을 적고 `vp run sets`를 돌린다. 읽는 쪽은 `src/lib/shared/meaning`이다.
 - `scripts/sets.ts`와 `scripts/sources/`: 세트 목록을 만드는 스크립트와 원본별 파서.
+
+#### AI 연결(MCP)
+
+`worker/mcp.ts`가 `/mcp`에서 [Model Context Protocol](https://modelcontextprotocol.io) 요청을 받는다. 읽기만 하는 공개 서버라 가입과 열쇠가 없고,
+요청 사이에 아무것도 기억하지 않는다. 브라우저로 열면 안내(`/connect`)로 보낸다. 도구는 `search_icons`, `get_icons`(SVG·PNG), `list_icon_sets`,
+`search_photos`(한도가 빠듯한 Unsplash는 뺀다)다. 그림은 `/api/icons/<세트>/<이름>.svg|png?color=…&background=…`로도 받는다.
+
+- 아이콘 찾기는 `vp run find`(`vp run sets`에 들어 있다)가 만든 낱말 표 `static/sets/find/`를 읽는다. 목록을 통째로 뒤지면 Worker의 계산 시간을 넘는다.
+- PNG를 그릴 때 Worker 계산 시간이 요청마다 20~150ms 든다. 무료 요금제의 기준(10ms)을 넘으므로 쓰는 사람이 늘면 유료 요금제로 올린다.
+- 연결 시험: `claude mcp add --transport http munui https://munui.xiyo.dev/mcp`.
+
+#### PowerPoint 판마다 다른 것
+
+넣기, 바꾸기, 모양 맞추기는 `PowerPointApi 1.5`부터 된다. 도형 속 채우기는 1.8부터라, 그 아래(PowerPoint 2024 포함)에서는 잘라 낸 사진을 도형 위에
+얹는다. 테마 색, 대체 텍스트, 실제 슬라이드 크기는 1.10부터 쓴다. 안 되는 것은 조용히 뺀다.
 
 #### 스톡 사진 제공처
 

@@ -178,6 +178,69 @@ export default {
   "features.photos": "사진도 함께",
   "features.photosBody":
     "Unsplash, Pixabay, 한국관광공사 등 {count}곳의 사진과 일러스트, 텍스처를 한 번에 찾습니다.",
+  "slide.picked": "슬라이드에서 고른 그림 {count}개",
+  "slide.swap": "바꾸기",
+  "slide.swapHint": "지금 아이콘으로 바꾸기 · 자리와 크기는 그대로",
+  "slide.restyle": "모양 맞추기",
+  "slide.restyleHint": "고른 무늬 아이콘에 지금 색과 배경 입히기",
+  "slide.recall": "불러오기",
+  "slide.recallHint": "이 아이콘을 작업창으로 불러와 고치기",
+  "slide.fill": "틀에 맞춰 넣기",
+  "slide.fillHint": "고른 도형이나 그림 자리에 맞게 잘라 채우기",
+  "insert.themeColors": "발표 자료의 테마 색",
+  "insert.image": "그림 복사",
+  "insert.imageHint": "그림 복사 (PNG)",
+  "photo.favoritesEmpty": "별을 누른 사진이 여기에 모입니다.",
+  "keys.reorder": "즐겨찾기 순서 바꾸기 (끌어도 됩니다)",
+  "connect.title": "AI 앱에서 무늬 쓰기",
+  "connect.lead":
+    "Claude나 ChatGPT에 주소 하나만 더하면, 발표 자료를 만들 때 AI가 무늬에서 아이콘과 사진을 찾아 씁니다. 가입과 열쇠가 없고 무료입니다.",
+  "connect.address": "연결 주소",
+  "connect.copy": "주소 복사",
+  "connect.claudeStep1": "Claude의 커넥터 화면을 엽니다.",
+  "connect.openConnectors": "커넥터 화면 열기",
+  "connect.claudeStep2": "‘+ 추가’에서 ‘사용자 정의 커넥터 추가’를 고르고 위 주소를 붙여 넣습니다.",
+  "connect.claudeStep3":
+    "로그인 방식은 ‘로그인 없음’으로 두고 추가합니다. 대화창의 + 단추 > 커넥터에서 켭니다.",
+  "connect.claudeNote":
+    "무료 요금제는 사용자 정의 커넥터를 하나만 둘 수 있습니다. Team과 Enterprise는 조직 소유자가 먼저 추가해야 합니다.",
+  "connect.chatgptStep1": "ChatGPT 웹에서 플러그인 화면을 엽니다.",
+  "connect.chatgptStep2":
+    "더하기 단추 > ‘Add custom MCP server’를 고르고, 이름은 munui, Server URL은 위 주소로 적습니다.",
+  "connect.chatgptStep3":
+    "인증은 ‘No authentication’으로 두고 만든 뒤 설치합니다. 대화에서 @를 치고 munui를 고릅니다.",
+  "connect.chatgptNote": "회사 계정은 관리자의 설정에 따라 추가하지 못할 수 있습니다.",
+  "connect.code": "Claude Code",
+  "connect.codeBody": "터미널에서 이 한 줄을 실행합니다.",
+  "connect.codeCopy": "명령 복사",
+  "connect.others": "그 밖의 앱",
+  "connect.othersBody":
+    "VS Code처럼 원격 MCP 서버를 받는 앱이면 됩니다. 종류는 HTTP, 주소는 위와 같고, 인증은 없습니다.",
+  "connect.ask": "이렇게 말해 보세요",
+  "connect.ask1":
+    "“비용 절감, 협업, 보안을 다룬 슬라이드 세 장을 만들고, 장마다 munui에서 아이콘을 하나씩 골라 남색으로 넣어 줘.”",
+  "connect.ask2": "“munui에서 회의하는 사진을 찾아 표지 후보 세 장을 보여 줘.”",
+  "connect.ask3": "“이 목차에 어울리는 아이콘을 munui에서 같은 세트로 골라 PNG로 줘.”",
+  "connect.can": "AI가 할 수 있는 일",
+  "connect.can1": "아이콘 세트 {sets}개에서 한국어·영어·일본어로 아이콘 찾기",
+  "connect.can2": "색과 배경, 크기를 정해 SVG나 PNG로 받기",
+  "connect.can3": "무료 스톡 사진과 일러스트 찾기(Unsplash 제외)",
+  "connect.can4": "찾아 주기만 합니다. 내 문서를 읽거나 고치지 않습니다.",
+  "footer.connect": "AI 연결",
+  "landing.connectTitle": "Claude와 ChatGPT에서도 무늬로 찾습니다",
+  "landing.connectBody":
+    "주소 하나만 더하면 AI가 만드는 발표 자료에 무늬의 아이콘과 사진이 들어갑니다.",
+  "landing.connectMore": "연결하는 법",
+  "features.edit": "넣은 뒤에도 고치기",
+  "features.editBody":
+    "슬라이드의 아이콘을 고르면 자리와 크기는 그대로 두고 다른 아이콘으로 바꿉니다. 여러 개의 색과 배경을 한 번에 맞추기도 합니다.",
+  "features.fit": "틀에 맞는 사진",
+  "features.fitBody":
+    "도형이나 그림을 고르고 사진을 넣으면 그 자리와 비율에 맞게 잘려 들어갑니다. 자르고 줄일 일이 없습니다.",
+  "try.open": "새 창에서 열기",
+  "privacy.ai": "AI 앱에 연결했을 때",
+  "privacy.aiBody":
+    "AI 앱(Claude, ChatGPT 등)에 무늬를 연결하면, AI 앱이 찾을 말과 고른 아이콘의 이름, 색과 크기를 무늬 서버(munui.xiyo.dev/mcp)에 보냅니다. 무늬는 이것을 저장하지 않으며, 로그인이 없어 보낸 사람을 구분하지 않습니다. 사진을 찾을 때는 검색어를 위의 사진 제공처(Unsplash 제외)에 보냅니다. IP 주소는 너무 잦은 요청을 막는 데만 쓰고 저장하지 않습니다. AI 앱과 나눈 대화는 그 앱의 방침에 따라 처리됩니다.",
   "features.title": "기능",
   "features.search": "뜻으로 찾기",
   "features.searchBody":
@@ -243,7 +306,10 @@ export default {
     "네. 아이콘은 출처를 적지 않아도 되는 라이선스만 실었습니다. 로고는 각 회사의 상표라 그 회사의 지침을 따릅니다. 사진은 제공처의 라이선스를 따르며, 출처를 꼭 적어야 하는 사진은 넣을 때 사진 안에 출처를 함께 적습니다.",
   "faq.private": "문서 내용이 밖으로 나가나요?",
   "faq.privateAnswer":
-    "아니요. 무늬는 문서를 읽지 않습니다. 아이콘은 기기 안에서 찾고, 사진 검색어만 무늬 서버를 거쳐 사진 제공처에 갑니다.",
+    "아니요. 무늬는 문서의 글을 읽지 않습니다. 고른 도형의 자리와 크기, 테마 색만 기기 안에서 보고 어디에도 보내지 않습니다. 아이콘은 기기 안에서 찾고, 사진 검색어만 무늬 서버를 거쳐 사진 제공처에 갑니다.",
+  "faq.standalone": "PowerPoint 없이도 쓸 수 있나요?",
+  "faq.standaloneAnswer":
+    "네. 써 보기의 ‘새 창에서 열기’로 열고, 아이콘을 두 번 누르면 그림으로 복사됩니다. Google 슬라이드나 Word에 붙여 넣으면 됩니다. Chrome과 Edge에서는 주소창의 설치 단추로 앱처럼 깔아 둘 수도 있습니다.",
   "faq.internet": "인터넷이 필요한가요?",
   "faq.internetAnswer":
     "네. 작업창과 아이콘 그림을 열 때 받아 옵니다. 이미 넣은 아이콘은 파일 안에 저장되어 인터넷 없이도 보입니다.",
@@ -355,7 +421,7 @@ export default {
     "무늬(Munui)는 PowerPoint 작업창에서 아이콘과 사진을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘, 사진을 받는 요청만 보냅니다. 광고와 사용 분석 도구도 쓰지 않습니다.",
   "privacy.documents": "문서와 검색어",
   "privacy.documentsBody":
-    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘과 사진을 슬라이드에 넣기만 합니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Unsplash, Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과를 하루 동안 Cloudflare 캐시에 두고, Pixabay와 Wikimedia의 작은 사진은 Cloudflare R2에 저장해 다시 씁니다. Unsplash의 검색 결과(사진 주소와 설명, 작가 이름)도 R2에 저장해 모든 사용자가 같이 쓰며, 검색어는 알아볼 수 없는 값으로 바꿔 둡니다.",
+    "무늬는 프레젠테이션의 글과 그림을 읽지 않습니다. 고른 그림을 바꾸거나 틀에 맞춰 넣으려고 슬라이드에서 고른 도형의 종류와 자리, 크기, 무늬가 넣은 아이콘에 달아 둔 표시(아이콘 이름과 모양), 테마 색, 슬라이드 크기만 기기 안에서 읽으며, 이것을 어디에도 보내거나 저장하지 않습니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Unsplash, Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과를 하루 동안 Cloudflare 캐시에 두고, Pixabay와 Wikimedia의 작은 사진은 Cloudflare R2에 저장해 다시 씁니다. Unsplash의 검색 결과(사진 주소와 설명, 작가 이름)도 R2에 저장해 모든 사용자가 같이 쓰며, 검색어는 알아볼 수 없는 값으로 바꿔 둡니다.",
   "privacy.suggestions": "건의하기",
   "privacy.suggestionsBody":
     "{link}로 보낸 내용과 적은 이름(선택), 공개 여부, 보낸 시각을 Cloudflare D1에 저장합니다. 공개 건의는 건의 페이지에서 누구나 보고, 비공개 건의는 운영자와 보낸 작업창에서만 봅니다. 보낸 건의를 다시 보게 하려고 작업창(브라우저)에 무작위 열쇠를 하나 만들어 그 안에 기억해 두고, 서버에는 그 열쇠를 되돌릴 수 없게 바꾼 값(SHA-256)만 건의와 함께 저장합니다. 이 열쇠에는 이름이나 기기 정보가 들어 있지 않습니다. 보낼 때의 IP 주소는 너무 잦은 요청을 막는 데만 쓰고 저장하지 않습니다. 보낸 건의를 지우고 싶으면 건의하기로 알려 주세요.",

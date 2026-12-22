@@ -1,5 +1,6 @@
 <!-- @component 사진 탭: 검색, 갈래·주제·제공처 고르기, 사진 격자, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 좁은 작업창에서 격자를 넓게 쓰려고 고르는 것은 모두 심볼 한 줄에 두고, 작가와 출처, 제공처는 도움말(PhotoHelp)에 둔다. 열 화면 앞서 다음 쪽을 저절로 받는다. -->
 <script lang="ts">
+  import { tick, type Snippet } from "svelte";
   import {
     photoKey,
     photoKinds,
@@ -13,6 +14,7 @@
   import { t } from "#lib/shared/i18n/index.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import PhotoHelp from "./PhotoHelp.view.svelte";
+  import { Reorder } from "./reorder.svelte.js";
   import { aheadScreens, ScrollAhead } from "./scroll-ahead.svelte.js";
 
   type Props = {
@@ -48,6 +50,21 @@
     onScale: (scale: number) => void;
     onInsert: () => void;
     onCopy: () => void;
+    /** 주제 단추. 없으면 검색과 같다. */
+    onTopic?: (query: string) => void;
+    /** 즐겨찾기를 보는 중. */
+    favored?: boolean;
+    favoriteCount?: number;
+    /** 즐겨찾기를 열거나 닫는다. 없으면 별을 두지 않는다. */
+    onFavored?: () => void;
+    starred?: (photo: Photo) => boolean;
+    onStar?: (photo: Photo) => void;
+    /** 즐겨찾기의 사진을 다른 사진 앞으로 옮긴다(null이면 맨 뒤). */
+    onReorder?: (key: string, before: string | null) => void;
+    /** PowerPoint 밖인지. 넣기 자리에 복사 단추를 둔다. */
+    outside?: boolean;
+    /** 슬라이드에서 고른 틀에 할 일. */
+    slideBar?: Snippet;
   };
 
   let {
@@ -74,6 +91,15 @@
     onScale,
     onInsert,
     onCopy,
+    onTopic = onQuery,
+    favored = false,
+    favoriteCount = 0,
+    onFavored,
+    starred = () => false,
+    onStar,
+    onReorder,
+    outside = false,
+    slideBar,
   }: Props = $props();
 
   const kindGlyphs: Record<PhotoKind, GlyphName> = {
@@ -122,6 +148,10 @@
       [cursor, selected && photoKey(selected)].find((key) => key && keys.includes(key)) ?? keys[0]
     );
   });
+  const reorder = new Reorder(() => ({
+    keys: (items ?? []).map(photoKey),
+    onMove: onReorder,
+  }));
   const topOf = (cell: HTMLElement) => cell.getBoundingClientRect().top;
   function onCellKey(event: KeyboardEvent, at: number, photo: Photo): void {
     if (event.key === "Enter") {
@@ -130,11 +160,21 @@
       onPick(photo);
       return;
     }
-    const cells = [...(list?.querySelectorAll<HTMLButtonElement>("button") ?? [])];
+    const cells = [...(list?.querySelectorAll<HTMLButtonElement>("button[data-cell]") ?? [])];
     const across = cells.filter((cell) => topOf(cell) === topOf(cells[0])).length;
     const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: across, ArrowUp: -across }[event.key];
     if (step === undefined) return;
     event.preventDefault();
+    if (event.altKey && onReorder) {
+      const to = reorder.nudge(photoKey(photo), step);
+      cursor = photoKey(photo);
+      // 칸이 옮겨 가며 잃은 포커스를 되돌린다.
+      if (to !== null)
+        void tick().then(() =>
+          list?.querySelectorAll<HTMLButtonElement>("button[data-cell]")[to]?.focus(),
+        );
+      return;
+    }
     const next = Math.min(Math.max(at + step, 0), cells.length - 1);
     cursor = items ? photoKey(items[next]) : null;
     cells[next].focus();
@@ -224,7 +264,7 @@
             "photo-kind",
             t(`photo.kind.${value}`),
             kindGlyphs[value],
-            kind === value,
+            !favored && kind === value,
             () => onKind(value),
           )}
         {/each}
@@ -241,20 +281,38 @@
               type="button"
               aria-label={word}
               title={word}
-              aria-pressed={query === word}
+              aria-pressed={!favored && query === word}
               class={[
                 "min-w-0 flex-1",
                 cell,
                 index > 3 && "@max-[19.5rem]/pane:hidden",
-                query === word ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300",
+                !favored && query === word
+                  ? "bg-surface-200-800 text-surface-950-50"
+                  : "text-surface-700-300",
               ]}
-              onclick={() => onQuery(query === word ? "" : word)}
+              onclick={() => onTopic(!favored && query === word ? "" : word)}
             >
               <Glyph name={topic} />
             </button>
           {/each}
         {/if}
       </div>
+      {#if onFavored}
+        <button
+          type="button"
+          aria-label={t("set.favoritesCount", { count: favoriteCount })}
+          title={t("set.favoritesCount", { count: favoriteCount })}
+          aria-pressed={favored}
+          class={[
+            "w-9 shrink-0 border-s border-line-division",
+            cell,
+            favored ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300",
+          ]}
+          onclick={onFavored}
+        >
+          <Glyph name={favored ? "starred" : "star"} />
+        </button>
+      {/if}
       <!-- 심볼 위에 투명한 고르기 칸을 얹는다. 누르면 제공처 목록이 펼쳐진다. -->
       <div
         class={[
@@ -308,7 +366,11 @@
             "flex flex-col items-center gap-2 px-3 py-10 text-center text-sm text-surface-700-300",
           ]}
         >
-          <Glyph name="search" />{t("photo.empty")}
+          {#if favored && favoriteCount === 0}
+            <Glyph name="star" />{t("photo.favoritesEmpty")}
+          {:else}
+            <Glyph name="search" />{t("photo.empty")}
+          {/if}
         </p>
       {:else}
         <ul
@@ -323,9 +385,22 @@
           {#each items as photo, index (photoKey(photo))}
             {const key = $derived(photoKey(photo))}
             {const on = $derived(selected !== null && photoKey(selected) === key)}
-            <li class={["relative"]}>
+            <li
+              {...reorder.cell(key)}
+              class={["group relative", reorder.dragged === key && "opacity-40"]}
+            >
+              {#if reorder.mark(key)}
+                <span
+                  aria-hidden="true"
+                  class={[
+                    "pointer-events-none absolute inset-y-0 z-10 w-0.75 bg-accent",
+                    reorder.mark(key) === "before" ? "start-0" : "end-0",
+                  ]}
+                ></span>
+              {/if}
               <button
                 type="button"
+                data-cell
                 aria-label={photo.title || photo.author}
                 title={`${photo.title || photo.author} · ${photo.author}`}
                 aria-pressed={on}
@@ -347,6 +422,7 @@
                   alt=""
                   loading={index < ahead.eager ? "eager" : "lazy"}
                   decoding="async"
+                  draggable="false"
                   class={["size-full", drawn ? "object-contain" : "object-cover"]}
                 />
                 <!-- 그림이 테두리를 덮으므로 고른 표시를 그림 위에 얹는다. -->
@@ -357,6 +433,22 @@
                   ></span>
                 {/if}
               </button>
+              {#if onStar && (on || starred(photo))}
+                <button
+                  type="button"
+                  aria-label={starred(photo) ? t("favorite.remove") : t("favorite.add")}
+                  title={starred(photo) ? t("favorite.remove") : t("favorite.add")}
+                  aria-pressed={starred(photo)}
+                  tabindex={on ? 0 : -1}
+                  class={[
+                    "absolute end-[3px] top-[3px] flex size-7 items-center justify-center bg-surface-950/75 text-surface-50 hover:bg-surface-950",
+                    focus,
+                  ]}
+                  onclick={() => onStar(photo)}
+                >
+                  <Glyph name={starred(photo) ? "starred" : "star"} size="size-4" />
+                </button>
+              {/if}
               {#if on}
                 <!-- 누르기를 가로채지 않게 글만 얹는다. 작가와 출처로 가는 링크는 도움말에 있다. -->
                 <span
@@ -380,69 +472,72 @@
         "@container border-t border-line-structure @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
       ]}
     >
+      {@render slideBar?.()}
       <div class={["flex h-11 items-stretch"]}>
         <button
           type="button"
-          aria-label={t("insert.button")}
-          title={canInsert ? t("insert.button") : t("insert.outside")}
+          aria-label={outside ? t("photo.copy") : t("insert.button")}
+          title={outside ? t("photo.copy") : canInsert ? t("insert.button") : t("insert.outside")}
           class={[
             "flex min-w-0 flex-1 items-center justify-center bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
           ]}
-          disabled={!selected || !canInsert || working}
-          onclick={onInsert}
+          disabled={!selected || !(canInsert || outside) || working}
+          onclick={outside ? onCopy : onInsert}
         >
-          <Glyph name="insert" />
+          <Glyph name={outside ? (copied ? "check" : "copy") : "insert"} />
           <span aria-hidden="true" class={["ms-2 truncate text-sm font-semibold"]}>
-            {t("insert.label")}
+            {outside ? t("insert.image") : t("insert.label")}
           </span>
         </button>
-        <!-- 슬라이드에서 사진이 차지하는 크기를 그림으로 고른다. -->
-        <div
-          role="radiogroup"
-          aria-label={t("photo.scale")}
-          class={["flex shrink-0 border-e border-line-division"]}
-        >
-          {#each photoScales as step (step)}
-            <label
-              title={`${t("photo.scale")} ${step}%`}
-              class={[
-                "relative flex w-9 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-7",
-                scale === step
-                  ? "bg-surface-200-800 text-surface-950-50"
-                  : "text-surface-600-400 hover:bg-accent-hover",
-              ]}
-            >
-              <input
-                type="radio"
-                name="photo-scale"
-                aria-label={`${step}%`}
-                class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-                checked={scale === step}
-                onchange={() => onScale(step)}
-              />
-              <span
-                aria-hidden="true"
-                class={["flex h-3.5 w-5.5 items-center justify-center border border-current"]}
+        {#if !outside}
+          <!-- 슬라이드에서 사진이 차지하는 크기를 그림으로 고른다. -->
+          <div
+            role="radiogroup"
+            aria-label={t("photo.scale")}
+            class={["flex shrink-0 border-e border-line-division"]}
+          >
+            {#each photoScales as step (step)}
+              <label
+                title={`${t("photo.scale")} ${step}%`}
+                class={[
+                  "relative flex w-9 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-7",
+                  scale === step
+                    ? "bg-surface-200-800 text-surface-950-50"
+                    : "text-surface-600-400 hover:bg-accent-hover",
+                ]}
               >
-                <span class={["bg-current"]} style:width={`${step}%`} style:height={`${step}%`}
-                ></span>
-              </span>
-            </label>
-          {/each}
-        </div>
-        <button
-          type="button"
-          aria-label={t("photo.copy")}
-          title={t("photo.copy")}
-          class={[
-            "w-11 shrink-0 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
-            cell,
-          ]}
-          disabled={!selected || working}
-          onclick={onCopy}
-        >
-          <Glyph name={copied ? "check" : "copy"} />
-        </button>
+                <input
+                  type="radio"
+                  name="photo-scale"
+                  aria-label={`${step}%`}
+                  class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
+                  checked={scale === step}
+                  onchange={() => onScale(step)}
+                />
+                <span
+                  aria-hidden="true"
+                  class={["flex h-3.5 w-5.5 items-center justify-center border border-current"]}
+                >
+                  <span class={["bg-current"]} style:width={`${step}%`} style:height={`${step}%`}
+                  ></span>
+                </span>
+              </label>
+            {/each}
+          </div>
+          <button
+            type="button"
+            aria-label={t("photo.copy")}
+            title={t("photo.copy")}
+            class={[
+              "w-11 shrink-0 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
+              cell,
+            ]}
+            disabled={!selected || working}
+            onclick={onCopy}
+          >
+            <Glyph name={copied ? "check" : "copy"} />
+          </button>
+        {/if}
       </div>
       <p role="status" class={["sr-only"]}>
         {copied ? t("insert.copied") : working ? t("photo.loading") : ""}

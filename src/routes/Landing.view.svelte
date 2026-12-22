@@ -130,12 +130,15 @@
     { title: t("features.photos"), body: t("features.photosBody", { count: photoSources }) },
     { title: t("features.look"), body: t("features.lookBody") },
     { title: t("features.insert"), body: t("features.insertBody") },
+    { title: t("features.edit"), body: t("features.editBody") },
+    { title: t("features.fit"), body: t("features.fitBody") },
   ]);
 
   const faq = $derived([
     { q: t("faq.free"), a: t("faq.freeAnswer") },
     { q: t("faq.company"), a: t("faq.companyAnswer") },
     { q: t("faq.private"), a: t("faq.privateAnswer") },
+    { q: t("faq.standalone"), a: t("faq.standaloneAnswer") },
     { q: t("faq.internet"), a: t("faq.internetAnswer") },
     { q: t("faq.remove"), a: t("faq.removeAnswer") },
     { q: t("faq.which"), a: t("faq.whichAnswer") },
@@ -616,7 +619,7 @@
         class={["border-b border-surface-950-50"]}
       >
         {@render head("02", "features-title", t("features.title"))}
-        <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-4"]}>
+        <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-3"]}>
           {#each features as feature, index (feature.title)}
             <li
               class={["feature relative isolate flex flex-col gap-3 bg-surface-50-950 p-6 md:p-8"]}
@@ -633,6 +636,21 @@
             </li>
           {/each}
         </ol>
+        <a
+          href={resolve("/connect")}
+          class={[
+            "cta flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-surface-950-50 p-6 hover:bg-surface-100-900 md:px-8",
+            focusRing,
+          ]}
+        >
+          <span class={["flex min-w-0 flex-col gap-1"]}>
+            <strong class={["text-xl font-bold"]}>{t("landing.connectTitle")}</strong>
+            <span class={["text-surface-700-300"]}>{t("landing.connectBody")}</span>
+          </span>
+          <span class={["font-semibold whitespace-nowrap"]}>
+            {t("landing.connectMore")}<span aria-hidden="true" class={["arrow ps-2"]}>→</span>
+          </span>
+        </a>
       </section>
 
       <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
@@ -683,6 +701,16 @@
               ]}
             >
               <p class={["min-w-0 flex-1"]}>{t("try.note")}</p>
+              <a
+                href={resolve("/pane")}
+                target="_blank"
+                class={[
+                  "font-semibold text-surface-950-50 underline underline-offset-4",
+                  focusRing,
+                ]}
+              >
+                {t("try.open")}
+              </a>
               <button
                 type="button"
                 disabled={empty}
@@ -858,12 +886,21 @@
       </section>
     </main>
 
-    <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-5"]}>
+    <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-3 lg:grid-cols-6"]}>
       <a
         href={resolve("/suggestions")}
         class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}
       >
         {t("footer.suggest")}
+      </a>
+      <a
+        href={resolve("/connect")}
+        class={[
+          "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
+          focusRing,
+        ]}
+      >
+        {t("footer.connect")}
       </a>
       <a
         href={resolve("/support")}

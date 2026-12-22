@@ -37,16 +37,50 @@ export class PhotoFinder {
   renewing = $state(false);
   error = $state<string | null>(null);
   selected = $state<string | null>(null);
+  /** 즐겨찾기를 보는 중. 찾던 조건과 사진은 그대로 두고 화면만 바꾼다. */
+  favored = $state(false);
+  readonly #favorites: () => Photo[];
+  /** 격자에 보일 사진들. 즐겨찾기는 검색어가 있으면 제목과 작가로 거른다. */
+  readonly shown = $derived.by(() => {
+    if (!this.favored) return this.items;
+    const words = this.query.toLowerCase().split(/\s+/).filter(Boolean);
+    return this.#favorites().filter((photo) => {
+      const text = `${photo.title} ${photo.author}`.toLowerCase();
+      return words.every((word) => text.includes(word));
+    });
+  });
   readonly picked = $derived(
-    this.items?.find((photo) => photoKey(photo) === this.selected) ?? null,
+    this.shown?.find((photo) => photoKey(photo) === this.selected) ?? null,
   );
   /** 가장 늦은 요청의 번호. 앞선 요청의 답은 버린다. */
   #turn = 0;
   /** 다음 쪽을 받지 못하면 이때까지 다시 묻지 않는다. */
   #restUntil = 0;
 
-  constructor(search: typeof searchPhotos = searchPhotos) {
+  constructor(search: typeof searchPhotos = searchPhotos, favorites: () => Photo[] = () => []) {
     this.#search = search;
+    this.#favorites = favorites;
+  }
+
+  /** 즐겨찾기를 열기 전의 검색어. */
+  #before = "";
+
+  /** 즐겨찾기를 열거나 닫는다. 열 때는 검색어를 비워 모두 보이고, 닫으면 찾던 말과 사진으로 돌아간다. */
+  toggleFavored = (): void => {
+    this.selected = null;
+    if (this.favored) {
+      this.#leave();
+      return;
+    }
+    this.#before = this.query;
+    this.query = "";
+    this.favored = true;
+  };
+
+  #leave(): void {
+    if (!this.favored) return;
+    this.favored = false;
+    this.query = this.#before;
   }
 
   /** 첫 쪽부터 다시 받는다. 답이 올 때까지 지금 사진들을 그대로 둔다. */
@@ -54,7 +88,7 @@ export class PhotoFinder {
 
   /** 다음 쪽을 뒤에 붙인다. */
   more = async (): Promise<void> => {
-    if (this.next === null || this.busy || Date.now() < this.#restUntil) return;
+    if (this.favored || this.next === null || this.busy || Date.now() < this.#restUntil) return;
     await this.#fetch(this.next);
   };
 
@@ -62,10 +96,18 @@ export class PhotoFinder {
     const next = query.trim();
     if (next === this.query) return;
     this.query = next;
-    void this.load();
+    // 즐겨찾기에서는 모아 둔 것만 거르고 제공처에 묻지 않는다.
+    if (!this.favored) void this.load();
+  };
+
+  /** 주제를 누르면 즐겨찾기를 닫고 찾는다. */
+  browse = (query: string): void => {
+    this.#leave();
+    this.search(query);
   };
 
   setKind = (kind: PhotoKind): void => {
+    this.#leave();
     this.kind = kind;
     // 갈래마다 제공처가 달라, 없는 곳을 고른 채로 두지 않는다.
     this.source = null;
@@ -73,6 +115,7 @@ export class PhotoFinder {
   };
 
   setSource = (source: PhotoSource | null): void => {
+    this.#leave();
     this.source = source;
     void this.load();
   };

@@ -1,0 +1,6 @@
+{
+  // svelte-check가 읽는다. TypeScript 7이 .svelte 파일을 읽게 잇는다. 린트(`vp check`)의 TypeScript는 아직 이 칸을 몰라 따로 둔다.
+  "extends": "./tsconfig.json",
+  "contentMappers": [{ "package": "@sveltejs/ts-content-mapper" }],
+  "include": ["src", "scripts", "vite.config.ts"]
+}

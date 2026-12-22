@@ -108,73 +108,81 @@ function interleave(lists: Photo[][]): Photo[] {
   return Array.from({ length: longest }, (_, at) => lists.flatMap((list) => list[at] ?? [])).flat();
 }
 
+/** 여러 제공처에서 한꺼번에 찾는다. `without`의 제공처에는 묻지 않는다. */
+export async function findPhotos(
+  env: App["Bindings"],
+  origin: string,
+  input: Record<string, string | undefined>,
+  without: readonly PhotoSource[] = [],
+): Promise<PhotoPage> {
+  const { source: chosen, ...query } = v.parse(photoQuery, input);
+  const english = query.en || toEnglish(query.q, words);
+  const korean = toKorean(query.q, english);
+  // 쓸 수 있는 제공처를 한꺼번에 찾는다. 하나가 막혀도 나머지를 보이고, 캐시는 제공처마다 따로 둔다.
+  const able = photoSources.flatMap((source) => {
+    const key = sources[source].key(env);
+    return key !== undefined &&
+      !without.includes(source) &&
+      sources[source].kinds.includes(query.kind)
+      ? [{ source, key }]
+      : [];
+  });
+  const asked = able.filter(({ source }) => !chosen || source === chosen);
+  const answers = await Promise.allSettled(
+    asked.map(async ({ source, key }) => {
+      const url = new URL(`/api/photos/${source}`, origin);
+      url.search = new URLSearchParams({
+        ...query,
+        page: String(query.page),
+        form: answerForm,
+      }).toString();
+      const response = await daily(url, async () => {
+        const wanted = { ...query, english, korean };
+        const search = () => sources[source].search(key, wanted);
+        return Response.json(
+          await (sources[source].scarce ? listed(env.THUMBS, source, wanted, search) : search()),
+        );
+      });
+      return { source, ...((await response.json()) as Found) };
+    }),
+  );
+  const found = answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value : []));
+  const failed = answers.flatMap((answer) =>
+    answer.status === "rejected" ? [answer.reason as unknown] : [],
+  );
+  // 찾은 것이 없는데 막힌 곳이 있으면 "없음"이 아니라 까닭을 알려 다시 해 보게 한다.
+  if (failed.length > 0 && found.every((answer) => answer.items.length === 0))
+    sourceFailed(failed[0]);
+  for (const error of failed) console.error(String(error));
+  const late = (photo: Photo) => {
+    const { archive = false } = sources[photo.source];
+    return typeof archive === "function" ? archive(photo, { ...query, english, korean }) : archive;
+  };
+  const lists = (archive: boolean) =>
+    found.map((answer) => answer.items.filter((photo) => late(photo) === archive));
+  const items = [...interleave(lists(false)), ...interleave(lists(true))];
+  return {
+    items: await Promise.all(items.map((photo) => relay(photo, env.PIXABAY_KEY))),
+    next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
+    sources: found.filter((answer) => answer.items.length > 0).map((answer) => answer.source),
+    offered: able.flatMap(({ source }) =>
+      // 자주 막히는 곳은 이번에 찾은 것이 있을 때만 고르게 한다.
+      !sources[source].unsteady ||
+      source === chosen ||
+      found.some((answer) => answer.source === source && answer.items.length > 0)
+        ? [source]
+        : [],
+    ),
+  };
+}
+
 export const photos = new Hono<App>()
   .get("/", async (c) => {
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
-    const { source: chosen, ...query } = v.parse(photoQuery, c.req.query());
-    const english = query.en || toEnglish(query.q, words);
-    const korean = toKorean(query.q, english);
-    // 쓸 수 있는 제공처를 한꺼번에 찾는다. 하나가 막혀도 나머지를 보이고, 캐시는 제공처마다 따로 둔다.
-    const able = photoSources.flatMap((source) => {
-      const key = sources[source].key(c.env);
-      return key !== undefined && sources[source].kinds.includes(query.kind)
-        ? [{ source, key }]
-        : [];
-    });
-    const asked = able.filter(({ source }) => !chosen || source === chosen);
-    const answers = await Promise.allSettled(
-      asked.map(async ({ source, key }) => {
-        const url = new URL(`/api/photos/${source}`, c.req.url);
-        url.search = new URLSearchParams({
-          ...query,
-          page: String(query.page),
-          form: answerForm,
-        }).toString();
-        const response = await daily(url, async () => {
-          const wanted = { ...query, english, korean };
-          const search = () => sources[source].search(key, wanted);
-          return Response.json(
-            await (sources[source].scarce
-              ? listed(c.env.THUMBS, source, wanted, search)
-              : search()),
-          );
-        });
-        return { source, ...((await response.json()) as Found) };
-      }),
-    );
-    const found = answers.flatMap((answer) => (answer.status === "fulfilled" ? answer.value : []));
-    const failed = answers.flatMap((answer) =>
-      answer.status === "rejected" ? [answer.reason as unknown] : [],
-    );
-    // 찾은 것이 없는데 막힌 곳이 있으면 "없음"이 아니라 까닭을 알려 다시 해 보게 한다.
-    if (failed.length > 0 && found.every((answer) => answer.items.length === 0))
-      sourceFailed(failed[0]);
-    for (const error of failed) console.error(String(error));
-    const late = (photo: Photo) => {
-      const { archive = false } = sources[photo.source];
-      return typeof archive === "function"
-        ? archive(photo, { ...query, english, korean })
-        : archive;
-    };
-    const lists = (archive: boolean) =>
-      found.map((answer) => answer.items.filter((photo) => late(photo) === archive));
+    const page = await findPhotos(c.env, c.req.url, c.req.query());
     // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다.
-    if (found.some((answer) => answer.items.length > 0))
-      c.header("Cache-Control", "private, max-age=600");
-    const items = [...interleave(lists(false)), ...interleave(lists(true))];
-    return c.json({
-      items: await Promise.all(items.map((photo) => relay(photo, c.env.PIXABAY_KEY))),
-      next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
-      sources: found.filter((answer) => answer.items.length > 0).map((answer) => answer.source),
-      offered: able.flatMap(({ source }) =>
-        // 자주 막히는 곳은 이번에 찾은 것이 있을 때만 고르게 한다.
-        !sources[source].unsteady ||
-        source === chosen ||
-        found.some((answer) => answer.source === source && answer.items.length > 0)
-          ? [source]
-          : [],
-      ),
-    } satisfies PhotoPage);
+    if (page.items.length > 0) c.header("Cache-Control", "private, max-age=600");
+    return c.json(page);
   })
   .all("/", only("GET"))
   .get("/thumb/:source/:id", async (c) => {

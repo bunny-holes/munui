@@ -1,5 +1,7 @@
 import { svgBox } from "#lib/entities/icon-set/index.js";
 import { setLocale, t } from "#lib/shared/i18n/index.js";
+import type { Size } from "./slide-layout.js";
+import { slideLink, type Placement } from "./slide-link.svelte.js";
 
 /**
  * 작업창이 열린 곳. PowerPoint 안이면 넣고, 밖(브라우저)이면 복사만 한다.
@@ -15,6 +17,19 @@ export type TrialInsert =
 
 /** 복사 아이콘을 체크로 바꿔 두는 시간(ms). */
 const COPIED_MS = 1200;
+
+/** 선택 자리에 쓴다. */
+const write = (data: string, coercionType: Office.CoercionType, size: Size): Promise<void> =>
+  new Promise((resolve, reject) => {
+    Office.context.document.setSelectedDataAsync(
+      data,
+      { coercionType, imageWidth: size.width, imageHeight: size.height },
+      (result) => {
+        if (result.status === Office.AsyncResultStatus.Succeeded) resolve();
+        else reject(new Error(result.error.message));
+      },
+    );
+  });
 
 /** Office.js로 PowerPoint와 잇는다. 연결은 `connect`에서 하고, 실패만 `error`로 알린다. */
 export class OfficeHost {
@@ -44,40 +59,28 @@ export class OfficeHost {
         info.host === Office.HostType.PowerPoint &&
         Office.context.requirements.isSetSupported("ImageCoercion", "1.2");
       this.state = supported ? "powerpoint" : "outside";
+      if (supported) slideLink.watch();
     });
   };
 
-  /** 지금 슬라이드의 선택 자리에 SVG를 넣는다. 크기는 SVG가 말하는 크기(pt)다: 아이콘은 늘 48pt, 배경은 그 둘레. */
-  insert = async (svg: string): Promise<void> => {
+  /**
+   * 지금 슬라이드에 SVG를 넣는다. 자리(`box`)가 없으면 SVG가 말하는 크기(pt)로 PowerPoint가 정한 자리에 들어간다. 새 도형을
+   * 찾아 설명과 꼬리표까지 달았으면 그 id를 돌려준다.
+   */
+  insert = async (svg: string, placement: Placement = { alt: "" }): Promise<string | null> => {
     if (this.state === "trial") {
       window.parent.postMessage(
         { type: "munui:insert", svg } satisfies TrialInsert,
         location.origin,
       );
-      return;
+      return null;
     }
-    this.busy = true;
-    this.error = null;
-    try {
-      await new Promise<void>((resolve, reject) => {
-        Office.context.document.setSelectedDataAsync(
-          svg,
-          {
-            coercionType: Office.CoercionType.XmlSvg,
-            imageWidth: svgBox(svg).width,
-            imageHeight: svgBox(svg).height,
-          },
-          (result) => {
-            if (result.status === Office.AsyncResultStatus.Succeeded) resolve();
-            else reject(new Error(result.error.message));
-          },
-        );
-      });
-    } catch (error) {
-      this.error = t("error.insert", { reason: String(error) });
-    } finally {
-      this.busy = false;
-    }
+    return this.#work(() =>
+      slideLink.place(
+        () => write(svg, Office.CoercionType.XmlSvg, placement.box ?? svgBox(svg)),
+        placement,
+      ),
+    );
   };
 
   /** 체험 슬라이드에 사진을 보낸다. 체험 작업창이 아니면 false이고 아무것도 하지 않는다. */
@@ -90,32 +93,38 @@ export class OfficeHost {
     return true;
   };
 
-  /** 지금 슬라이드의 선택 자리에 그림(JPEG나 PNG의 base64, 머리 없이)을 정한 크기(pt)로 넣는다. */
-  insertImage = async (base64: string, size: { width: number; height: number }): Promise<void> => {
-    if (this.state !== "powerpoint") return;
+  /** 지금 슬라이드에 그림(JPEG나 PNG의 base64, 머리 없이)을 정한 크기(pt)로 넣는다. */
+  insertImage = async (
+    base64: string,
+    size: Size,
+    placement: Placement = { alt: "" },
+  ): Promise<string | null> => {
+    if (this.state !== "powerpoint") return null;
+    return this.#work(() =>
+      slideLink.place(() => write(base64, Office.CoercionType.Image, size), placement),
+    );
+  };
+
+  /** 고른 도형의 속을 그림으로 채운다. */
+  fillShape = async (id: string, base64: string): Promise<boolean> =>
+    (await this.#work(() => slideLink.fill(id, base64).then(() => true))) ?? false;
+
+  removeShape = async (id: string): Promise<boolean> =>
+    (await this.#work(() => slideLink.remove(id).then(() => true))) ?? false;
+
+  /** 넣는 동안 바쁘다고 알리고, 실패하면 까닭을 남긴다. */
+  async #work<T>(task: () => Promise<T>): Promise<T | null> {
     this.busy = true;
     this.error = null;
     try {
-      await new Promise<void>((resolve, reject) => {
-        Office.context.document.setSelectedDataAsync(
-          base64,
-          {
-            coercionType: Office.CoercionType.Image,
-            imageWidth: size.width,
-            imageHeight: size.height,
-          },
-          (result) => {
-            if (result.status === Office.AsyncResultStatus.Succeeded) resolve();
-            else reject(new Error(result.error.message));
-          },
-        );
-      });
+      return await task();
     } catch (error) {
       this.error = t("error.insert", { reason: String(error) });
+      return null;
     } finally {
       this.busy = false;
     }
-  };
+  }
 
   /** PNG 그림을 클립보드에 복사한다. 받는 중인 그림도 된다. 붙여 넣으면 그림으로 들어간다. */
   copyPng = async (png: Promise<Blob>): Promise<void> => {

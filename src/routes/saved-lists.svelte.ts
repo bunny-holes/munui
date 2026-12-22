@@ -1,5 +1,6 @@
-// 이 기기의 저장소에만 두는 목록: 최근 아이콘, 즐겨찾기, 최근 색.
+// 이 기기의 저장소에만 두는 목록: 최근 아이콘, 즐겨찾기(아이콘과 사진), 최근 색.
 import { safeColor, type OptionValues } from "#lib/entities/icon-set/index.js";
+import { isPhotoId, photoKey, photoSources, type Photo } from "#lib/entities/photo/index.js";
 import { SavedList } from "#lib/shared/storage/index.js";
 
 /** 기억하는 아이콘 하나: 세트, 이름, 그때의 세트 값(굵기·채움 등). */
@@ -12,6 +13,7 @@ export interface SavedIcon {
 /** 최근 아이콘 수. 4칸 격자로 열두 줄이다. */
 export const recentLimit = 48;
 export const favoritesLimit = 240;
+export const favoritePhotosLimit = 120;
 /** 넣기 판에 보이는 최근 쓴 색 수. */
 export const colorLimit = 8;
 
@@ -63,6 +65,38 @@ export class FavoriteIcons extends SavedIcons {
     if (same) this.save(this.items.filter((item) => item !== same));
     else this.add(icon);
     return !same;
+  };
+}
+
+/** 그림 주소로 쓸 수 있는 글: https거나 무늬 서버의 것. */
+const isImageUrl = (value: unknown): value is string =>
+  typeof value === "string" && /^(https:\/\/|\/api\/photos\/)/.test(value);
+
+function isPhoto(value: unknown): value is Photo {
+  const photo = value as Partial<Photo> | null;
+  return (
+    typeof photo?.id === "string" &&
+    isPhotoId(photo.id) &&
+    photoSources.some((source) => source === photo.source) &&
+    typeof photo.title === "string" &&
+    typeof photo.author === "string" &&
+    isImageUrl(photo.thumb) &&
+    isImageUrl(photo.preview)
+  );
+}
+
+/** 별을 누른 사진. 그림은 두지 않고 주소와 출처만 남긴다. */
+export class FavoritePhotos extends SavedList<Photo> {
+  constructor() {
+    super("munui.favoritePhotos", favoritePhotosLimit, isPhoto);
+  }
+
+  find = (key: string): Photo | undefined => this.items.find((photo) => photoKey(photo) === key);
+
+  /** 없으면 맨 앞에 넣고 있으면 뺀다. */
+  toggle = (photo: Photo): void => {
+    const same = this.find(photoKey(photo));
+    this.save(same ? this.items.filter((item) => item !== same) : [photo, ...this.items]);
   };
 }
 

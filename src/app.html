@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="text-scale" content="scale" />
     <link rel="icon" href="%sveltekit.assets%/icons/icon-32.png" />
+    <!-- 브라우저에서 앱으로 설치할 때 쓴다. 작업창(/pane)이 앱의 첫 화면이다. -->
+    <link rel="manifest" href="%sveltekit.assets%/app.webmanifest" />
+    <link rel="apple-touch-icon" href="%sveltekit.assets%/icons/apple-touch-icon.png" />
     <!--
       PowerPoint가 작업창을 열 때 필요한 Office.js. PowerPoint가 여는 작업창(/pane)에만 싣는다. 소개 페이지와
       소개 페이지에 끼운 체험 작업창(/pane?try)은 PowerPoint 밖이라 싣지 않는다. 작업창 코드가 열 때 바로 Office를 찾으므로 document.write로 순서대로 불러온다.

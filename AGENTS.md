@@ -3,7 +3,7 @@
 ## 명령은 Vite+(`vp`)로만
 
 의존성 설치를 포함해 모든 명령을 `vp`와 `vpx`로 부른다. `node`, `npm`, `npx`, `pnpm`, `pnpx`, `yarn`, `bun`, `bunx`를 직접 부르지
-않는다. Node와 pnpm은 `vp` 안쪽에서 쓰인다: `package.json`의 `devEngines`에 적힌 판(Node 26.15.0, pnpm 12.29.0)을 `vp`가 받아
+않는다. Node와 pnpm은 `vp` 안쪽에서 쓰인다: `package.json`의 `devEngines`에 적힌 판(Node 26.15.1, pnpm 12.30.1)을 `vp`가 받아
 대신 부른다. 셸의 `node`, `pnpm`은 mise, Homebrew, Bun 같은 다른 관리자의 것일 수 있어 판이 맞는다는 보장이 없다.
 
 | 할 일                             | 명령                                             | 쓰지 않는 것                                  |

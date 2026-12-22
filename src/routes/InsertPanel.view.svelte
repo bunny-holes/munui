@@ -46,6 +46,12 @@
     onStar?: () => void;
     /** 최근 쓴 색. 새것부터. */
     recentColors?: string[];
+    /** 발표 자료의 테마 색. 읽지 못하면 비어 있다. */
+    themeColors?: string[];
+    /** 그림(PNG)으로 복사한다. 있으면 넣기 단추 대신 선다. */
+    onCopyImage?: () => void;
+    /** 슬라이드에서 고른 그림에 할 일. */
+    slideBar?: Snippet;
   };
 
   let {
@@ -70,6 +76,9 @@
     starred,
     onStar,
     recentColors = [],
+    themeColors = [],
+    onCopyImage,
+    slideBar,
   }: Props = $props();
 
   const size = $derived(look.size ?? insertSize);
@@ -110,9 +119,49 @@
   const moreId = $props.id();
   const many = $derived(count > 1);
   const insertLabel = $derived(many ? t("insert.many", { count }) : t("insert.button"));
+  /** 넣기 단추. PowerPoint 밖에서는 그림으로 복사하는 단추가 된다. */
+  const main = $derived(
+    onCopyImage
+      ? {
+          glyph: "copy" as const,
+          text: t("insert.image"),
+          label: t("insert.imageHint"),
+          run: onCopyImage,
+        }
+      : { glyph: "insert" as const, text: t("insert.label"), label: insertLabel, run: onInsert },
+  );
   const cell =
     "flex items-center justify-center -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
+
+{#snippet swatches(list: string[], label: string)}
+  <div
+    role="group"
+    aria-label={label}
+    title={label}
+    class={["grid h-9 grid-cols-8 bg-surface-50-950"]}
+  >
+    {#each list as color (color)}
+      <button
+        type="button"
+        aria-label={color.toUpperCase()}
+        title={`${label} ${color.toUpperCase()}`}
+        aria-pressed={color === look.color.toLowerCase()}
+        class={[
+          "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
+        ]}
+        onclick={() => onLook({ color })}
+      >
+        <span
+          aria-hidden="true"
+          class={["size-3.5 border border-line-structure"]}
+          style:background-color={color}
+        ></span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
 
 <!-- 작업창이 낮으면 판이 안에서 스크롤하고, 넣기 단추 줄은 늘 바닥에 붙어 보인다. 넓으면(48rem부터) 격자 옆에 선다. -->
 <section
@@ -121,6 +170,7 @@
     "relative @container min-h-0 overflow-y-auto border-t border-line-structure [scrollbar-width:none] @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
   ]}
 >
+  {@render slideBar?.()}
   <div class={["grid auto-rows-[minmax(2.25rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
     <!-- 미리보기, 이름, 별, 색, 스포이드가 한 줄이다. -->
     <div
@@ -226,33 +276,11 @@
 
     {#if foldable && more}
       <div id={moreId} class={["col-span-4 grid gap-px"]}>
+        {#if !fixedColor && themeColors.length > 0}
+          {@render swatches(themeColors, t("insert.themeColors"))}
+        {/if}
         {#if !fixedColor && recentColors.length > 0}
-          <div
-            role="group"
-            aria-label={t("insert.recentColors")}
-            title={t("insert.recentColors")}
-            class={["grid h-9 grid-cols-8 bg-surface-50-950"]}
-          >
-            {#each recentColors as color (color)}
-              <button
-                type="button"
-                aria-label={color.toUpperCase()}
-                title={color.toUpperCase()}
-                aria-pressed={color === look.color.toLowerCase()}
-                class={[
-                  "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-                  color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
-                ]}
-                onclick={() => onLook({ color })}
-              >
-                <span
-                  aria-hidden="true"
-                  class={["size-3.5 border border-line-structure"]}
-                  style:background-color={color}
-                ></span>
-              </button>
-            {/each}
-          </div>
+          {@render swatches(recentColors, t("insert.recentColors"))}
         {/if}
         {#if sized}
           <div
@@ -296,17 +324,17 @@
 
     <button
       type="button"
-      aria-label={insertLabel}
-      title={canInsert ? insertLabel : t("insert.outside")}
+      aria-label={main.label}
+      title={canInsert || onCopyImage ? main.label : t("insert.outside")}
       class={[
         "sticky bottom-0 z-10 col-span-2 flex h-11 items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
       ]}
-      disabled={!name || !canInsert || busy}
-      onclick={onInsert}
+      disabled={!name || (!canInsert && !onCopyImage) || busy}
+      onclick={main.run}
     >
-      <Glyph name="insert" />
+      <Glyph name={onCopyImage && copied ? "check" : main.glyph} />
       <span aria-hidden="true" class={["truncate text-sm font-semibold tabular-nums"]}>
-        {t("insert.label")}{many ? ` ${count}` : ""}
+        {main.text}{many && !onCopyImage ? ` ${count}` : ""}
       </span>
     </button>
     <button
@@ -322,7 +350,7 @@
       disabled={!name}
       onclick={onCopy}
     >
-      <Glyph name={copied ? "check" : "copy"} />
+      <Glyph name={onCopyImage ? "code" : copied ? "check" : "copy"} />
     </button>
     {#if foldable}
       <button

@@ -192,6 +192,70 @@ export default {
   "features.photos": "写真も一緒に",
   "features.photosBody":
     "Unsplash、Pixabay など {count} か所の写真、イラスト、テクスチャをまとめて探します。",
+  "slide.picked": "スライドで選択中 {count}個",
+  "slide.swap": "入れ替え",
+  "slide.swapHint": "このアイコンに入れ替え · 位置と大きさはそのまま",
+  "slide.restyle": "見た目をそろえる",
+  "slide.restyleHint": "選択中のMunuiアイコンに今の色と背景を適用",
+  "slide.recall": "読み込み",
+  "slide.recallHint": "このアイコンを作業ウィンドウに読み込んで直す",
+  "slide.fill": "枠に合わせて入れる",
+  "slide.fillHint": "選択中の図形や画像に合わせて切り抜く",
+  "insert.themeColors": "テーマの色",
+  "insert.image": "画像をコピー",
+  "insert.imageHint": "画像をコピー (PNG)",
+  "photo.favoritesEmpty": "星を押した写真がここに集まります。",
+  "keys.reorder": "お気に入りの並べ替え(ドラッグも可)",
+  "connect.title": "AI アプリで munui を使う",
+  "connect.lead":
+    "Claude や ChatGPT にアドレスを1つ追加するだけで、資料を作るときに AI が munui からアイコンと写真を探して使います。登録もキーも不要で、無料です。",
+  "connect.address": "接続アドレス",
+  "connect.copy": "アドレスをコピー",
+  "connect.claudeStep1": "Claude のコネクタ画面を開きます。",
+  "connect.openConnectors": "コネクタ画面を開く",
+  "connect.claudeStep2":
+    "「+ 追加」から「カスタムコネクタを追加」を選び、上のアドレスを貼り付けます。",
+  "connect.claudeStep3":
+    "サインイン方法は「サインインなし」のまま追加します。チャットの + ボタン > コネクタでオンにします。",
+  "connect.claudeNote":
+    "無料プランで追加できるカスタムコネクタは1つです。Team と Enterprise では、先に組織の所有者が追加する必要があります。",
+  "connect.chatgptStep1": "Web 版 ChatGPT でプラグイン画面を開きます。",
+  "connect.chatgptStep2":
+    "プラスボタン > 「Add custom MCP server」を選び、名前は munui、Server URL には上のアドレスを入れます。",
+  "connect.chatgptStep3":
+    "認証は「No authentication」にして作成し、インストールします。チャットで @ を入力して munui を選びます。",
+  "connect.chatgptNote": "会社のアカウントでは、管理者の設定により追加できない場合があります。",
+  "connect.code": "Claude Code",
+  "connect.codeBody": "ターミナルでこの1行を実行します。",
+  "connect.codeCopy": "コマンドをコピー",
+  "connect.others": "そのほかのアプリ",
+  "connect.othersBody":
+    "VS Code など、リモート MCP サーバーに対応したアプリで使えます。種類は HTTP、アドレスは上と同じで、認証はありません。",
+  "connect.ask": "こう頼んでみてください",
+  "connect.ask1":
+    "「コスト削減、協業、セキュリティのスライドを3枚作り、それぞれに munui のアイコンを1つずつ紺色で入れて。」",
+  "connect.ask2": "「munui で会議の写真を探して、表紙の候補を3枚見せて。」",
+  "connect.ask3": "「この目次に合うアイコンを munui の同じセットから選んで、PNG でください。」",
+  "connect.can": "AI にできること",
+  "connect.can1": "{sets} のアイコンセットから日本語・英語・韓国語でアイコンを探す",
+  "connect.can2": "色、背景、大きさを決めて SVG か PNG で受け取る",
+  "connect.can3": "無料のストック写真とイラストを探す（Unsplash を除く）",
+  "connect.can4": "探すだけです。文書を読んだり変えたりしません。",
+  "footer.connect": "AI 連携",
+  "landing.connectTitle": "Claude と ChatGPT からも使えます",
+  "landing.connectBody":
+    "アドレスを1つ追加すると、AI が作る資料に munui のアイコンと写真が入ります。",
+  "landing.connectMore": "接続のしかた",
+  "features.edit": "入れたあとも直せる",
+  "features.editBody":
+    "スライドのアイコンを選ぶと、位置と大きさはそのままで別のアイコンに替えられます。複数の色と背景を一度にそろえることもできます。",
+  "features.fit": "枠に合う写真",
+  "features.fitBody":
+    "図形や画像を選んで写真を入れると、その位置と比率に合わせて切り抜かれます。手で切り抜く手間がありません。",
+  "try.open": "新しいウィンドウで開く",
+  "privacy.ai": "AI アプリに接続したとき",
+  "privacy.aiBody":
+    "AI アプリ（Claude、ChatGPT など）に munui を接続すると、AI アプリが検索する言葉と、選んだアイコンの名前、色、大きさを munui のサーバー（munui.xiyo.dev/mcp）に送ります。munui はこれを保存せず、ログインがないため送信者を区別しません。写真を探すときは、検索語を上記の写真の提供元（Unsplash を除く）に送ります。IP アドレスは過剰なリクエストを防ぐためだけに使い、保存しません。AI アプリとの会話は、そのアプリのポリシーに従って処理されます。",
   "features.title": "機能",
   "features.search": "意味で探す",
   "features.searchBody":
@@ -258,7 +322,10 @@ export default {
     "はい。アイコンは出典の表示が要らないライセンスのものだけを載せています。ロゴは各社の商標なので、その会社の指針に従ってください。写真は提供元のライセンスに従い、出典の表示が必要な写真は、挿入するときに写真の中に出典を書き込みます。",
   "faq.private": "文書の内容が外に送られますか？",
   "faq.privateAnswer":
-    "いいえ。munui は文書を読みません。アイコンは端末の中で探し、写真の検索語だけが munui のサーバーを通って写真の提供元に送られます。",
+    "いいえ。munui は文書の文章を読みません。選んだ図形の位置と大きさ、テーマの色だけを端末の中で見て、どこにも送りません。アイコンは端末の中で探し、写真の検索語だけが munui のサーバーを通って写真の提供元に送られます。",
+  "faq.standalone": "PowerPoint なしでも使えますか？",
+  "faq.standaloneAnswer":
+    "はい。お試しの「新しいウィンドウで開く」で開き、アイコンをダブルクリックすると画像としてコピーされます。Google スライドや Word に貼り付けて使えます。Chrome と Edge では、アドレスバーのインストールボタンでアプリのように入れておくこともできます。",
   "faq.internet": "インターネットは必要ですか？",
   "faq.internetAnswer":
     "はい。作業ウィンドウとアイコンの画像は開くときに読み込みます。挿入済みのアイコンはファイル内に保存され、インターネットなしでも表示されます。",
@@ -367,7 +434,7 @@ export default {
     "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
   "privacy.documents": "文書と検索語",
   "privacy.documentsBody":
-    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Unsplash、Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果を1日間 Cloudflare のキャッシュに置き、Pixabay と Wikimedia の小さな写真は Cloudflare R2 に保存して再利用します。Unsplash の検索結果（写真のアドレスと説明、撮影者名）も R2 に保存してすべての利用者で共有し、検索語は読み取れない値に置き換えます。",
+    "munui はプレゼンテーションの文章や画像を読みません。画像を替えたり写真を枠に合わせたりするために、スライドで選んだ図形の種類と位置、大きさ、munui が挿入したアイコンに付けた印（アイコンの名前と見た目）、テーマの色、スライドの大きさだけを端末の中で読み、どこにも送らず保存もしません。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Unsplash、Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果を1日間 Cloudflare のキャッシュに置き、Pixabay と Wikimedia の小さな写真は Cloudflare R2 に保存して再利用します。Unsplash の検索結果（写真のアドレスと説明、撮影者名）も R2 に保存してすべての利用者で共有し、検索語は読み取れない値に置き換えます。",
   "privacy.suggestions": "要望",
   "privacy.suggestionsBody":
     "{link}から送った内容と入力した名前（任意）、公開設定、送信日時を Cloudflare D1 に保存します。公開の要望は要望ページで誰でも見られ、非公開の要望は運営者と送信した作業ウィンドウだけが見られます。送った要望を再び見られるよう、作業ウィンドウ（ブラウザー）にランダムなキーを1つ作って保存し、サーバーにはそのキーを元に戻せない形に変換した値（SHA-256）だけを要望とともに保存します。このキーには名前や端末の情報は含まれません。送信時の IP アドレスは過剰なリクエストを防ぐためだけに使い、保存しません。送った要望を削除したい場合は、要望ページからお知らせください。",

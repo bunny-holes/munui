@@ -12,7 +12,7 @@
   "assets": {
     "directory": "./build",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*"],
+    "run_worker_first": ["/api/*", "/mcp"],
   },
   "d1_databases": [
     {
@@ -36,6 +36,12 @@
       "namespace_id": "1203",
       "simple": { "limit": 60, "period": 60 },
     },
+    // MCP와 아이콘 그림 주소는 IP마다 1분에 240번까지다. AI 앱은 여러 사람이 한 IP로 온다.
+    {
+      "name": "MCP_LIMIT",
+      "namespace_id": "1204",
+      "simple": { "limit": 240, "period": 60 },
+    },
   ],
   "routes": [{ "pattern": "munui.xiyo.dev", "custom_domain": true }],
   // 미리 보기: dev 브랜치를 munui-dev.xiyo.dev에 올려 실제 환경에서 시험한다(`vp run deploy:preview`). 무료 플랜의 D1 개수
@@ -55,6 +61,7 @@
       "ratelimits": [
         { "name": "SUGGEST_LIMIT", "namespace_id": "1211", "simple": { "limit": 5, "period": 60 } },
         { "name": "PHOTO_LIMIT", "namespace_id": "1213", "simple": { "limit": 60, "period": 60 } },
+        { "name": "MCP_LIMIT", "namespace_id": "1214", "simple": { "limit": 240, "period": 60 } },
       ],
       "routes": [{ "pattern": "munui-dev.xiyo.dev", "custom_domain": true }],
     },

@@ -22,6 +22,7 @@ export {
 } from "./api/icon-set.request.js";
 export {
   composeSvg,
+  growthOf,
   insertSize,
   insertSizes,
   safeColor,
@@ -29,6 +30,7 @@ export {
   svgDataUrl,
   svgSize,
 } from "./lib/compose.util.js";
+export { pngOfSvg } from "./lib/raster.util.js";
 export { defaultValues, iconSets } from "./lib/registry.util.js";
 export { iconifySpecs, shardCount, shardOf, type IconifySpec } from "./lib/iconify.util.js";
 export {

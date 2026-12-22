@@ -100,6 +100,14 @@
     onStar?: () => void;
     /** 넣기 판의 최근 쓴 색. */
     recentColors?: string[];
+    /** 발표 자료의 테마 색. */
+    themeColors?: string[];
+    /** 즐겨찾기의 칸을 다른 칸 앞으로 옮긴다(null이면 맨 뒤). */
+    onReorder?: (key: string, before: string | null) => void;
+    /** 그림(PNG)으로 복사한다. PowerPoint 밖에서만 있고, 그때 넣기 단추 자리에 선다. */
+    onCopyImage?: () => void;
+    /** 슬라이드에서 고른 그림에 할 일. 고른 것이 있을 때만 넣기 판 위에 둔다. */
+    slideBar?: Snippet;
   };
 
   let {
@@ -147,6 +155,10 @@
     favorites = [],
     onStar,
     recentColors = [],
+    themeColors = [],
+    onReorder,
+    onCopyImage,
+    slideBar,
   }: Props = $props();
 
   const everywhere = $derived(scope === "all");
@@ -272,6 +284,7 @@
     { glyph: "grid", keys: ["Shift", command], label: "keys.many" },
     { glyph: "close", keys: ["Esc"], label: "keys.clear" },
     { glyph: "star", keys: [], label: "keys.star" },
+    { glyph: "swap", keys: ["Alt", "←", "→"], label: "keys.reorder" },
   ]);
   /** 건의 대화 상자. 열려 있는 동안만 안을 그려, 열 때마다 내 건의를 새로 받는다. */
   let suggestBox: HTMLDialogElement | undefined = $state();
@@ -714,6 +727,7 @@
             label={crossLabel}
             {marked}
             {onMark}
+            {onReorder}
           />
         {/if}
       {:else if everywhere}
@@ -797,6 +811,9 @@
       starred={selected && onStar ? isStarred(selected) : undefined}
       {onStar}
       {recentColors}
+      {themeColors}
+      {onCopyImage}
+      {slideBar}
     />
   </div>
 </div>
