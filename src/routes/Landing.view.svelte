@@ -10,6 +10,7 @@
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
+  import FeatureArt, { type FeatureArtName } from "./FeatureArt.view.svelte";
   import Glyph from "./Glyph.view.svelte";
   import HeroMotion from "./HeroMotion.view.svelte";
   import SlideSamples from "./SlideSamples.view.svelte";
@@ -125,13 +126,21 @@
   /** 지금 작업창에서 고를 수 있는 사진 제공처의 수. 키가 없거나 막힌 곳은 세지 않는다. */
   const photoSources = 11;
 
-  const features = $derived([
-    { title: t("features.search"), body: t("features.searchBody", { sets: iconSets.length }) },
-    { title: t("features.photos"), body: t("features.photosBody", { count: photoSources }) },
-    { title: t("features.look"), body: t("features.lookBody") },
-    { title: t("features.insert"), body: t("features.insertBody") },
-    { title: t("features.edit"), body: t("features.editBody") },
-    { title: t("features.fit"), body: t("features.fitBody") },
+  const features = $derived<{ art: FeatureArtName; title: string; body: string }[]>([
+    {
+      art: "search",
+      title: t("features.search"),
+      body: t("features.searchBody", { sets: iconSets.length }),
+    },
+    {
+      art: "photos",
+      title: t("features.photos"),
+      body: t("features.photosBody", { count: photoSources }),
+    },
+    { art: "look", title: t("features.look"), body: t("features.lookBody") },
+    { art: "insert", title: t("features.insert"), body: t("features.insertBody") },
+    { art: "edit", title: t("features.edit"), body: t("features.editBody") },
+    { art: "fit", title: t("features.fit"), body: t("features.fitBody") },
   ]);
 
   const faq = $derived([
@@ -625,12 +634,7 @@
               class={["feature relative isolate flex flex-col gap-3 bg-surface-50-950 p-6 md:p-8"]}
               style:--i={index}
             >
-              <div
-                aria-hidden="true"
-                class={["feature-no mb-8 text-6xl font-black tracking-tighter tabular-nums"]}
-              >
-                0{index + 1}
-              </div>
+              <FeatureArt name={feature.art} />
               <h3 class={["text-xl font-bold"]}>{feature.title}</h3>
               <p class={["text-surface-700-300"]}>{feature.body}</p>
             </li>
@@ -1082,7 +1086,7 @@
     transform: scaleX(1);
   }
 
-  /* 하는 일 칸: 올리면 먹 면이 아래에서 차오르고 글이 종이색으로 뒤집힌다. 번호는 윤곽만 있다. */
+  /* 하는 일 칸: 올리면 먹 면이 아래에서 차오르고 글이 종이색으로 뒤집힌다. */
   .feature::before {
     content: "";
     position: absolute;
@@ -1092,13 +1096,8 @@
     transform: scaleY(0);
     transform-origin: bottom;
   }
-  .feature-no {
-    color: transparent;
-    -webkit-text-stroke: 1px var(--ink);
-  }
   .feature h3,
-  .feature p,
-  .feature-no {
+  .feature p {
     transition: color 0.3s;
   }
   .feature:hover::before {
@@ -1107,9 +1106,6 @@
   .feature:hover h3,
   .feature:hover p {
     color: var(--paper);
-  }
-  .feature:hover .feature-no {
-    -webkit-text-stroke-color: var(--paper);
   }
 
   .rule {

@@ -208,42 +208,21 @@ export default {
   "photo.favoritesEmpty": "Photos you star are kept here.",
   "keys.reorder": "Reorder favorites (or drag)",
   "connect.title": "Use munui in AI apps",
-  "connect.lead":
-    "Add one address to Claude or ChatGPT, and the AI finds icons and photos in munui while it makes your slides. Free, with no account and no key.",
-  "connect.address": "Connection address",
+  "connect.lead": "Just ask. The AI finds it in munui and puts it on your slides.",
   "connect.copy": "Copy address",
-  "connect.claudeStep1": "Open the connectors page in Claude.",
   "connect.openConnectors": "Open connectors",
-  "connect.claudeStep2":
-    "Choose “+ Add”, then “Add custom connector”, and paste the address above.",
-  "connect.claudeStep3":
-    "Leave the sign-in method as “No sign-in” and add it. Turn it on in a chat with the + button > Connectors.",
   "connect.claudeNote":
     "The Free plan allows one custom connector. On Team and Enterprise, an organization owner has to add it first.",
-  "connect.chatgptStep1": "Open the Plugins page in ChatGPT on the web.",
-  "connect.chatgptStep2":
-    "Select the plus button, then “Add custom MCP server”. Name it munui and enter the address above as the Server URL.",
-  "connect.chatgptStep3":
-    "Set authentication to “No authentication”, create it and install it. In a chat, type @ and choose munui.",
   "connect.chatgptNote": "On a work account, your admin's settings may not allow adding it.",
   "connect.code": "Claude Code",
-  "connect.codeBody": "Run this line in your terminal.",
   "connect.codeCopy": "Copy command",
   "connect.others": "Other apps",
   "connect.othersBody":
     "Any app that accepts remote MCP servers works, such as VS Code. The type is HTTP, the address is the one above, and there is no authentication.",
   "connect.ask": "Try asking",
-  "connect.ask1":
-    "“Make three slides on cost reduction, collaboration and security, and add one navy icon from munui to each.”",
-  "connect.ask2":
-    "“Find photos of a team meeting in munui and show me three options for the cover.”",
-  "connect.ask3":
-    "“Pick icons from one munui set that fit this agenda and give them to me as PNG.”",
-  "connect.can": "What the AI can do",
-  "connect.can1": "Find icons in {sets} sets, in English, Korean or Japanese",
-  "connect.can2": "Get them as SVG or PNG in the color, background and size you want",
-  "connect.can3": "Find free stock photos and illustrations (except Unsplash)",
-  "connect.can4": "It only finds things. It does not read or change your documents.",
+  "connect.ask1": "Show me cost savings icons from munui",
+  "connect.ask2": "Put the piggy bank in a navy circle",
+  "connect.ask3": "Find a meeting photo in munui",
   "footer.connect": "AI apps",
   "landing.connectTitle": "Works in Claude and ChatGPT too",
   "landing.connectBody":
@@ -259,6 +238,32 @@ export default {
   "privacy.ai": "When connected to an AI app",
   "privacy.aiBody":
     "If you connect munui to an AI app (such as Claude or ChatGPT), the AI app sends the words to search for and the names, colors and sizes of the icons it chooses to the munui server (munui.xiyo.dev/mcp). munui does not store them, and because there is no sign-in it does not tell senders apart. When it looks for photos, the search terms are sent to the photo providers above (except Unsplash). IP addresses are used only to block excessive requests and are not stored. Your conversation with the AI app is handled under that app's policy.",
+  "connect.flow": "From a request to slides",
+  "connect.flow1": "You ask",
+  "connect.flow2": "It looks in munui",
+  "connect.flow3": "It's on the slide",
+  "connect.flowAsk":
+    "Make three slides on cost savings, teamwork and security with navy munui icons",
+  "connect.word1": "Cost savings",
+  "connect.word2": "Teamwork",
+  "connect.word3": "Security",
+  "connect.once": "Connect once",
+  "connect.sketch": "The pictures are simplified versions of the real screens.",
+  "connect.uiAdd": "+ Add",
+  "connect.uiCustom": "Add custom connector",
+  "connect.uiNoSignIn": "No sign-in",
+  "connect.uiSave": "Add",
+  "connect.uiConnectors": "Connectors",
+  "connect.claude1": "Press “+ Add”",
+  "connect.claude2": "Paste the address",
+  "connect.claude3": "Add it with “No sign-in”",
+  "connect.claude4": "Turn it on from + in the chat",
+  "connect.chatgpt1": "Press + in Plugins",
+  "connect.chatgpt2": "Paste the address",
+  "connect.chatgpt3": "Create without authentication, then install",
+  "connect.chatgpt4": "Call it with @ in the chat",
+  "connect.ask4": "Pick icons that fit this agenda",
+  "connect.tip": "Say “from munui” so the AI uses munui.",
   "features.title": "Features",
   "features.search": "Search by meaning",
   "features.searchBody":
