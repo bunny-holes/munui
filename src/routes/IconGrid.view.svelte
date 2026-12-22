@@ -55,7 +55,12 @@
   const colorFixed = (name: string) =>
     typeof fixedColor === "function" ? fixedColor(name) : fixedColor;
 
-  const grids = { 2: "grid-cols-2", 3: "grid-cols-3", 4: "grid-cols-4" };
+  /**
+   * 한 줄의 칸 수. 고른 칸 수는 좁은 작업창(440px까지)의 것이고, 작업창을 더 넓히면 칸이 커지는 대신 칸 수가 는다.
+   * 그래야 넓게 벌려도 아이콘이 한 화면에 많이 보인다.
+   */
+  let width = $state(0);
+  const across = $derived(Math.max(columns, Math.floor((width * columns) / 440)));
 
   /**
    * 무한 스크롤: 격자 끝의 표지가 스크롤 영역 아래 300px 안에 들어오면 다음 묶음을 부른다. 묶음이 늘 때마다 다시
@@ -96,8 +101,8 @@
   const moves: Record<string, (at: number) => number> = {
     ArrowRight: (at) => at + 1,
     ArrowLeft: (at) => at - 1,
-    ArrowDown: (at) => at + columns,
-    ArrowUp: (at) => at - columns,
+    ArrowDown: (at) => at + across,
+    ArrowUp: (at) => at - across,
     Home: () => 0,
     End: () => icons.length - 1,
   };
@@ -166,7 +171,7 @@
   const named = $derived(columns <= 3);
 </script>
 
-<section aria-label={t("grid.label")} class={["overflow-x-clip"]}>
+<section bind:clientWidth={width} aria-label={t("grid.label")} class={["overflow-x-clip"]}>
   {#if total === 0}
     <p
       class={[
@@ -176,7 +181,11 @@
       <Glyph name="search" />{t("grid.empty")}
     </p>
   {:else}
-    <ul bind:this={list} class={["-me-px grid", grids[columns]]}>
+    <ul
+      bind:this={list}
+      class={["-me-px grid"]}
+      style:grid-template-columns={`repeat(${across}, minmax(0, 1fr))`}
+    >
       {#if lead}
         <li class={["min-w-0 border-r border-b border-line-hair"]}>{@render lead()}</li>
       {/if}

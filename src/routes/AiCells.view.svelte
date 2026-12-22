@@ -35,7 +35,11 @@
     selectFailed = false,
   }: Props = $props();
 
-  const grids = { 2: "grid-cols-2", 4: "grid-cols-4" };
+  /** 작업창을 넓히면 칸이 커지는 대신 한 줄의 칸 수가 는다. 안 4개는 줄 너비만 묶는다. */
+  const grids = {
+    2: "grid-cols-2 @md/pane:grid-cols-4 @6xl/pane:grid-cols-8",
+    4: "max-w-2xl grid-cols-4",
+  };
   const stateNote = (cell: AiCell) =>
     cell.state === "waiting"
       ? t("aiCell.waiting")

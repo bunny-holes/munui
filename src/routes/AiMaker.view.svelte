@@ -222,7 +222,7 @@
   </div>
 {/snippet}
 
-<div class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
+<div class={["@container/pane flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   {#if showing}
     {@const shownStyle = styleOf(current?.style ?? style)}
     <header class={["flex h-11 items-stretch border-b border-line-structure"]}>
@@ -279,110 +279,112 @@
       {/if}
     </header>
 
-    <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
-      <section aria-label={t("grid.label")}>
-        <AiCells
-          {cells}
-          label={cellLabel}
-          caption={(index) => current?.names[index] ?? ""}
-          {selected}
-          columns={2}
-          {cellUrl}
-          fixedColor={(current?.style ?? style) === "color"}
-          {onSelect}
-          {onPick}
-          selectFailed={current?.mine === true}
-        />
-      </section>
-      {#if current?.mine && selected !== null}
-        {@const redrawLabel =
-          redrawing === selected
-            ? t("aiRedraw.busy")
-            : renamed
-              ? t("aiRedraw.rename", { cost: costs.redraw })
-              : t("aiRedraw.again", { cost: costs.redraw })}
-        <form
-          class={[
-            // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
-            "sticky bottom-0 z-10 flex h-10 items-stretch border-y border-line-division bg-surface-50-950",
-          ]}
-          onsubmit={(event) => {
-            event.preventDefault();
-            if (selected !== null && canRedraw) onRedraw(selected, rename);
-          }}
-        >
-          <label class={["min-w-0 flex-1"]} title={t("aiRedraw.name")}>
-            <span class={["sr-only"]}>{t("aiRedraw.name")}</span>
-            <input class={[field, "h-full"]} maxlength={aiLimits.name} bind:value={rename} />
-          </label>
-          <button
-            type="submit"
-            aria-label={redrawLabel}
-            title={redrawLabel}
+    <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
+      <main class={["min-h-[min(9rem,45%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+        <section aria-label={t("grid.label")}>
+          <AiCells
+            {cells}
+            label={cellLabel}
+            caption={(index) => current?.names[index] ?? ""}
+            {selected}
+            columns={2}
+            {cellUrl}
+            fixedColor={(current?.style ?? style) === "color"}
+            {onSelect}
+            {onPick}
+            selectFailed={current?.mine === true}
+          />
+        </section>
+        {#if current?.mine && selected !== null}
+          {@const redrawLabel =
+            redrawing === selected
+              ? t("aiRedraw.busy")
+              : renamed
+                ? t("aiRedraw.rename", { cost: costs.redraw })
+                : t("aiRedraw.again", { cost: costs.redraw })}
+          <form
             class={[
-              button,
-              "h-full w-14 shrink-0 gap-1 border-s border-line-division px-0 hover:bg-ai-hover",
+              // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
+              "sticky bottom-0 z-10 flex h-10 items-stretch border-y border-line-division bg-surface-50-950",
             ]}
-            disabled={!canRedraw}
+            onsubmit={(event) => {
+              event.preventDefault();
+              if (selected !== null && canRedraw) onRedraw(selected, rename);
+            }}
           >
-            {#if redrawing === selected}
-              <Glyph name="spinner" spin />
-            {:else}
-              <Glyph name={renamed ? "rename" : "redraw"} />
-              <span aria-hidden="true" class={["text-xs tabular-nums"]}>{costs.redraw}</span>
-            {/if}
-          </button>
-        </form>
-      {/if}
-      <p role="status" class={["sr-only"]}>{progress}</p>
-      {#if failed.length > 0}
-        <div role="alert" class={["flex items-stretch text-xs"]}>
-          <span class={["flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-error-700-300"]}>
-            <Glyph name="alert" size="size-4" />
-            <span>
-              {t("ai.failedCells", { count: failed.length })}
-              {failed[0].state === "failed" ? failed[0].error : ""}
-            </span>
-          </span>
-          {#if current?.mine}
+            <label class={["min-w-0 flex-1"]} title={t("aiRedraw.name")}>
+              <span class={["sr-only"]}>{t("aiRedraw.name")}</span>
+              <input class={[field, "h-full"]} maxlength={aiLimits.name} bind:value={rename} />
+            </label>
             <button
-              type="button"
-              aria-label={t("ai.redraw")}
-              title={t("ai.redraw")}
-              class={[square, "min-h-10"]}
-              onclick={onRetry}
+              type="submit"
+              aria-label={redrawLabel}
+              title={redrawLabel}
+              class={[
+                button,
+                "h-full w-14 shrink-0 gap-1 border-s border-line-division px-0 hover:bg-ai-hover",
+              ]}
+              disabled={!canRedraw}
             >
-              <Glyph name="redraw" />
+              {#if redrawing === selected}
+                <Glyph name="spinner" spin />
+              {:else}
+                <Glyph name={renamed ? "rename" : "redraw"} />
+                <span aria-hidden="true" class={["text-xs tabular-nums"]}>{costs.redraw}</span>
+              {/if}
             </button>
-          {/if}
-        </div>
-      {/if}
-      {#if error}
-        <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
-      {/if}
-    </main>
+          </form>
+        {/if}
+        <p role="status" class={["sr-only"]}>{progress}</p>
+        {#if failed.length > 0}
+          <div role="alert" class={["flex items-stretch text-xs"]}>
+            <span class={["flex min-w-0 flex-1 items-center gap-2 px-3 py-2 text-error-700-300"]}>
+              <Glyph name="alert" size="size-4" />
+              <span>
+                {t("ai.failedCells", { count: failed.length })}
+                {failed[0].state === "failed" ? failed[0].error : ""}
+              </span>
+            </span>
+            {#if current?.mine}
+              <button
+                type="button"
+                aria-label={t("ai.redraw")}
+                title={t("ai.redraw")}
+                class={[square, "min-h-10"]}
+                onclick={onRetry}
+              >
+                <Glyph name="redraw" />
+              </button>
+            {/if}
+          </div>
+        {/if}
+        {#if error}
+          <p role="alert" class={["px-3 py-2 text-xs text-error-700-300"]}>{error}</p>
+        {/if}
+      </main>
 
-    <InsertPanel
-      name={selected === null || !current ? null : current.names[selected]}
-      {preview}
-      {look}
-      options={[]}
-      values={{}}
-      onOption={() => {}}
-      {canInsert}
-      busy={insertBusy}
-      error={insertError}
-      {copied}
-      {onLook}
-      {onInsert}
-      {onCopy}
-      fixedColor={(current?.style ?? style) === "color"}
-      copyLabel={(current?.style ?? style) === "color" ? t("ai.copyPng") : t("insert.copy")}
-      settings={(current?.style ?? style) === "glyph" ? lookSettings : undefined}
-    />
+      <InsertPanel
+        name={selected === null || !current ? null : current.names[selected]}
+        {preview}
+        {look}
+        options={[]}
+        values={{}}
+        onOption={() => {}}
+        {canInsert}
+        busy={insertBusy}
+        error={insertError}
+        {copied}
+        {onLook}
+        {onInsert}
+        {onCopy}
+        fixedColor={(current?.style ?? style) === "color"}
+        copyLabel={(current?.style ?? style) === "color" ? t("ai.copyPng") : t("insert.copy")}
+        settings={(current?.style ?? style) === "glyph" ? lookSettings : undefined}
+      />
+    </div>
   {:else}
     <form
-      class={["flex flex-col"]}
+      class={["mx-auto flex w-full max-w-xl flex-col border-line-division @xl/pane:border-x"]}
       onsubmit={(event) => {
         event.preventDefault();
         seeNotice();
@@ -475,7 +477,11 @@
       </div>
     </form>
 
-    <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+    <main
+      class={[
+        "mx-auto min-h-0 w-full max-w-xl flex-1 overflow-y-auto border-line-division [scrollbar-width:none] @xl/pane:border-x",
+      ]}
+    >
       {#if !noticeSeen}
         <!-- 처음 한 번만 보이는 개인정보 안내. 닫거나 한 번 만들면 이 기기에서 다시 보이지 않는다. -->
         <div class={["flex items-start border-b border-line-division"]}>

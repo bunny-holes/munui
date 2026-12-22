@@ -513,7 +513,11 @@
 
 <svelte:window onkeydown={onWindowKey} />
 
-<div bind:this={root} class={["flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
+<!-- 좁으면 격자 아래에, 넓게 벌리면(48rem부터) 격자 옆에 넣기 판을 둔다. -->
+<div
+  bind:this={root}
+  class={["@container/pane flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}
+>
   <header class={["border-b border-line-structure"]}>
     <div class={["flex h-11 items-stretch"]}>
       <label class={["group relative flex min-w-0 flex-1"]}>
@@ -524,7 +528,7 @@
           dir="auto"
           aria-keyshortcuts="/"
           class={[
-            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
+            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[17.5rem]/pane:pe-2 @max-[17.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
           ]}
           placeholder={t("search.placeholder")}
           value={query}
@@ -538,7 +542,7 @@
         <kbd
           aria-hidden="true"
           class={[
-            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden",
+            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[17.5rem]/pane:hidden",
           ]}>/</kbd
         >
       </label>
@@ -548,7 +552,7 @@
         title={t("history.tooltip")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "flex w-11 shrink-0 @max-[17.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={openHistory}
       >
@@ -560,7 +564,7 @@
         title={t("help.button")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "flex w-11 shrink-0 @max-[17.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={() => help?.showModal()}
       >
@@ -595,7 +599,7 @@
           <label
             title={t("columns.choice", { count: choice })}
             class={[
-              "relative flex w-8 items-center justify-center border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
+              "relative flex w-8 items-center justify-center @max-[17.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
               choice === columns
                 ? "bg-accent-mid text-on-tone"
                 : "text-surface-600-400 hover:bg-accent-hover",
@@ -621,180 +625,183 @@
     </div>
   </header>
 
-  <main class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
-    {@render aiPanel?.()}
-    {#if catalog && nothingHere}
-      {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}
-      <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
-        <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
-          {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
-        </p>
-        {#if askAi}
-          <div class={["py-3"]}>{@render aiTile?.(true)}</div>
-        {/if}
-        {#if !elsewhere}
-          <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
-            {t("elsewhere.searching")}
+  <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
+    <!-- 작업창이 낮아도 아이콘 한 줄 넘게 보이게 높이를 남긴다. 모자란 만큼은 넣기 판이 안에서 스크롤한다. -->
+    <main class={["min-h-[min(9rem,45%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+      {@render aiPanel?.()}
+      {#if catalog && nothingHere}
+        {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}
+        <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
+          <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
+            {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
           </p>
-        {:else if elsewhere.length === 0}
-          <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
-            {t("elsewhere.none")}
+          {#if askAi}
+            <div class={["py-3"]}>{@render aiTile?.(true)}</div>
+          {/if}
+          {#if !elsewhere}
+            <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
+              {t("elsewhere.searching")}
+            </p>
+          {:else if elsewhere.length === 0}
+            <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
+              {t("elsewhere.none")}
+            </p>
+          {:else}
+            <p class={["px-3 pb-3 text-center text-xs text-surface-700-300"]}>
+              {t("elsewhere.found")}
+            </p>
+            <ul class={["divide-y divide-line-hair border-y border-line-division"]}>
+              <li>
+                <button
+                  type="button"
+                  class={[
+                    "flex h-11 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+                  ]}
+                  onclick={() => onSetChange("*")}
+                >
+                  <span>{t("elsewhere.all")}</span>
+                  <span class={["shrink-0 text-xs font-normal text-surface-700-300 tabular-nums"]}
+                    >{t("count", {
+                      count: formatNumber(elsewhere.reduce((sum, other) => sum + other.count, 0)),
+                    })}</span
+                  >
+                </button>
+              </li>
+              {#each elsewhere.slice(0, 6) as other (other.id)}
+                {@const target = sets.find((candidate) => candidate.id === other.id)}
+                {#if target}
+                  <li>
+                    <button
+                      type="button"
+                      class={[
+                        "flex h-11 w-full items-center justify-between px-3 text-sm -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+                      ]}
+                      onclick={() => onSetChange(target.id)}
+                    >
+                      <span class={["truncate"]}>{titleOf(target)}</span>
+                      <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}
+                        >{t("elsewhere.view", { count: formatNumber(other.count) })}</span
+                      >
+                    </button>
+                  </li>
+                {/if}
+              {/each}
+            </ul>
+          {/if}
+        </section>
+      {:else if favored}
+        {#if favorites.length === 0}
+          <p
+            class={[
+              "flex flex-col items-center gap-2 px-3 py-10 text-center text-sm text-surface-700-300",
+            ]}
+          >
+            <Glyph name="star" />{t("favorites.empty")}
           </p>
         {:else}
-          <p class={["px-3 pb-3 text-center text-xs text-surface-700-300"]}>
-            {t("elsewhere.found")}
-          </p>
-          <ul class={["divide-y divide-line-hair border-y border-line-division"]}>
-            <li>
-              <button
-                type="button"
-                class={[
-                  "flex h-11 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-                ]}
-                onclick={() => onSetChange("*")}
-              >
-                <span>{t("elsewhere.all")}</span>
-                <span class={["shrink-0 text-xs font-normal text-surface-700-300 tabular-nums"]}
-                  >{t("count", {
-                    count: formatNumber(elsewhere.reduce((sum, other) => sum + other.count, 0)),
-                  })}</span
-                >
-              </button>
-            </li>
-            {#each elsewhere.slice(0, 6) as other (other.id)}
-              {@const target = sets.find((candidate) => candidate.id === other.id)}
-              {#if target}
-                <li>
-                  <button
-                    type="button"
-                    class={[
-                      "flex h-11 w-full items-center justify-between px-3 text-sm -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-                    ]}
-                    onclick={() => onSetChange(target.id)}
-                  >
-                    <span class={["truncate"]}>{titleOf(target)}</span>
-                    <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}
-                      >{t("elsewhere.view", { count: formatNumber(other.count) })}</span
-                    >
-                  </button>
-                </li>
-              {/if}
-            {/each}
-          </ul>
+          <IconGrid
+            icons={results.slice(0, limit)}
+            total={results.length}
+            {selected}
+            {columns}
+            previewUrl={favoritePreview}
+            {onSelect}
+            {onPick}
+            {onMore}
+            fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+            label={crossLabel}
+            lead={askAi ? aiLead : undefined}
+            {marked}
+            {onMark}
+          />
         {/if}
-      </section>
-    {:else if favored}
-      {#if favorites.length === 0}
-        <p
-          class={[
-            "flex flex-col items-center gap-2 px-3 py-10 text-center text-sm text-surface-700-300",
-          ]}
-        >
-          <Glyph name="star" />{t("favorites.empty")}
-        </p>
-      {:else}
+      {:else if everywhere}
+        {#if !searchIndex}
+          <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
+            {t("loading.index")}
+          </p>
+        {:else if results.length === 0 && askAi}
+          <p class={["px-3 pt-8 pb-3 text-center text-sm text-surface-700-300"]}>
+            {t("grid.empty")}
+          </p>
+          {@render aiTile?.(true)}
+        {:else}
+          <IconGrid
+            icons={results.slice(0, limit)}
+            total={results.length}
+            {selected}
+            {columns}
+            previewUrl={crossPreview}
+            {onSelect}
+            {onPick}
+            {onMore}
+            fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+            label={crossLabel}
+            lead={askAi ? aiLead : undefined}
+            {marked}
+            {onMark}
+            starred={isStarred}
+          />
+        {/if}
+      {:else if catalog}
         <IconGrid
           icons={results.slice(0, limit)}
           total={results.length}
           {selected}
           {columns}
-          previewUrl={favoritePreview}
+          previewUrl={(name) => set.svgUrl(name, values)}
           {onSelect}
           {onPick}
           {onMore}
-          fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
-          label={crossLabel}
-          lead={askAi ? aiLead : undefined}
-          {marked}
-          {onMark}
-        />
-      {/if}
-    {:else if everywhere}
-      {#if !searchIndex}
-        <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-          {t("loading.index")}
-        </p>
-      {:else if results.length === 0 && askAi}
-        <p class={["px-3 pt-8 pb-3 text-center text-sm text-surface-700-300"]}>
-          {t("grid.empty")}
-        </p>
-        {@render aiTile?.(true)}
-      {:else}
-        <IconGrid
-          icons={results.slice(0, limit)}
-          total={results.length}
-          {selected}
-          {columns}
-          previewUrl={crossPreview}
-          {onSelect}
-          {onPick}
-          {onMore}
-          fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
-          label={crossLabel}
+          fixedColor={set.fixedColor ?? false}
           lead={askAi ? aiLead : undefined}
           {marked}
           {onMark}
           starred={isStarred}
         />
+      {:else if failure}
+        <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
+          <p class={["font-semibold"]}>{t("failure.catalog")}</p>
+          <p class={["text-xs break-all text-surface-700-300"]}>{failure}</p>
+          <button
+            type="button"
+            class={[
+              "mt-2 h-10 bg-accent text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent",
+            ]}
+            onclick={onRetry}>{t("retry")}</button
+          >
+        </div>
+      {:else}
+        <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
+          {t("loading.catalog")}
+        </p>
       {/if}
-    {:else if catalog}
-      <IconGrid
-        icons={results.slice(0, limit)}
-        total={results.length}
-        {selected}
-        {columns}
-        previewUrl={(name) => set.svgUrl(name, values)}
-        {onSelect}
-        {onPick}
-        {onMore}
-        fixedColor={set.fixedColor ?? false}
-        lead={askAi ? aiLead : undefined}
-        {marked}
-        {onMark}
-        starred={isStarred}
-      />
-    {:else if failure}
-      <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
-        <p class={["font-semibold"]}>{t("failure.catalog")}</p>
-        <p class={["text-xs break-all text-surface-700-300"]}>{failure}</p>
-        <button
-          type="button"
-          class={[
-            "mt-2 h-10 bg-accent text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent",
-          ]}
-          onclick={onRetry}>{t("retry")}</button
-        >
-      </div>
-    {:else}
-      <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
-        {t("loading.catalog")}
-      </p>
-    {/if}
-  </main>
+    </main>
 
-  <InsertPanel
-    name={aiPicked ? aiPicked.name : selected && crossed ? panelLabel(selected) : selected}
-    {preview}
-    {look}
-    options={aiPicked ? [] : panelOptions}
-    {values}
-    {onOption}
-    {canInsert}
-    {busy}
-    {error}
-    {copied}
-    {onLook}
-    {onInsert}
-    {onCopy}
-    fixedColor={aiPicked ? aiPicked.fixedColor : (set.fixedColor ?? false)}
-    settings={aiPicked?.fixedColor ? undefined : lookSettings}
-    copyLabel={aiPicked?.fixedColor ? t("ai.copyPng") : undefined}
-    sized
-    count={aiPicked ? 1 : Math.max(1, marked.length)}
-    starred={!aiPicked && selected && onStar ? isStarred(selected) : undefined}
-    {onStar}
-    {recentColors}
-  />
+    <InsertPanel
+      name={aiPicked ? aiPicked.name : selected && crossed ? panelLabel(selected) : selected}
+      {preview}
+      {look}
+      options={aiPicked ? [] : panelOptions}
+      {values}
+      {onOption}
+      {canInsert}
+      {busy}
+      {error}
+      {copied}
+      {onLook}
+      {onInsert}
+      {onCopy}
+      fixedColor={aiPicked ? aiPicked.fixedColor : (set.fixedColor ?? false)}
+      settings={aiPicked?.fixedColor ? undefined : lookSettings}
+      copyLabel={aiPicked?.fixedColor ? t("ai.copyPng") : undefined}
+      sized
+      count={aiPicked ? 1 : Math.max(1, marked.length)}
+      starred={!aiPicked && selected && onStar ? isStarred(selected) : undefined}
+      {onStar}
+      {recentColors}
+    />
+  </div>
 </div>
 
 {#snippet aiLead()}

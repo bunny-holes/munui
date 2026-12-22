@@ -54,7 +54,10 @@
       oninput={(event) => onChange(choices[Number(event.currentTarget.value)].value)}
     />
   </span>
-  <span aria-hidden="true" class={["w-22 text-end text-xs whitespace-nowrap tabular-nums"]}
-    >{current}</span
+  <span
+    aria-hidden="true"
+    class={[
+      "w-14 text-end text-xs leading-tight tabular-nums @min-[17.5rem]:w-22 @min-[17.5rem]:whitespace-nowrap",
+    ]}>{current}</span
   >
 </label>

@@ -30,13 +30,21 @@ describe("Landing.view", () => {
   it("첫 화면에 한 줄 소개와 작업창을 쓰는 그림이 있고, 그림은 낭독하지 않는다", async () => {
     const { container } = await render(Landing);
     await expect.element(page.getByRole("heading", { level: 1, name: "무늬" })).toBeVisible();
-    await expect
-      .element(page.getByText("PowerPoint에서 아이콘을 찾아 바로 슬라이드에 넣습니다."))
-      .toBeVisible();
+    await expect.element(page.getByText(/^아이콘 \d+벌을 엮은 견본첩\.$/)).toBeVisible();
     await expect
       .element(page.getByText(/^작업창에서 아이콘을 고르고 굵기를 정한 뒤/))
       .toBeVisible();
     expect(scene(container).getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("견본은 벌마다 같은 뜻 여섯 칸을 두고, 견본을 받으면 그림을 채운다", async () => {
+    const names = ["home", "search", "star", "favorite", "settings", "person"];
+    const { container, rerender } = await render(Landing);
+    const rows = () => [...container.querySelectorAll("#specimen li")];
+    expect(rows().length).toBeGreaterThanOrEqual(10);
+    expect(container.querySelectorAll("#specimen img").length).toBe(0);
+    await rerender({ samples: { "material-symbols": { count: 6, names } } });
+    expect(rows()[0].querySelectorAll("img").length).toBe(6);
   });
 
   it("그림은 돌다가 멈추기 단추로 멈추고 이어 보기로 다시 돈다", async () => {
@@ -136,7 +144,7 @@ describe("Landing.view", () => {
     await render(Landing);
     await page.getByRole("tab", { name: "Mac" }).click();
     const button = page.getByRole("button", { name: "명령어 복사하기" });
-    await expect.element(button.getByText("클릭하세요!")).toBeVisible();
+    await expect.element(button.getByText("눌러서 복사")).toBeVisible();
     await button.click();
     expect(write).toHaveBeenCalledWith("curl -fsSL https://munui.xiyo.dev/install.sh | sh");
     await expect.element(page.getByText("복사했습니다")).toBeVisible();

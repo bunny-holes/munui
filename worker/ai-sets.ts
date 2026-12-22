@@ -63,7 +63,11 @@ export const hideAfterReports = 3;
 /** 받는 JSON의 크기 한도. 이름 8개와 주제를 UTF-8로 담고도 넉넉하다. */
 const maxJsonBytes = 4 * 1024;
 
-const busy = () => fail(503, "ai_busy", undefined, { "Retry-After": "30" });
+/** AI가 답하지 않음. 까닭은 작업창에 보이지 않으므로 Worker 로그에 남긴다(주제와 검색어는 적지 않는다). */
+const busy = (cause: unknown) => {
+  console.error("ai_busy", cause instanceof Error ? cause.message : String(cause));
+  return fail(503, "ai_busy", undefined, { "Retry-After": "30" });
+};
 const unsafe = () => fail(422, "ai_unsafe");
 const gone = () => fail(410, "set_hidden");
 const missing = () => fail(404, "set_not_found");
@@ -175,8 +179,8 @@ async function create(request: Request, env: Env): Promise<Response> {
     const [safe, planned] = await Promise.all([isSafe(ai, topic), planSet(ai, topic)]);
     if (!safe) return unsafe();
     plan = planned;
-  } catch {
-    return busy();
+  } catch (error) {
+    return busy(error);
   }
 
   const requester = requesterOf(request);
@@ -239,8 +243,8 @@ async function sketches(request: Request, env: Env): Promise<Response> {
     ]);
     if (!safe) return unsafe();
     plan = described;
-  } catch {
-    return busy();
+  } catch (error) {
+    return busy(error);
   }
 
   const requester = requesterOf(request);
@@ -264,7 +268,8 @@ async function sketches(request: Request, env: Env): Promise<Response> {
         let png: Uint8Array;
         try {
           png = await provider.draw({ prompt, seed: newSeed(), size: pictureSize });
-        } catch {
+        } catch (error) {
+          console.error("ai_busy", error instanceof Error ? error.message : String(error));
           failed += 1;
           await send({ type: "failed", index, code: "ai_busy" });
           return;
@@ -337,8 +342,8 @@ async function draw(env: Env, row: Row, index: number): Promise<Response> {
   let png: Uint8Array;
   try {
     png = await drawCell(env, row, index, triesOf(row)[index]);
-  } catch {
-    return busy();
+  } catch (error) {
+    return busy(error);
   }
   await env.AI_ICONS.put(key, png, { httpMetadata: { contentType: "image/png" } });
   return new Response(png, { headers });
@@ -394,8 +399,8 @@ async function redraw(request: Request, env: Env, row: Row, index: number): Prom
       if (!safe) return unsafe();
       names[index] = rename.name;
       subjects[index] = plan.subjects[0];
-    } catch {
-      return busy();
+    } catch (error) {
+      return busy(error);
     }
   }
 
@@ -406,9 +411,9 @@ async function redraw(request: Request, env: Env, row: Row, index: number): Prom
   let png: Uint8Array;
   try {
     png = await drawCell(env, row, index, tries, subjects[index]);
-  } catch {
+  } catch (error) {
     await giveBack(env, requester, pictureCosts.redraw);
-    return busy();
+    return busy(error);
   }
   await env.AI_ICONS.put(objectKey(row.id, index, "raw"), png, {
     httpMetadata: { contentType: "image/png" },

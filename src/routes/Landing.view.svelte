@@ -1,7 +1,13 @@
-<!-- @component 소개 페이지. 작업창과 같은 먹톤의 선과 면 격자로, 작업창을 쓰는 움직이는 그림, 하는 일, 체험하기, 설치하기, 자주 묻는 것을 한 장에 둔다. -->
+<!-- @component 소개 페이지. 컨셉은 "아이콘 견본첩"이다: 무늬(겉에 새겨진 모양)를 여러 벌 엮어 펼쳐 보고 한 벌을 고른다. 작업창과 같은 먹톤의 선과 면 격자로, 작업창을 쓰는 움직이는 그림, 같은 뜻을 벌마다 견주는 견본, 쓰임, 펼쳐 보기, 설치하기, 자주 묻는 것을 한 장에 둔다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
-  import { iconSets, insertSize, svgSize } from "#lib/entities/icon-set/index.js";
+  import {
+    defaultValues,
+    iconSets,
+    insertSize,
+    svgSize,
+    type SetSamples,
+  } from "#lib/entities/icon-set/index.js";
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import HeroMotion from "./HeroMotion.view.svelte";
@@ -9,6 +15,34 @@
   import StepIcon from "./StepIcon.view.svelte";
   import TerminalMotion from "./TerminalMotion.view.svelte";
   import type { TrialInsert } from "./office-host.svelte.js";
+
+  type Props = {
+    /** 세트마다 같은 뜻의 견본 여섯. 받는 중이면 undefined이고, 그동안 빈 칸을 둔다. */
+    samples?: Record<string, SetSamples>;
+  };
+  let { samples }: Props = $props();
+
+  /** 견본에 펼치는 벌. 선, 면, 두 톤, 컬러, 픽셀처럼 결이 서로 다른 것을 고른다. */
+  const specimenIds = [
+    "material-symbols",
+    "lucide",
+    "ph",
+    "tabler",
+    "carbon",
+    "iconoir",
+    "hugeicons",
+    "duo-icons",
+    "fluent-color",
+    "icon-park",
+    "pixelarticons",
+    "fluent-emoji-flat",
+  ];
+  const specimens = $derived(
+    specimenIds.flatMap((id) => {
+      const set = iconSets.find((item) => item.id === id);
+      return set ? [{ set, title: tOr(`setTitle.${id}`, set.title), sample: samples?.[id] }] : [];
+    }),
+  );
 
   const site = "https://munui.xiyo.dev";
   const repo = "https://github.com/bunny-holes/munui";
@@ -200,7 +234,7 @@
   const stats = $derived([
     { value: String(iconSets.length), label: t("stats.sets") },
     { value: "81,000+", label: t("stats.icons") },
-    { value: t("stats.price"), label: t("stats.priceLabel") },
+    { value: "5", label: t("stats.looks") },
     { value: "SVG", label: t("stats.svg") },
   ]);
   /** 세트 이름 띠. 스크롤하면 옆으로 흐른다. 끊김 없이 이어지게 두 번 잇는다. */
@@ -359,15 +393,28 @@
         aria-hidden="true"
         class={["progress absolute inset-x-0 -bottom-px h-0.5 bg-surface-950-50"]}
       ></div>
-      <a href={resolve("/")} class={["flex items-center gap-2 px-4 font-semibold", focusRing]}>
+      <a
+        href={resolve("/")}
+        class={["flex items-center gap-2 px-4 font-semibold whitespace-nowrap", focusRing]}
+      >
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
         {t("brand")}
       </a>
-      <nav aria-label={t("nav.label")} class={["ms-auto flex items-stretch text-sm"]}>
+      <nav
+        aria-label={t("nav.label")}
+        class={["ms-auto flex items-stretch text-sm whitespace-nowrap"]}
+      >
+        <a
+          href="#specimen"
+          class={[
+            "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
+            focusRing,
+          ]}>{t("specimen.title")}</a
+        >
         <a
           href="#features"
           class={[
-            "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
+            "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 md:flex",
             focusRing,
           ]}>{t("nav.features")}</a
         >
@@ -388,7 +435,7 @@
         <a
           href="#faq"
           class={[
-            "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
+            "hidden sm:flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
             focusRing,
           ]}>{t("nav.faq")}</a
         >
@@ -447,16 +494,16 @@
               ]}
               style:--d="0ms"
             >
-              <span class={["h-px w-8 bg-surface-950-50"]}></span>PowerPoint add-in · SVG
+              <span class={["h-px w-8 bg-surface-950-50"]}></span>Icon specimen book · PowerPoint
             </div>
             <h1 id="intro" class={["ink-title text-7xl font-black tracking-tighter md:text-9xl"]}>
               {t("brand")}
             </h1>
             <p class={["lift max-w-md text-xl md:text-2xl"]} style:--d="420ms">
-              {t("hero.lead")}
+              {t("hero.lead", { sets: iconSets.length })}
             </p>
-            <p class={["lift text-surface-700-300"]} style:--d="540ms">
-              {t("hero.free")}
+            <p class={["lift max-w-md text-surface-700-300"]} style:--d="540ms">
+              {t("hero.body")}
             </p>
           </div>
           <div class={["lift flex flex-wrap items-stretch"]} style:--d="660ms">
@@ -530,11 +577,50 @@
       </div>
 
       <section
+        id="specimen"
+        aria-labelledby="specimen-title"
+        class={["border-b border-surface-950-50"]}
+      >
+        {@render head("01", "specimen-title", t("specimen.title"))}
+        <p class={["px-6 py-5 text-surface-700-300 md:px-10"]}>
+          {t("specimen.note", { count: specimens.length })}
+        </p>
+        <ul
+          class={["grid gap-px border-t border-surface-200-800 bg-surface-200-800 lg:grid-cols-2"]}
+        >
+          {#each specimens as { set, title, sample } (set.id)}
+            <li
+              class={[
+                "flex flex-col gap-3 bg-surface-50-950 px-6 py-4 sm:flex-row sm:items-center sm:gap-6 md:px-10",
+              ]}
+            >
+              <span class={["text-sm font-semibold sm:w-36 sm:shrink-0"]}>{title}</span>
+              <span aria-hidden="true" class={["grid flex-1 grid-cols-6 items-center"]}>
+                {#each { length: 6 }, index (index)}
+                  {@const name = sample?.names[index]}
+                  <span class={["flex h-9 items-center justify-center"]}>
+                    {#if name}
+                      <img
+                        src={set.svgUrl(name, defaultValues(set))}
+                        alt=""
+                        loading="lazy"
+                        class={["size-8 object-contain", !set.fixedColor && "dark:invert"]}
+                      />
+                    {/if}
+                  </span>
+                {/each}
+              </span>
+            </li>
+          {/each}
+        </ul>
+      </section>
+
+      <section
         id="features"
         aria-labelledby="features-title"
         class={["border-b border-surface-950-50"]}
       >
-        {@render head("01", "features-title", t("features.title"))}
+        {@render head("02", "features-title", t("features.title"))}
         <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-4"]}>
           {#each features as feature, index (feature.title)}
             <li
@@ -557,7 +643,7 @@
       </section>
 
       <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
-        {@render head("02", "try-title", t("try.title"))}
+        {@render head("03", "try-title", t("try.title"))}
         <div class={["rise grid grid-cols-[minmax(0,1fr)_auto] gap-px bg-surface-200-800"]}>
           <div class={["flex flex-col justify-center gap-4 bg-surface-100-900 p-3 md:p-10"]}>
             <div
@@ -625,7 +711,7 @@
         <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
           <span
             aria-hidden="true"
-            class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>03</span
+            class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>04</span
           >
           <h2 id="install-title" class={["flex-1 text-4xl font-bold tracking-tight md:text-6xl"]}>
             {t("install.title")}
@@ -715,7 +801,7 @@
       </section>
 
       <section id="faq" aria-labelledby="faq-title">
-        {@render head("04", "faq-title", t("faq.title"))}
+        {@render head("05", "faq-title", t("faq.title"))}
         <div class={["flex flex-col"]}>
           {#each faq as item (item.q)}
             <details name="faq" class={["rise group border-b border-surface-200-800"]}>
@@ -792,6 +878,11 @@
   */
   :global(html:has(.landing)) {
     scroll-padding-block-start: 3.5rem;
+  }
+  /* 한국어는 낱말 가운데에서 줄을 바꾸지 않는다. 일본어는 띄어 쓰지 않으므로 그대로 둔다. */
+  .landing:lang(ko) {
+    word-break: keep-all;
+    overflow-wrap: anywhere;
   }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:has(.landing)) {

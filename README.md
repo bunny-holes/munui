@@ -39,9 +39,9 @@
 
 ## English
 
-**munui** (무늬, Korean for _pattern_ — the shape carved on a surface) is a free PowerPoint add-in. Search icons in a
-task pane, set the weight, color and background, and drop them into the current slide as crisp SVG. No account, no
-export-import round trip through a design tool.
+**munui** (무늬, Korean for _pattern_ — the shape carved on a surface) is an icon specimen book for PowerPoint: 58 icon
+sets bound into one task pane. Leaf through them, choose the set that suits your deck, match its weight, color and
+background, and place it on the current slide as crisp SVG.
 
 ### Features
 
@@ -110,8 +110,8 @@ Send ideas or problems at <https://munui.xiyo.dev/suggestions> — no sign-up ne
 
 ## 한국어
 
-**무늬**는 겉에 새겨진 모양이다. 무늬는 무료 PowerPoint 추가 기능으로, 작업창에서 아이콘을 찾아 굵기·색·배경을 정하고 지금
-슬라이드에 SVG로 넣는다. 계정도, 디자인 도구를 오가는 내보내기·가져오기도 필요 없다.
+**무늬**는 겉에 새겨진 모양이다. 무늬는 아이콘 58벌을 엮은 PowerPoint용 견본첩이다. 작업창에서 벌을 넘겨 보며 발표에 어울리는
+한 벌을 고르고, 굵기·색·배경을 맞춰 지금 슬라이드에 SVG로 놓는다.
 
 ### 하는 일
 

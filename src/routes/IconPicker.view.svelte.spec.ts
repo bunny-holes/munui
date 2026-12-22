@@ -568,6 +568,37 @@ describe("IconPicker.view", () => {
     expect(Math.round(row[columns - 1].right)).toBe(320);
   });
 
+  it("작업창을 넓히면 칸이 커지지 않고 칸 수가 늘며, 넣기 판은 격자 옆에 선다", async () => {
+    await page.viewport(1200, 700);
+    try {
+      await render(IconPicker, props({ columns: 4 }));
+      const list = page.getByRole("list").element() as HTMLElement;
+      await expect
+        .poll(() => getComputedStyle(list).gridTemplateColumns.split(" ").length)
+        .toBeGreaterThanOrEqual(8);
+      const panel = page.getByRole("region", { name: "넣기" }).element().getBoundingClientRect();
+      expect(panel.left).toBeGreaterThanOrEqual(list.getBoundingClientRect().right - 2);
+      expect(Math.round(panel.width)).toBe(320);
+    } finally {
+      await page.viewport(320, 720);
+    }
+  });
+
+  it("작업창이 낮거나 좁아도 가로로 넘치지 않고 넣기 단추가 화면 안에 있다", async () => {
+    await page.viewport(200, 400);
+    try {
+      const { container } = await render(IconPicker, props({ selected: "home", preview: square }));
+      const root = container.firstElementChild as HTMLElement;
+      root.style.height = "400px";
+      expect(root.scrollWidth).toBeLessThanOrEqual(200);
+      const insert = page.getByRole("button", { name: "슬라이드에 넣기" }).element();
+      expect(insert.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
+      expect(root.querySelector("main")!.clientHeight).toBeGreaterThanOrEqual(130);
+    } finally {
+      await page.viewport(320, 720);
+    }
+  });
+
   it("PowerPoint 밖이면 넣기를 막고 복사만 되게 한다", async () => {
     const p = props({ selected: "home", preview: square, canInsert: false });
     await render(IconPicker, p);

@@ -136,7 +136,13 @@
     "flex items-center justify-center -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
-<section aria-label={t("insert.label")} class={["border-t border-line-structure"]}>
+<!-- 작업창이 낮으면 판이 안에서 스크롤하고, 넣기 단추 줄은 늘 바닥에 붙어 보인다. 넓으면(48rem부터) 격자 옆에 선다. -->
+<section
+  aria-label={t("insert.label")}
+  class={[
+    "@container min-h-0 overflow-y-auto border-t border-line-structure [scrollbar-width:none] @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
+  ]}
+>
   <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
     <div
       class={[
@@ -196,8 +202,11 @@
             value={look.color}
             oninput={(event) => onLook({ color: event.currentTarget.value })}
           />
-          <span aria-hidden="true" class={["text-xs text-surface-700-300 uppercase tabular-nums"]}
-            >{look.color}</span
+          <span
+            aria-hidden="true"
+            class={[
+              "hidden text-xs text-surface-700-300 uppercase tabular-nums @min-[17.5rem]:inline",
+            ]}>{look.color}</span
           >
         </label>
         {#if canPick}
@@ -275,7 +284,7 @@
       aria-label={insertLabel}
       title={canInsert ? insertLabel : t("insert.outside")}
       class={[
-        "col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:text-surface-500",
+        "sticky bottom-0 z-10 col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:text-surface-500",
       ]}
       disabled={!name || !canInsert || busy}
       onclick={onInsert}
@@ -291,6 +300,7 @@
       title={copyLabel ?? t("insert.copy")}
       class={[
         foldable ? "col-span-1" : "col-span-2",
+        "sticky bottom-0 z-10",
         "bg-surface-50-950 disabled:bg-surface-100-900 disabled:text-surface-500",
         cell,
       ]}
@@ -307,6 +317,7 @@
         aria-expanded={more}
         aria-controls={moreId}
         class={[
+          "sticky bottom-0 z-10",
           more
             ? "flex items-center justify-center bg-accent-mid text-on-tone -outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-tone"
             : [cell, "bg-surface-50-950"],
