@@ -12,13 +12,16 @@
 <section
   aria-label={t("visits.title")}
   class={[
-    "fixed inset-x-0 bottom-0 z-50 border-t border-surface-950-50 bg-surface-50-950 text-surface-950-50",
+    "sticky bottom-0 z-50 border-t border-surface-950-50 bg-surface-50-950 text-surface-950-50",
   ]}
 >
   <div class={["mx-auto flex max-w-6xl flex-col sm:flex-row sm:items-stretch"]}>
     <p class={["flex-1 px-6 py-4 text-sm"]}>
       {t("visits.ask")}
-      <a class={["underline underline-offset-4"]} href={`${resolve("/privacy")}#visits`}>
+      <a
+        class={["whitespace-nowrap underline underline-offset-4"]}
+        href={`${resolve("/privacy")}#visits`}
+      >
         {t("visits.more")}
       </a>
     </p>
