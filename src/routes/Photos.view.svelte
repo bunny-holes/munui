@@ -231,7 +231,7 @@
         aria-label={t("photo.source")}
         title={t("photo.source")}
         class={[
-          "min-w-0 flex-4 pick cursor-pointer border-s border-line-division bg-surface-50-950 text-sm text-ellipsis",
+          "min-w-0 flex-4 items-center pick cursor-pointer border-s border-line-division bg-surface-50-950 text-sm text-ellipsis",
           focus,
         ]}
         value={source ?? ""}

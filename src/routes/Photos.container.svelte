@@ -1,5 +1,6 @@
 <!-- @component 사진 탭 배선: PhotoFinder(스톡 사진 찾기)를 Photos 화면에 잇고, 고른 사진의 큰 파일을 받아 PowerPoint에 넣거나 복사한다. 탭을 처음 열 때 인기 사진을 받는다. -->
 <script lang="ts">
+  import { untrack } from "svelte";
   import {
     base64Of,
     fetchPhoto,
@@ -23,7 +24,8 @@
 
   $effect(() => {
     office.connect();
-    void finder.load();
+    // 찾는 조건을 지켜보지 않게 한다. 지켜보면 조건이 바뀔 때마다 여기서도 한 번 더 찾는다.
+    untrack(() => void finder.load());
   });
 
   /** 큰 파일. 출처를 꼭 적어야 하는 사진이면 적어서 준다. */
