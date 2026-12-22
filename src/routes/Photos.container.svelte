@@ -6,6 +6,7 @@
     photoBox,
     photoScale,
     pngOf,
+    sizeOf,
     type Photo,
   } from "#lib/entities/photo/index.js";
   import { tError } from "#lib/shared/i18n/index.js";
@@ -30,7 +31,8 @@
     office.error = null;
     try {
       const file = await fetchPhoto(photo);
-      await office.insertImage(await base64Of(file), photoBox(photo, scale));
+      // 받은 그림의 크기로 잰다. 제공처가 적은 크기는 없거나 반올림한 것일 수 있다.
+      await office.insertImage(await base64Of(file), photoBox(await sizeOf(file), scale));
     } catch (error) {
       office.error = tError(error, "photo.fileFailed");
     } finally {

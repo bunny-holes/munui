@@ -57,7 +57,16 @@ const open = {
   height: 1000,
 };
 
-/** 네 제공처가 한 장씩 준다. */
+/** 자료실들이 찾은 것이 없을 때의 답을 한데 모은 것. */
+const none = {
+  results: [],
+  total_results: 0,
+  foundAssets: [],
+  numberOfResults: 0,
+  collection: { items: [], metadata: { total_hits: 0 } },
+};
+
+/** 네 제공처가 한 장씩 주고, 나머지 자료실은 비어 있다. */
 function everyone(url: URL): Response {
   if (url.hostname === "pixabay.com") return Response.json({ totalHits: 61, hits: [hit] });
   if (url.hostname === "api.pexels.com") return Response.json({ photos: [shot] });
@@ -65,6 +74,7 @@ function everyone(url: URL): Response {
     return Response.json({ access_token: "token", expires_in: 3600 });
   if (url.hostname === "api.openverse.org")
     return Response.json({ page: 1, page_count: 1, results: [open] });
+  if (url.hostname !== "commons.wikimedia.org") return Response.json(none);
   return Response.json({ query: { pages: [free] } });
 }
 
@@ -74,6 +84,8 @@ function upstream(answer: (url: URL) => Response) {
   vi.stubGlobal("fetch", fake);
   return fake;
 }
+const hosts = (fake: ReturnType<typeof upstream>) =>
+  fake.mock.calls.map(([url]) => new URL(url).hostname);
 const asked = (fake: ReturnType<typeof upstream>, host: string) =>
   new URL(fake.mock.calls.find(([url]) => new URL(url).hostname === host)![0]);
 
@@ -123,9 +135,12 @@ describe("GET /api/photos", () => {
     expect([pixabay.get("q"), pixabay.get("lang")]).toEqual(["벚꽃 길", "ko"]);
     expect(pixabay.get("safesearch")).toBe("true");
     expect(asked(fake, "api.pexels.com").searchParams.get("locale")).toBe("ko-KR");
-    expect(asked(fake, "commons.wikimedia.org").searchParams.get("gsrsearch")).toContain(
-      "haslicense:unrestricted",
-    );
+    // 영어로 찾는 곳에는 옮긴 말을 보낸다.
+    const commons = asked(fake, "commons.wikimedia.org").searchParams.get("gsrsearch");
+    expect(commons).toContain("haslicense:unrestricted");
+    expect(commons).toContain("cherry blossom road");
+    const openverse = fake.mock.calls.find(([url]) => String(url).includes("/v1/images/"))![0];
+    expect(new URL(openverse).searchParams.get("q")).toBe("cherry blossom road");
   });
 
   it("한 곳이 막혀도 나머지를 보이고, 모두 막히면 까닭을 알린다", async () => {
@@ -145,24 +160,26 @@ describe("GET /api/photos", () => {
     let busy = 1;
     const only = { PIXABAY_KEY: undefined, PEXELS_KEY: undefined };
     const fake = upstream((url) =>
-      busy-- > 0
+      url.hostname === "commons.wikimedia.org" && busy-- > 0
         ? Response.json({ error: { code: "cirrussearch-too-busy-error" } })
         : everyone(url),
     );
-    expect((await get("?q=a", only)).status).toBe(200);
-    expect(fake).toHaveBeenCalledTimes(2);
+    const search = async () => ((await (await get("?q=a", only)).json()) as PhotoPage).sources;
+    const times = () => hosts(fake).filter((host) => host === "commons.wikimedia.org").length;
+    expect(await search()).toEqual(["wikimedia"]);
+    expect(times()).toBe(2);
     vi.spyOn(console, "error").mockImplementation(() => {});
     busy = 2;
-    expect((await get("?q=a", only)).status).toBe(502);
-    expect(fake).toHaveBeenCalledTimes(4);
+    expect(await search()).toEqual([]);
+    expect(times()).toBe(4);
   });
 
   it("열쇠를 넣지 않은 제공처에는 묻지 않는다", async () => {
     const fake = upstream(everyone);
     await get("?q=a", { PIXABAY_KEY: undefined, PEXELS_KEY: undefined });
-    expect(fake.mock.calls.map(([url]) => new URL(url).hostname)).toEqual([
-      "commons.wikimedia.org",
-    ]);
+    expect(hosts(fake)).toContain("commons.wikimedia.org");
+    for (const host of ["pixabay.com", "api.pexels.com", "api.openverse.org"])
+      expect(hosts(fake)).not.toContain(host);
   });
 
   it("방향이 다르거나 저작권이 있는 것은 뺀다", async () => {

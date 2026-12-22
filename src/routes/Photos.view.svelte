@@ -159,6 +159,9 @@
     choices: photoScales.map((value) => ({ value, label: `${value}%` })),
   });
 
+  /** 그림은 바탕이 투명하고 검은 것이 많아, 어두운 테마에서도 흰 바탕에 자르지 않고 보인다. */
+  const drawn = $derived(kind === "illustration");
+
   const credit = $derived(tSplit("photo.credit", "source"));
   const focus = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   const cell = ["flex items-center justify-center hover:bg-accent-hover", focus];
@@ -286,7 +289,11 @@
                 title={`${photo.title || photo.author} · ${photo.author}`}
                 aria-pressed={on}
                 tabindex={key === active ? 0 : -1}
-                class={["block aspect-4/3 w-full bg-surface-100-900", focus]}
+                class={[
+                  "block aspect-4/3 w-full",
+                  drawn ? "bg-white" : "bg-surface-100-900",
+                  focus,
+                ]}
                 onclick={() => {
                   cursor = key;
                   onSelect(key);
@@ -299,7 +306,7 @@
                   alt=""
                   loading="lazy"
                   decoding="async"
-                  class={["size-full object-cover"]}
+                  class={["size-full", drawn ? "object-contain" : "object-cover"]}
                 />
                 <!-- 그림이 테두리를 덮으므로 고른 표시를 그림 위에 얹는다. -->
                 {#if on}
@@ -329,7 +336,10 @@
             <img
               src={selected.preview}
               alt={t("insert.preview", { name: selected.title || selected.author })}
-              class={["h-24 w-1/2 shrink-0 bg-surface-100-900 object-contain"]}
+              class={[
+                "h-24 w-1/2 shrink-0 object-contain",
+                drawn ? "bg-white" : "bg-surface-100-900",
+              ]}
             />
           {/key}
           <div class={["flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 text-xs"]}>
@@ -350,9 +360,11 @@
             >
               {photoSourceInfo[selected.source].name}
             </a>
-            <span class={["text-surface-700-300 tabular-nums"]}>
-              {selected.width}×{selected.height}
-            </span>
+            {#if selected.width}
+              <span class={["text-surface-700-300 tabular-nums"]}>
+                {selected.width}×{selected.height}
+              </span>
+            {/if}
           </div>
         </div>
         <div class={["grid min-h-10 border-b border-line-division"]}>

@@ -1,5 +1,15 @@
 /** 사진을 주는 곳. */
-export type PhotoSource = "pixabay" | "pexels" | "openverse" | "wikimedia";
+export type PhotoSource =
+  | "pixabay"
+  | "pexels"
+  | "openverse"
+  | "inaturalist"
+  | "ambientcg"
+  | "nasa"
+  | "cleveland"
+  | "wellcome"
+  | "phylopic"
+  | "wikimedia";
 
 /** 사진인지 그린 그림인지. */
 export type PhotoKind = "photo" | "illustration";
@@ -20,6 +30,7 @@ export interface Photo {
   thumb: string;
   /** 넣기 판에 보일 그림. */
   preview: string;
+  /** 원본의 크기(px). 제공처가 알려 주지 않으면 0이다. */
   width: number;
   height: number;
 }

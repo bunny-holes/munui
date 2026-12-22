@@ -346,17 +346,24 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 
 #### 스톡 사진 제공처
 
-`worker/photo-sources.ts`의 제공처를 한꺼번에 찾아 섞어 보인다. 하나가 막혀도 나머지가 보이고, 답은 제공처마다 하루 동안
+`worker/photo-sources.ts`의 `sources`에 이은 제공처를 한꺼번에 찾아 섞어 보인다. 하나가 막혀도 나머지가 보이고, 답은 제공처마다 하루 동안
 Cloudflare 캐시에 둔다. 열쇠가 없는 제공처는 건너뛴다.
 
-| 제공처            | 비밀 값                                        | 한도                   |
-| ----------------- | ---------------------------------------------- | ---------------------- |
-| Pixabay           | `PIXABAY_KEY`                                  | 1분 100번              |
-| Pexels            | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번 |
-| Openverse         | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번 |
-| Wikimedia Commons | 없음                                           | 붐비면 그때만 건너뛴다 |
+| 제공처                  | 비밀 값                                        | 한도                                                          |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------- |
+| Pixabay                 | `PIXABAY_KEY`                                  | 1분 100번                                                     |
+| Pexels                  | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번                                        |
+| Openverse               | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번                                        |
+| iNaturalist             | 없음                                           | 동식물 사진. 1분 60번, 하루 1만 번 아래로                     |
+| ambientCG               | 없음                                           | 배경 질감                                                     |
+| NASA                    | 없음                                           | 우주와 항공 사진. 사람이 나온 사진은 광고에 쓰지 못할 수 있다 |
+| Cleveland Museum of Art | 없음                                           | 명화                                                          |
+| Wellcome Collection     | 없음                                           | 옛 도감, 지도, 판화                                           |
+| PhyloPic                | 없음                                           | 생물 실루엣                                                   |
+| Wikimedia Commons       | 없음                                           | 붐비면 그때만 건너뛴다                                        |
 
-Openverse와 Wikimedia Commons에서는 CC0와 퍼블릭 도메인만 찾는다. 비밀 값은 `vpx wrangler secret put <이름>`(미리 보기는
+Openverse와 열쇠 없는 자료실(`worker/photo-archives.ts`)에서는 CC0와 퍼블릭 도메인만 찾는다. 영어로만 찾는 곳에는
+한국어·일본어 검색어를 `worker/photo-words.ts`의 사전으로 옮겨 보낸다. 사전에 없는 말은 그곳에 묻지 않는다. 비밀 값은 `vpx wrangler secret put <이름>`(미리 보기는
 `--env preview`)으로 넣고, 개발에서는 `.dev.vars`에 적는다(커밋하지 않는다). 제공처를 더하려면 `Source`를 하나 만들어
 `sources`에 잇고 `photoSources`와 개인정보처리방침에 적는다.
 

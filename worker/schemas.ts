@@ -2,6 +2,7 @@
 // 같은 값을 쓴다.
 import * as v from "valibot";
 import {
+  isPhotoId,
   photoKinds,
   photoOrientations,
   photoQueryMax,
@@ -56,5 +57,5 @@ export const photoQuery = v.object({
 /** 사진 하나의 주소. */
 export const photoFile = v.object({
   source: v.picklist(photoSources),
-  id: v.pipe(v.string(), v.regex(/^(\d{1,12}|[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12})$/)),
+  id: v.pipe(v.string(), v.check(isPhotoId)),
 });

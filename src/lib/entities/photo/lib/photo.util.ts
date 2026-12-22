@@ -7,6 +7,12 @@ export const photoSources = [
   "pixabay",
   "pexels",
   "openverse",
+  "inaturalist",
+  "ambientcg",
+  "nasa",
+  "cleveland",
+  "wellcome",
+  "phylopic",
   "wikimedia",
 ] as const satisfies readonly PhotoSource[];
 export const photoKinds = ["photo", "illustration"] as const satisfies readonly PhotoKind[];
@@ -24,11 +30,20 @@ export const photoSourceInfo: Record<PhotoSource, { name: string; url: string }>
   pixabay: { name: "Pixabay", url: "https://pixabay.com/" },
   pexels: { name: "Pexels", url: "https://www.pexels.com/" },
   openverse: { name: "Openverse", url: "https://openverse.org/" },
+  inaturalist: { name: "iNaturalist", url: "https://www.inaturalist.org/" },
+  ambientcg: { name: "ambientCG", url: "https://ambientcg.com/" },
+  nasa: { name: "NASA", url: "https://images.nasa.gov/" },
+  cleveland: { name: "Cleveland Museum of Art", url: "https://www.clevelandart.org/" },
+  wellcome: { name: "Wellcome Collection", url: "https://wellcomecollection.org/" },
+  phylopic: { name: "PhyloPic", url: "https://www.phylopic.org/" },
   wikimedia: { name: "Wikimedia Commons", url: "https://commons.wikimedia.org/" },
 };
 
 export const photoKey = (photo: Pick<Photo, "source" | "id">): string =>
   `${photo.source}/${photo.id}`;
+
+/** 제공처의 사진 번호로 읽을 글. 제공처 주소의 한 칸에 그대로 넣으므로 `/`나 `:`가 없어야 한다. */
+export const isPhotoId = (id: string): boolean => /^\w[\w.-]{0,99}$/.test(id);
 
 /** 넣는 크기 단계: 16:9 슬라이드(960×540pt)에 대한 비율(%). */
 export const photoScales = [25, 50, 75, 100] as const;

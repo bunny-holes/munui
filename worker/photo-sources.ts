@@ -1,54 +1,17 @@
-// 스톡 사진 제공처. 저마다 다른 답을 무늬의 Photo로 옮긴다. 열쇠는 Worker 비밀 값이고 화면에는 가지 않는다.
-import type {
-  Photo,
-  PhotoKind,
-  PhotoOrientation,
-  PhotoSource,
-} from "../src/lib/entities/photo/model/types.js";
-import type { App } from "./api.js";
-
-/** 한 쪽의 사진 수. */
-const pageSize = 30;
-
-export type Query = {
-  q: string;
-  kind: PhotoKind;
-  orientation: PhotoOrientation;
-  /** 두 글자 언어 코드. */
-  lang: string;
-  page: number;
-};
-export type Found = { items: Photo[]; next: number | null };
-
-export interface Source {
-  /** 쓸 열쇠. 넣지 않은 제공처면 undefined, 열쇠가 필요 없는 곳이면 빈 글이다. */
-  key: (env: App["Bindings"]) => string | undefined;
-  /** 스톡 사진이 아닌 자료실. 결과를 스톡 사진 뒤에 둔다. */
-  archive?: boolean;
-  kinds: readonly PhotoKind[];
-  search: (key: string, query: Query) => Promise<Found>;
-  /** 넣을 큰 파일의 주소. 없는 사진이면 null. */
-  file: (key: string, id: string) => Promise<string | null>;
-}
-
-/** 제공처가 거절했거나 답하지 못했다. */
-export class SourceError extends Error {
-  readonly status: number;
-  constructor(status: number) {
-    super(`photo source ${status}`);
-    this.status = status;
-  }
-}
-
-/** 방향으로 거르지 못하는 제공처의 답을 여기서 거른다. */
-const faces = (size: { width: number; height: number }, orientation: PhotoOrientation) =>
-  orientation === "any" || (orientation === "landscape") === size.width > size.height;
-
-async function json<T>(url: URL, headers: Record<string, string> = {}): Promise<T> {
-  const response = await fetch(url, { headers: { Accept: "application/json", ...headers } });
-  if (!response.ok) throw new SourceError(response.status);
-  return response.json();
-}
+// 스톡 사진 제공처. 저마다 다른 답을 무늬의 Photo로 옮긴다. 열쇠는 Worker 비밀 값이고 화면에는 가지 않는다. 열쇠 없이
+// 쓰는 자료실은 photo-archives.ts에 있다.
+import type { PhotoSource } from "../src/lib/entities/photo/model/types.js";
+import { ambientcg, cleveland, inaturalist, nasa, phylopic, wellcome } from "./photo-archives.js";
+import {
+  faces,
+  json,
+  jsonOrNull,
+  nothing,
+  pageSize,
+  SourceError,
+  withParams,
+  type Source,
+} from "./photo-source.js";
 
 // ---- Pixabay: https://pixabay.com/api/docs/ ----
 
@@ -69,11 +32,8 @@ const pixabayLanguages = new Set(
   "cs da de en es fr id it hu nl no pl pt ro sk fi sv tr vi th bg ru el ja ko zh".split(" "),
 );
 
-function pixabayUrl(key: string, params: Record<string, string>): URL {
-  const url = new URL("https://pixabay.com/api/");
-  url.search = new URLSearchParams({ key, ...params }).toString();
-  return url;
-}
+const pixabayUrl = (key: string, params: Record<string, string>) =>
+  withParams("https://pixabay.com/api/", { key, ...params });
 
 const pixabay: Source = {
   key: (env) => env.PIXABAY_KEY,
@@ -170,13 +130,8 @@ const pexels: Source = {
     };
   },
   async file(key, id) {
-    try {
-      const url = new URL(`https://api.pexels.com/v1/photos/${id}`);
-      return (await json<PexelsPhoto>(url, { Authorization: key })).src.large2x;
-    } catch (error) {
-      if (error instanceof SourceError && error.status === 404) return null;
-      throw error;
-    }
+    const url = new URL(`https://api.pexels.com/v1/photos/${id}`);
+    return (await jsonOrNull<PexelsPhoto>(url, { Authorization: key }))?.src.large2x ?? null;
   },
 };
 
@@ -224,20 +179,19 @@ async function openverseHeaders(key: string): Promise<Record<string, string>> {
 const openverse: Source = {
   key: (env) => env.OPENVERSE_KEY,
   kinds: ["photo", "illustration"],
-  async search(key, { q, kind, orientation, page }) {
+  async search(key, { q, english, kind, orientation, page }) {
     // 검색어 없이 고른 사진을 주는 길이 없다.
-    if (!q) return { items: [], next: null };
-    const url = new URL("images/", openverseUrl);
-    url.search = new URLSearchParams({
-      q,
+    if (!q) return nothing;
+    const url = withParams(`${openverseUrl}images/`, {
+      q: english ?? q,
       license: "cc0,pdm",
       category: kind === "photo" ? "photograph" : "illustration",
-      page: String(page),
-      page_size: String(pageSize),
+      page,
+      page_size: pageSize,
       ...(orientation !== "any" && {
         aspect_ratio: { landscape: "wide", portrait: "tall" }[orientation],
       }),
-    }).toString();
+    });
     const answer = await json<OpenverseAnswer>(url, await openverseHeaders(key));
     return {
       items: answer.results.map((image) => ({
@@ -256,13 +210,8 @@ const openverse: Source = {
     };
   },
   async file(key, id) {
-    try {
-      const url = new URL(`images/${id}/`, openverseUrl);
-      return (await json<OpenverseImage>(url, await openverseHeaders(key))).url;
-    } catch (error) {
-      if (error instanceof SourceError && error.status === 404) return null;
-      throw error;
-    }
+    const url = new URL(`images/${id}/`, openverseUrl);
+    return (await jsonOrNull<OpenverseImage>(url, await openverseHeaders(key)))?.url ?? null;
   },
 };
 
@@ -284,8 +233,7 @@ type CommonsAnswer = {
 };
 
 async function commons(params: Record<string, string>): Promise<CommonsAnswer> {
-  const url = new URL("https://commons.wikimedia.org/w/api.php");
-  url.search = new URLSearchParams({
+  const url = withParams("https://commons.wikimedia.org/w/api.php", {
     action: "query",
     format: "json",
     formatversion: "2",
@@ -293,8 +241,8 @@ async function commons(params: Record<string, string>): Promise<CommonsAnswer> {
     iiprop: "url|size|extmetadata",
     iiextmetadatafilter: "Artist|LicenseShortName",
     ...params,
-  }).toString();
-  const ask = () => json<CommonsAnswer>(url, { "User-Agent": "stock-photo-search/1.0" });
+  });
+  const ask = () => json<CommonsAnswer>(url);
   let answer = await ask();
   // 검색이 붐비면 200에 오류를 담아 준다. 자주 그래서 한 번만 쉬었다가 다시 묻는다.
   if (answer.error) {
@@ -309,10 +257,10 @@ const wikimedia: Source = {
   key: () => "",
   archive: true,
   kinds: ["photo", "illustration"],
-  async search(_key, { q, kind, orientation, page }) {
+  async search(_key, { q, english, kind, orientation, page }) {
     // 검색 문법으로 읽히는 글자를 뺀다.
-    const words = q.replace(/[":|~*?\\/<>()[\]{}!-]+/g, " ").trim();
-    if (!words && kind === "illustration") return { items: [], next: null };
+    const words = (english ?? q).replace(/[":|~*?\\/<>()[\]{}!-]+/g, " ").trim();
+    if (!words && kind === "illustration") return nothing;
     const answer = await commons({
       generator: "search",
       gsrnamespace: "6",
@@ -360,5 +308,11 @@ export const sources: Record<PhotoSource, Source> = {
   pixabay,
   pexels,
   openverse,
+  inaturalist,
+  ambientcg,
+  nasa,
+  cleveland,
+  wellcome,
+  phylopic,
   wikimedia,
 };

@@ -5,7 +5,9 @@ import * as v from "valibot";
 import type { Photo, PhotoPage } from "../src/lib/entities/photo/model/types.js";
 import { photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
-import { SourceError, sources, type Found } from "./photo-sources.js";
+import { SourceError, userAgent, type Found } from "./photo-source.js";
+import { sources } from "./photo-sources.js";
+import { toEnglish } from "./photo-words.js";
 import { photoFile, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
@@ -48,6 +50,7 @@ export const photos = new Hono<App>()
   .get("/", async (c) => {
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
     const query = v.parse(photoQuery, c.req.query());
+    const english = toEnglish(query.q);
     // 쓸 수 있는 제공처를 한꺼번에 찾는다. 하나가 막혀도 나머지를 보이고, 캐시는 제공처마다 따로 둔다.
     const asked = photoSources.flatMap((source) => {
       const key = sources[source].key(c.env);
@@ -60,7 +63,7 @@ export const photos = new Hono<App>()
         const url = new URL(`/api/photos/${source}`, c.req.url);
         url.search = new URLSearchParams({ ...query, page: String(query.page) }).toString();
         const response = await daily(url, async () =>
-          Response.json(await sources[source].search(key, query)),
+          Response.json(await sources[source].search(key, { ...query, english })),
         );
         return { source, ...((await response.json()) as Found) };
       }),
@@ -93,7 +96,7 @@ export const photos = new Hono<App>()
       const file = await sources[source].file(key, id).catch(sourceFailed);
       if (!file) throw refuse(404, "photo_missing");
       const image = await fetch(file, {
-        headers: { Accept: "image/jpeg, image/png", "User-Agent": "stock-photo-search/1.0" },
+        headers: { Accept: "image/jpeg, image/png", "User-Agent": userAgent },
       });
       const type = image.headers.get("Content-Type")?.split(";")[0] ?? "";
       const size = Number(image.headers.get("Content-Length") ?? 0);

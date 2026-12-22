@@ -11,6 +11,14 @@ export function base64Of(file: Blob): Promise<string> {
   });
 }
 
+/** 그림 파일의 크기(px). */
+export async function sizeOf(file: Blob): Promise<{ width: number; height: number }> {
+  const bitmap = await createImageBitmap(file);
+  const { width, height } = bitmap;
+  bitmap.close();
+  return { width, height };
+}
+
 /** 그림을 PNG로 바꾼다. 클립보드는 PNG만 받는다. */
 export async function pngOf(file: Blob): Promise<Blob> {
   if (file.type === "image/png") return file;
