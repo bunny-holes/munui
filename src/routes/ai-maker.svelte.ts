@@ -2,7 +2,6 @@ import {
   aiSetIdOf,
   aiSetSize,
   aiSketchSize,
-  checkAiDraft,
   createAiSet,
   decodePng,
   drawAiIcon,
@@ -140,7 +139,7 @@ export class AiMaker {
   );
   readonly canMake = $derived(
     this.busy === null &&
-      checkAiDraft({ topic: this.topic, style: this.style }).ok &&
+      this.topic.trim() !== "" &&
       (this.quota?.left ?? this.costs.set) >= this.costs.set,
   );
 

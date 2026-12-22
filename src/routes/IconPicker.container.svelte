@@ -17,13 +17,10 @@
   import AiSketchTile from "./AiSketchTile.view.svelte";
   import { AiSketch } from "./ai-sketch.svelte.js";
   import IconPicker from "./IconPicker.view.svelte";
-  import { MyAiIcons } from "./my-ai-icons.svelte.js";
   import SuggestBox from "./SuggestBox.container.svelte";
   import { IconPickerState } from "./icon-picker.svelte.js";
   import { OfficeHost } from "./office-host.svelte.js";
-  import { RecentIcons } from "./recent-icons.svelte.js";
-  import { FavoriteIcons } from "./favorite-icons.svelte.js";
-  import { RecentColors } from "./recent-colors.svelte.js";
+  import { FavoriteIcons, MyAiIcons, RecentColors, RecentIcons } from "./saved-lists.svelte.js";
 
   type Props = {
     /** "AI로 그리기"를 둘지. 소개 페이지의 체험 작업창에서는 두지 않는다. */

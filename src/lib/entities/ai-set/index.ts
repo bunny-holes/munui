@@ -22,34 +22,13 @@ export {
 } from "./api/ai-set.request.js";
 export {
   aiIconUrl,
-  aiImageSize,
   aiLimits,
   aiSetIdOf,
   aiSetSize,
-  aiShareUrl,
   aiSketchSize,
   aiStyles,
-  checkAiDraft,
-  checkName,
-  checkStyle,
-  checkTopic,
-  cleanGlyphSvg,
-  clientHeader,
   isAiSetId,
-  maxColorBytes,
-  maxGlyphBytes,
-  pngSize,
-  type Checked,
 } from "./lib/ai-set.util.js";
-export {
-  binarize,
-  clearBackground,
-  cropSquare,
-  inkBox,
-  traceGlyph,
-  trimColor,
-  type Pixels,
-  type SquareBox,
-} from "./lib/image.util.js";
-export { forgetAiSet, saveAiSet, savedAiSetLimit, savedAiSets } from "./lib/library.util.js";
+export { traceGlyph, trimColor, type Pixels, type SquareBox } from "./lib/image.util.js";
+export { forgetAiSet, saveAiSet, savedAiSets } from "./lib/library.util.js";
 export { base64Of, decodePng, encodePng } from "./lib/picture.util.js";

@@ -1,46 +1,5 @@
 import { describe, expect, it } from "vite-plus/test";
-import {
-  aiSetIdOf,
-  checkAiDraft,
-  checkName,
-  checkTopic,
-  cleanGlyphSvg,
-  pngSize,
-} from "./ai-set.util.js";
-
-describe("checkTopic, checkAiDraft", () => {
-  it("공백을 다듬고 한도를 본다", () => {
-    expect(checkTopic("  커피   가게 ")).toEqual({ ok: true, value: "커피 가게" });
-    expect(checkTopic("")).toMatchObject({ ok: false });
-    expect(checkTopic("가".repeat(41))).toEqual({
-      ok: false,
-      error: "주제는 40자까지입니다.",
-      code: "topic_too_long",
-      params: { max: 40 },
-    });
-  });
-
-  it("만들기는 주제와 갈래만 받는다(이름은 Worker가 정한다)", () => {
-    const draft = checkAiDraft({ topic: " 커피 ", names: ["무시"], style: "color" });
-    expect(draft).toEqual({ ok: true, value: { topic: "커피", style: "color" } });
-    expect(checkAiDraft({ topic: "커피", style: "photo" })).toMatchObject({
-      ok: false,
-      code: "style_invalid",
-    });
-    expect(checkAiDraft({ topic: " ", style: "glyph" })).toMatchObject({ code: "topic_empty" });
-    expect(checkAiDraft(null)).toMatchObject({ ok: false });
-  });
-
-  it("칸 이름 하나를 다듬고 한도를 본다", () => {
-    expect(checkName("  텀블러   컵 ")).toEqual({ ok: true, value: "텀블러 컵" });
-    expect(checkName(" ")).toEqual({
-      ok: false,
-      error: "비어 있는 이름이 있습니다.",
-      code: "name_empty",
-    });
-    expect(checkName("가".repeat(25))).toMatchObject({ ok: false, code: "name_too_long" });
-  });
-});
+import { aiSetIdOf, cleanGlyphSvg, pngSize } from "./ai-set.util.js";
 
 describe("aiSetIdOf", () => {
   it("공유 주소나 id에서 id를 꺼낸다", () => {

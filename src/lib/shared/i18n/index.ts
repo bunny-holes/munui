@@ -18,5 +18,4 @@ export {
   tError,
   tOr,
   tSplit,
-  uiLanguages,
 } from "./model/locale.svelte.js";

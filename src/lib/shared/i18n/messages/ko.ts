@@ -456,7 +456,6 @@ export default {
   "apiError.set_hidden": "신고가 쌓여 내린 세트입니다.",
   "apiError.reason_unreadable": "까닭을 읽지 못했습니다.",
   "apiError.reason_too_long": "까닭은 {max}자까지입니다.",
-  "apiError.icon_not_found": "없는 칸입니다.",
   "apiError.icon_not_ready": "아직 만들지 않은 칸입니다.",
   "apiError.icon_missing": "그림을 찾지 못했습니다.",
   "apiError.not_owner": "이 세트를 만든 작업창에서만 할 수 있습니다.",

@@ -19,9 +19,6 @@ const loaders: Record<string, () => Promise<{ default: PartialMessages }>> = Obj
   ).map(([path, load]) => [path.slice(path.lastIndexOf("/") + 1, -".ts".length), load]),
 );
 
-/** 화면 글이 있는 언어. */
-export const uiLanguages: readonly string[] = ["ko", "en", ...Object.keys(loaders)];
-
 /**
  * 지금 언어. `wanted`는 사용자가 쓰는 언어로 검색어를 받는 데 쓰고, `language`는 화면 글의 언어다(번역이 없으면 en).
  * 처음에는 한국어 원본이다. 화면을 그리기 전에 `setLocale`이 사용자의 언어로 바꾼다.

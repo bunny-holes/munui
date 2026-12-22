@@ -23,13 +23,12 @@
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
   import { formatNumber, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
-  import type { FavoriteIcon } from "./favorite-icons.svelte.js";
   import { favoriteSets } from "./icon-picker.svelte.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import IconGrid from "./IconGrid.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
   import SetPicker from "./SetPicker.view.svelte";
-  import type { RecentIcon } from "./recent-icons.svelte.js";
+  import type { SavedIcon } from "./saved-lists.svelte.js";
 
   type Columns = 2 | 3 | 4;
 
@@ -71,9 +70,9 @@
     /** 지금 세트에 맞는 아이콘이 없을 때 부른다. 찾기 목록을 이때 받는다. */
     onNeedIndex?: () => void;
     /** 넣거나 복사한 아이콘. 새것부터. */
-    recent?: RecentIcon[];
+    recent?: SavedIcon[];
     /** 기록의 아이콘을 그때의 세트 값으로 다시 고른다. */
-    onRestore?: (icon: RecentIcon) => void;
+    onRestore?: (icon: SavedIcon) => void;
     onClearRecent?: () => void;
     onQuery: (query: string) => void;
     onOption: (key: string, value: OptionValue) => void;
@@ -102,7 +101,7 @@
     /** 고른 것을 모두 푼다(Esc). */
     onClear?: () => void;
     /** 별을 누른 아이콘. 새것부터. */
-    favorites?: FavoriteIcon[];
+    favorites?: SavedIcon[];
     /** 고른 아이콘의 별을 켜거나 끈다. 없으면 별을 두지 않는다. */
     onStar?: () => void;
     /** 넣기 판의 최근 쓴 색. */

@@ -5,6 +5,7 @@
   import { aiLimits } from "#lib/entities/ai-set/index.js";
   import type { BackgroundShape, IconLook } from "#lib/entities/icon-set/index.js";
   import { t, type MessageKey } from "#lib/shared/i18n/index.js";
+  import { read, write } from "#lib/shared/storage/index.js";
   import AiCells from "./AiCells.view.svelte";
   import type { AiCell } from "./ai-maker.svelte.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
@@ -156,22 +157,10 @@
 
   /** 개인정보 안내를 이 기기에서 본 적이 있는지. 처음 한 번만 글로 보인다. */
   const noticeKey = "munui.aiNotice";
-  let noticeSeen = $state(readNotice());
-  function readNotice(): boolean {
-    try {
-      return localStorage.getItem(noticeKey) === "1";
-    } catch {
-      return false;
-    }
-  }
+  let noticeSeen = $state(read(noticeKey) === "1");
   function seeNotice(): void {
-    if (noticeSeen) return;
+    if (!noticeSeen) write(noticeKey, "1");
     noticeSeen = true;
-    try {
-      localStorage.setItem(noticeKey, "1");
-    } catch {
-      // 저장하지 못하면 다음에 한 번 더 보인다.
-    }
   }
   const field =
     "h-10 w-full border-0 bg-surface-50-950 px-3 text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50";

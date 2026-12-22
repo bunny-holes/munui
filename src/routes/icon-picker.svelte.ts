@@ -10,6 +10,7 @@ import {
   crossKey,
   splitKey,
 } from "#lib/entities/icon-set/index.js";
+import { read, write } from "#lib/shared/storage/index.js";
 
 /** 세트 대신 고르는 "전체 세트". 모든 세트에서 찾고, 고른 칸은 `세트/아이콘` 이름이다. */
 export const allSets = "*";
@@ -33,33 +34,21 @@ const sizeKey = "munui.size";
 
 /** 지난번에 고른 세트(전체 세트면 `allSets`, 즐겨찾기면 `favoriteSets`). 없거나 읽지 못하면 첫 세트다. */
 function savedSet(sets: readonly IconSetDefinition[]): string {
-  try {
-    const saved = localStorage.getItem(setKey);
-    if (saved === allSets || saved === favoriteSets) return saved;
-    return (sets.find((set) => set.id === saved) ?? sets[0]).id;
-  } catch {
-    return sets[0].id;
-  }
+  const saved = read(setKey);
+  if (saved === allSets || saved === favoriteSets) return saved;
+  return (sets.find((set) => set.id === saved) ?? sets[0]).id;
 }
 
 /** 지난번에 고른 칸 수. 저장소를 막은 환경에서도 작업창은 열려야 해서 읽지 못하면 4칸이다. */
 function savedColumns(): Columns {
-  try {
-    const saved = Number(localStorage.getItem(columnsKey));
-    return columnChoices.find((columns) => columns === saved) ?? 4;
-  } catch {
-    return 4;
-  }
+  const saved = Number(read(columnsKey));
+  return columnChoices.find((columns) => columns === saved) ?? 4;
 }
 
 /** 지난번에 고른 넣는 크기(pt). 단계에 없거나 읽지 못하면 기본 크기다. */
 function savedSize(): number {
-  try {
-    const saved = Number(localStorage.getItem(sizeKey));
-    return insertSizes.find((step) => step.value === saved)?.value ?? insertSize;
-  } catch {
-    return insertSize;
-  }
+  const saved = Number(read(sizeKey));
+  return insertSizes.find((step) => step.value === saved)?.value ?? insertSize;
 }
 
 export const defaultLook: IconLook = {
@@ -134,7 +123,7 @@ export class IconPickerState {
       this.selected = null;
       this.marked = [];
       this.limit = pageSize;
-      this.#remember(id);
+      write(setKey, id);
       return;
     }
     const set = this.#sets.find((candidate) => candidate.id === id);
@@ -146,7 +135,7 @@ export class IconPickerState {
       this.limit = pageSize;
       this.setId = set.id;
       this.values = { ...this.#defaults(set), ...values };
-      this.#remember(set.id);
+      write(setKey, set.id);
       return;
     }
     if (set.id === this.setId) {
@@ -158,16 +147,8 @@ export class IconPickerState {
     this.selected = null;
     this.marked = [];
     this.limit = pageSize;
-    this.#remember(set.id);
+    write(setKey, set.id);
   };
-
-  #remember(id: string): void {
-    try {
-      localStorage.setItem(setKey, id);
-    } catch {
-      // 저장하지 못해도 이번 작업창에서는 고른 세트로 보인다.
-    }
-  }
 
   search = (query: string): void => {
     this.query = query;
@@ -180,12 +161,7 @@ export class IconPickerState {
 
   setLook = (change: Partial<IconLook>): void => {
     this.look = { ...this.look, ...change };
-    if (change.size === undefined) return;
-    try {
-      localStorage.setItem(sizeKey, String(change.size));
-    } catch {
-      // 저장하지 못해도 이번 작업창에서는 고른 크기로 넣는다.
-    }
+    if (change.size !== undefined) write(sizeKey, String(change.size));
   };
 
   /** 칸 하나를 고른다. 여러 개 고른 것은 푼다. 다른 세트의 칸을 고르면 그 세트의 기본값으로 바꾼다. */
@@ -235,11 +211,7 @@ export class IconPickerState {
 
   setColumns = (columns: Columns): void => {
     this.columns = columns;
-    try {
-      localStorage.setItem(columnsKey, String(columns));
-    } catch {
-      // 저장하지 못해도 이번 작업창에서는 고른 칸 수로 보인다.
-    }
+    write(columnsKey, String(columns));
   };
 
   more = (): void => {

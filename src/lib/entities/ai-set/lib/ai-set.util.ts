@@ -1,5 +1,4 @@
-import { problem, type Problem } from "../../../shared/i18n/lib/problem.util.js";
-import type { AiSetDraft, AiStyle } from "../model/types.js";
+import type { AiStyle } from "../model/types.js";
 
 /** 세트 하나의 아이콘 수. */
 export const aiSetSize = 8;
@@ -21,48 +20,6 @@ export const clientHeader = "X-Munui-Client";
 /** AI 세트 API의 뿌리. 화면과 같은 곳에 있다. */
 export const aiApi = "/api/ai";
 
-/** 검사 결과. 틀리면 보일 까닭(한국어 문구와 오류 코드)을 준다. Worker는 그대로 오류 응답으로 낸다. */
-export type Checked<T> = { ok: true; value: T } | ({ ok: false } & Problem);
-
-const refuse = (...args: Parameters<typeof problem>): { ok: false } & Problem => ({
-  ok: false,
-  ...problem(...args),
-});
-
-/** 주제를 읽는다. 앞뒤 공백과 겹친 공백을 지우고, 틀리면 보일 까닭을 준다. */
-export function checkTopic(input: unknown): Checked<string> {
-  if (typeof input !== "string" || !input.trim()) return refuse("topic_empty");
-  const topic = input.trim().replace(/\s+/g, " ");
-  if (topic.length > aiLimits.topic) return refuse("topic_too_long", { max: aiLimits.topic });
-  return { ok: true, value: topic };
-}
-
-/** 아이콘 이름 하나를 읽는다(칸 이름을 바꿔 다시 그릴 때). */
-export function checkName(input: unknown): Checked<string> {
-  if (typeof input !== "string" || !input.trim()) return refuse("name_empty");
-  const name = input.trim().replace(/\s+/g, " ");
-  if (name.length > aiLimits.name) return refuse("name_too_long", { max: aiLimits.name });
-  return { ok: true, value: name };
-}
-
-/** 그림 갈래를 읽는다. */
-export function checkStyle(input: unknown): Checked<AiStyle> {
-  return aiStyles.includes(input as AiStyle)
-    ? { ok: true, value: input as AiStyle }
-    : refuse("style_invalid");
-}
-
-/** 만들기 요청을 읽는다: 주제와 갈래뿐이다. 이름은 Worker가 주제로 정한다. */
-export function checkAiDraft(input: unknown): Checked<AiSetDraft> {
-  if (typeof input !== "object" || input === null) return refuse("request_unreadable");
-  const { topic, style } = input as Partial<Record<keyof AiSetDraft, unknown>>;
-  const checked = checkTopic(topic);
-  if (!checked.ok) return checked;
-  const styled = checkStyle(style);
-  if (!styled.ok) return styled;
-  return { ok: true, value: { topic: checked.value, style: styled.value } };
-}
-
 /** 세트 id: 숫자와 영문 12자. */
 export function isAiSetId(value: unknown): value is string {
   return typeof value === "string" && /^[0-9A-Za-z]{12}$/.test(value);
@@ -74,11 +31,6 @@ export function aiSetIdOf(text: string): string | null {
   if (isAiSetId(trimmed)) return trimmed;
   const match = /\/s\/([0-9A-Za-z]{12})(?:[/?#]|$)/.exec(trimmed);
   return match ? match[1] : null;
-}
-
-/** 세트의 공유 주소. */
-export function aiShareUrl(origin: string, id: string): string {
-  return `${origin}/s/${id}`;
 }
 
 /** 칸 하나의 다듬은 그림 주소. 단색은 SVG, 컬러는 PNG가 온다. 다시 그린 칸은 판(`?v=`)을 붙여 캐시를 피한다. */

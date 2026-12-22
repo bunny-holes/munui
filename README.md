@@ -382,7 +382,7 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
   타입(`model/types.ts`).
 - `src/routes`: 소개 페이지(`Landing.view.svelte`, 그림 `HeroMotion`·`RibbonMotion`·`TerminalMotion`)와 작업창.
   작업창은 `IconPicker.container.svelte`가 목록과 SVG를 받아 `IconPicker.view.svelte`에 잇는다. 상태는
-  `icon-picker.svelte.ts`, 기록은 `recent-icons.svelte.ts`, PowerPoint 연결은 `office-host.svelte.ts`.
+  `icon-picker.svelte.ts`, 기록은 `saved-lists.svelte.ts`, PowerPoint 연결은 `office-host.svelte.ts`.
 - `src/lib/entities/suggestion`: 건의 타입(`model/types.ts`), 검사와 글자 수 한도(`lib/suggestion.util.ts`, Worker도
   쓴다), 요청(`api/suggestion.request.ts`).
 - `src/routes/suggestions`: 건의 페이지. `Suggestions.container.svelte`가 `suggestion-board.svelte.ts`의 상태를

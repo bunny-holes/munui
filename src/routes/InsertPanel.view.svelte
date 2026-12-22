@@ -9,6 +9,7 @@
   import type { Snippet } from "svelte";
   import { insertSize, insertSizes, svgSize } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
+  import { read, write } from "#lib/shared/storage/index.js";
   import Glyph from "./Glyph.view.svelte";
   import StepSlider from "./StepSlider.view.svelte";
 
@@ -111,21 +112,10 @@
 
   /** 접어 둔 설정을 펼쳤는지. 이 기기에 기억한다. */
   const moreKey = "munui.more";
-  let more = $state(readMore());
-  function readMore(): boolean {
-    try {
-      return localStorage.getItem(moreKey) === "1";
-    } catch {
-      return false;
-    }
-  }
+  let more = $state(read(moreKey) === "1");
   function toggleMore(): void {
     more = !more;
-    try {
-      localStorage.setItem(moreKey, more ? "1" : "0");
-    } catch {
-      // 저장하지 못해도 이번 작업창에서는 펼친 채 둔다.
-    }
+    write(moreKey, more ? "1" : "0");
   }
   const foldable = $derived(Boolean(settings) || sized);
   /** 접은 설정의 id. 찾기와 만들기 탭에 넣기 판이 둘이라 겹치지 않게 만든다. */

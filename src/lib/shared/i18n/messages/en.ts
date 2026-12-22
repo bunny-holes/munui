@@ -468,7 +468,6 @@ export default {
   "apiError.set_hidden": "This set was taken down after reports.",
   "apiError.reason_unreadable": "Could not read the reason.",
   "apiError.reason_too_long": "Reasons can be up to {max} characters.",
-  "apiError.icon_not_found": "No such icon.",
   "apiError.icon_not_ready": "This icon has not been made yet.",
   "apiError.icon_missing": "Could not find the image.",
   "apiError.not_owner": "Only the pane that made this set can do this.",

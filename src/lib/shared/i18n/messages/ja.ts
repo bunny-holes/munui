@@ -463,7 +463,6 @@ export default {
   "apiError.set_hidden": "通報が重なったため公開を停止したセットです。",
   "apiError.reason_unreadable": "理由を読み取れませんでした。",
   "apiError.reason_too_long": "理由は{max}文字までです。",
-  "apiError.icon_not_found": "このアイコンはありません。",
   "apiError.icon_not_ready": "まだ作成されていないアイコンです。",
   "apiError.icon_missing": "画像が見つかりませんでした。",
   "apiError.not_owner": "このセットを作成した作業ウィンドウでのみ行えます。",

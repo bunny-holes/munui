@@ -11,10 +11,6 @@ export const iconSets: readonly IconSetDefinition[] = [
   ...iconifySpecs.map(iconifySet),
 ];
 
-export function findSet(id: string): IconSetDefinition {
-  return iconSets.find((set) => set.id === id) ?? iconSets[0];
-}
-
 /** 세트가 정한 기본값. */
 export function defaultValues(set: IconSetDefinition): OptionValues {
   return Object.fromEntries(set.options.map((option) => [option.key, option.default]));
