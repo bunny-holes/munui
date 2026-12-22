@@ -15,6 +15,8 @@
 
   type Props = {
     name: string | null;
+    /** 이름 아래 작은 글: 영어 이름이나 세트 이름. */
+    detail?: string;
     /** 색과 배경을 입힌 SVG의 data URL. 아직 받는 중이거나 고르지 않았으면 null. 넣기와 복사는 이것을 기다리지 않는다. */
     preview: string | null;
     look: IconLook;
@@ -48,6 +50,7 @@
 
   let {
     name,
+    detail = "",
     preview,
     look,
     options,
@@ -78,18 +81,6 @@
         )
       : 56,
   );
-
-  /** 넣는 크기 단계. 셀렉트 슬라이더가 받는 꼴이다. */
-  const sizeOption: ChoiceOption = $derived({
-    kind: "choice",
-    key: "size",
-    label: t("insert.size"),
-    default: insertSize,
-    choices: insertSizes.map((step) => ({
-      value: step.value,
-      label: `${step.label} · ${step.value}pt`,
-    })),
-  });
 
   /** 브라우저가 화면에서 색을 따게 해 주면(EyeDropper) 스포이드를 둔다. */
   const canPick = typeof window !== "undefined" && "EyeDropper" in window;
@@ -130,10 +121,10 @@
     "relative @container min-h-0 overflow-y-auto border-t border-line-structure [scrollbar-width:none] @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
   ]}
 >
-  <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
+  <div class={["grid auto-rows-[minmax(2.25rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
     <div
       class={[
-        "col-span-2 row-span-2 flex min-h-24 items-center [@media(max-height:30rem)]:min-h-20 justify-center bg-surface-50 keyline",
+        "col-span-2 row-span-2 flex min-h-20 items-center justify-center bg-surface-50 keyline",
       ]}
     >
       {#if preview}
@@ -151,11 +142,22 @@
     <p class={["col-span-2 flex items-stretch bg-surface-50-950"]}>
       <span class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-sm font-semibold"]}>
         {#if many}
-          <span class={["shrink-0 bg-accent px-1.5 text-xs leading-5 text-on-tone tabular-nums"]}>
+          <span
+            class={[
+              "shrink-0 self-center bg-surface-950-50 px-1.5 text-xs leading-5 text-surface-50-950 tabular-nums",
+            ]}
+          >
             {count}
           </span>
         {/if}
-        <span class={["truncate"]}>{name ?? ""}</span>
+        <span class={["flex min-w-0 flex-col"]} title={[name, detail].filter(Boolean).join(" · ")}>
+          <span class={["truncate leading-tight"]}>{name ?? ""}</span>
+          {#if detail}
+            <span class={["truncate text-xs leading-tight font-normal text-surface-700-300"]}>
+              {detail}
+            </span>
+          {/if}
+        </span>
       </span>
       {#if starred !== undefined && name}
         <button
@@ -255,12 +257,38 @@
     {#if foldable && more}
       <div id={moreId} class={["col-span-4 grid gap-px"]}>
         {#if sized}
-          <StepSlider
-            option={sizeOption}
-            glyph="size"
-            value={size}
-            onChange={(value) => onLook({ size: Number(value) })}
-          />
+          <div
+            role="radiogroup"
+            aria-label={t("insert.size")}
+            title={t("insert.size")}
+            class={["grid h-9 grid-cols-[2.5rem_repeat(4,1fr)] gap-px bg-line-division"]}
+          >
+            <span class={["flex items-center justify-center bg-surface-50-950"]}>
+              <Glyph name="size" />
+            </span>
+            {#each insertSizes as step (step.value)}
+              <label
+                title={`${step.label} · ${step.value}pt`}
+                class={[
+                  "relative flex cursor-pointer items-center justify-center text-xs tabular-nums -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+                  size === step.value
+                    ? "bg-surface-200-800 font-semibold text-surface-950-50"
+                    : "bg-surface-50-950 text-surface-700-300 hover:bg-accent-hover",
+                ]}
+              >
+                <input
+                  type="radio"
+                  name="insert-size"
+                  aria-label={`${step.label} · ${step.value}pt`}
+                  class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
+                  value={step.value}
+                  checked={size === step.value}
+                  onchange={() => onLook({ size: step.value })}
+                />
+                <span aria-hidden="true">{step.value}pt</span>
+              </label>
+            {/each}
+          </div>
         {/if}
         {#if settings}
           <div class={["bg-surface-50-950"]}>{@render settings()}</div>
@@ -273,15 +301,15 @@
       aria-label={insertLabel}
       title={canInsert ? insertLabel : t("insert.outside")}
       class={[
-        "sticky bottom-0 z-10 col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
+        "sticky bottom-0 z-10 col-span-2 flex h-11 items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
       ]}
       disabled={!name || !canInsert || busy}
       onclick={onInsert}
     >
       <Glyph name="insert" />
-      {#if many}<span aria-hidden="true" class={["text-sm font-semibold tabular-nums"]}>
-          {count}
-        </span>{/if}
+      <span aria-hidden="true" class={["truncate text-sm font-semibold tabular-nums"]}>
+        {t("insert.label")}{many ? ` ${count}` : ""}
+      </span>
     </button>
     <button
       type="button"
@@ -308,7 +336,7 @@
         class={[
           "sticky bottom-0 z-10",
           more
-            ? "flex items-center justify-center bg-accent-mid text-on-tone -outline-offset-2 focus-visible:outline-2 focus-visible:outline-on-tone"
+            ? "flex items-center justify-center bg-surface-200-800 text-surface-950-50 -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
             : [cell, "bg-surface-50-950"],
         ]}
         onclick={toggleMore}

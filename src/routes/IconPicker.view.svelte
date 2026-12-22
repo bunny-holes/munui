@@ -14,11 +14,13 @@
     type ChoiceOption,
     type DesignLook,
     type IconCatalog,
+    type IconEntry,
     type IconLook,
     type IconSetOption,
     type IconSetDefinition,
     type OptionValue,
     type OptionValues,
+    type SearchHint,
     type SearchIndex,
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
@@ -67,6 +69,8 @@
     onNeedDrawings?: (keys: { setId: string; name: string }[]) => void;
     /** 모든 세트의 찾기 목록. 전체 세트에서 찾거나 지금 세트에 맞는 아이콘이 없을 때 받는다. */
     searchIndex?: SearchIndex;
+    /** 검색어를 뜻 표로 읽은 것. 영어로 옮긴 말로도 찾게 한다. */
+    hint?: SearchHint;
     /** 지금 세트에 맞는 아이콘이 없을 때 부른다. 찾기 목록을 이때 받는다. */
     onNeedIndex?: () => void;
     /** 넣거나 복사한 아이콘. 새것부터. */
@@ -129,6 +133,7 @@
     samples,
     onSetsOpen,
     searchIndex,
+    hint,
     onNeedIndex,
     scope = "set",
     drawn = 0,
@@ -253,7 +258,7 @@
   ];
   /** 세트 이름. 한국어로 붙인 설명(예: "(브랜드 로고)")은 지금 언어로 바꾼다. */
   const titleOf = (target: IconSetDefinition) => tOr(`setTitle.${target.id}`, target.title);
-  /** 도움말 대화 상자. 뒤를 흐리게 덮고, X나 Esc나 바깥을 누르면 닫는다. */
+  /** 도움말 대화 상자. 뒤를 어둡게 덮고, X나 Esc나 바깥을 누르면 닫는다. */
   let help: HTMLDialogElement | undefined = $state();
   /** 도움말의 단축키 표: 심볼, 키, 짧은 뜻. 맥은 Ctrl 대신 ⌘이다. */
   const command =
@@ -310,15 +315,15 @@
 
   /** 전체 세트의 칸들. 찾기 목록이 오면 한 번만 편다. */
   const allEntries = $derived(everywhere && searchIndex ? crossEntries(searchIndex) : []);
-  const results = $derived(
+  const results = $derived<IconEntry[]>(
     favored
       ? favoriteEntries
       : everywhere
         ? searchIndex
-          ? searchAcross(allEntries, query)
+          ? searchAcross(allEntries, query, hint)
           : []
         : catalog
-          ? searchIcons(catalog.icons, query)
+          ? searchIcons(catalog.icons, query, hint)
           : [],
   );
   /** 지금 세트에 없을 때 다른 세트에 맞는 수. 찾기 목록을 받기 전이면 undefined. */
@@ -342,15 +347,39 @@
       return found ? found.owner.svgUrl(found.name, defaultValues(found.owner)) : "";
     };
   });
-  /** 넣기 판의 이름: 판이 좁아 아이콘 이름을 앞에 둔다. */
-  const panelLabel = (key: string) => {
-    const found = setOf(key);
-    return found ? `${found.name} · ${titleOf(found.owner)}` : key;
+  /**
+   * 칸 이름 → 사용자 언어의 이름(첫 검색어). 아이콘 이름은 영어라 뜻을 바로 읽게 앞에 보인다. 모르면 비어 있다. 전체 세트는
+   * 8만 개라 보이는 칸만 만든다.
+   */
+  const localNames = $derived(
+    new Map(
+      (everywhere ? results.slice(0, limit) : (catalog?.icons ?? [])).flatMap((icon) =>
+        icon.terms?.[0] ? [[icon.name, icon.terms[0]] as const] : [],
+      ),
+    ),
+  );
+  const localOf = (key: string) => (favored ? undefined : localNames.get(key));
+  /** 넣기 판의 이름과 그 아래 작은 글: 사용자 언어의 이름, 영어 이름과 세트. */
+  const panelLocal = (key: string) => {
+    // 검색어를 바꿔 고른 아이콘이 결과에서 빠져도 이름은 그대로 둔다.
+    const found = crossed ? setOf(key) : null;
+    const row = found && searchIndex?.[found.owner.id]?.find(([name]) => name === found.name);
+    return localOf(key) ?? row?.[1][0];
   };
+  const panelName = (key: string) => panelLocal(key) ?? setOf(key)?.name ?? key;
+  const panelDetail = (key: string) => {
+    const found = crossed ? setOf(key) : null;
+    const english = panelLocal(key) ? (found?.name ?? key) : "";
+    return [english, found && titleOf(found.owner)].filter(Boolean).join(" · ");
+  };
+  /** 칸의 툴팁. 이름표가 보이는 넓은 칸에도 같은 글이 선다. */
+  const cellLabel = (key: string) => [localOf(key), key].filter(Boolean).join(" · ");
   const crossLabel = (key: string) => {
     const found = setOf(key);
     // 같은 이름이 여러 세트에서 나오므로 세트를 앞에 둔다.
-    return found ? `${titleOf(found.owner)} · ${found.name}` : key;
+    return found
+      ? [titleOf(found.owner), localOf(key), found.name].filter(Boolean).join(" · ")
+      : key;
   };
   $effect(() => {
     if (!everywhere) return;
@@ -359,7 +388,7 @@
     if (keys.length > 0) untrack(() => onNeedDrawings?.(keys));
   });
   const elsewhere = $derived(
-    nothingHere && searchIndex ? countAcross(searchIndex, query, set.id) : undefined,
+    nothingHere && searchIndex ? countAcross(searchIndex, query, set.id, hint) : undefined,
   );
 
   /** 세트가 넣기 판에 꺼낸 값과, 접힌 설정에 남는 값. */
@@ -401,14 +430,14 @@
 </script>
 
 {#snippet lookSettings()}
-  <div class={["grid h-10 grid-cols-5 gap-px bg-line-division"]}>
+  <div class={["grid h-9 grid-cols-5 gap-px bg-line-division"]}>
     {#each backgrounds as background (background.value)}
       <label
         title={t(background.label)}
         class={[
-          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
+          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
           look.background === background.value
-            ? "bg-accent-mid text-on-tone"
+            ? "bg-surface-200-800 text-surface-950-50"
             : "bg-surface-50-950 text-surface-600-400 hover:bg-accent-hover",
         ]}
       >
@@ -447,11 +476,11 @@
     >
       {#each settingOptions as option (option.key)}
         {#if option.kind === "choice"}
-          <label class={["flex flex-col"]}>
-            <span class={["px-3 pt-1.5 text-xs text-surface-700-300"]}>{option.label}</span>
+          <label class={["flex"]} title={option.label}>
+            <span class={["sr-only"]}>{option.label}</span>
             <select
               class={[
-                "h-8 w-full pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
+                "h-9 w-full items-center pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
               ]}
               value={shownValue(option.key, option.default)}
               onchange={(event) => {
@@ -467,12 +496,12 @@
             </select>
           </label>
         {:else}
-          <label class={["flex cursor-pointer items-center justify-between px-3"]}>
+          <label class={["flex h-9 cursor-pointer items-center justify-between px-3"]}>
             <span class={["text-sm"]}>{option.label}</span>
             <input
               type="checkbox"
               class={[
-                "size-4 cursor-pointer appearance-none border border-line-structure outline-offset-2 checked:bg-accent focus-visible:outline-2 focus-visible:outline-accent",
+                "size-4 cursor-pointer appearance-none border border-line-structure outline-offset-2 checked:bg-surface-950-50 focus-visible:outline-2 focus-visible:outline-accent",
               ]}
               checked={shownValue(option.key, option.default) === true}
               onchange={(event) => onOption(option.key, event.currentTarget.checked)}
@@ -501,7 +530,7 @@
           dir="auto"
           aria-keyshortcuts="/"
           class={[
-            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[17.5rem]/pane:pe-2 @max-[17.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-surface-950-50",
+            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[17.5rem]/pane:pe-2 @max-[17.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-accent",
           ]}
           placeholder={t("search.placeholder")}
           value={query}
@@ -574,9 +603,9 @@
           <label
             title={t("columns.choice", { count: choice })}
             class={[
-              "relative flex w-8 items-center justify-center @max-[17.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
+              "relative flex w-8 items-center justify-center @max-[17.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
               choice === columns
-                ? "bg-accent-mid text-on-tone"
+                ? "bg-surface-200-800 text-surface-950-50"
                 : "text-surface-600-400 hover:bg-accent-hover",
             ]}
           >
@@ -720,6 +749,7 @@
           {onPick}
           {onMore}
           fixedColor={set.fixedColor ?? false}
+          label={cellLabel}
           {marked}
           {onMark}
           starred={isStarred}
@@ -746,7 +776,8 @@
     </main>
 
     <InsertPanel
-      name={selected && crossed ? panelLabel(selected) : selected}
+      name={selected && panelName(selected)}
+      detail={selected ? panelDetail(selected) : ""}
       {preview}
       {look}
       options={panelOptions}
@@ -774,10 +805,10 @@
   bind:this={help}
   aria-labelledby="help-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
   ]}
   onclick={(event) => {
-    // 대화 상자 바깥(흐린 뒤)을 누르면 닫는다.
+    // 대화 상자 바깥을 누르면 닫는다.
     if (event.target === help) help.close();
   }}
 >
@@ -866,7 +897,7 @@
   bind:this={historyBox}
   aria-labelledby="history-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
   ]}
   onclick={(event) => {
     if (event.target === historyBox) historyBox.close();
@@ -936,7 +967,7 @@
   aria-labelledby="sets-title"
   class={[
     // 거를 때마다 높이가 바뀌어 창이 위아래로 뛰지 않게 높이를 고정한다.
-    "m-auto h-[calc(100dvh-2rem)] max-h-[44rem] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto h-[calc(100dvh-2rem)] max-h-[44rem] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
   ]}
   onclick={(event) => {
     if (event.target === setsBox) setsBox.close();
@@ -978,7 +1009,7 @@
   bind:this={suggestBox}
   aria-labelledby="suggest-title"
   class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/30 backdrop:backdrop-blur-sm",
+    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
   ]}
   onclick={(event) => {
     if (event.target === suggestBox) suggestBox.close();

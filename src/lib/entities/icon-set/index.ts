@@ -40,6 +40,7 @@ export {
   searchIcons,
   splitKey,
   type BaseIndex,
+  type SearchHint,
   type SearchIndex,
   type TermsIndex,
 } from "./lib/search.util.js";

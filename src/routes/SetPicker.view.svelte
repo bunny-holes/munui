@@ -59,8 +59,10 @@
     <label
       title={t(choice.label)}
       class={[
-        "relative flex h-9 cursor-pointer items-center justify-center border-s border-line-division first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
-        choice.value === filter ? "bg-accent-mid text-on-tone" : "hover:bg-accent-hover",
+        "relative flex h-9 cursor-pointer items-center justify-center border-s border-line-division first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+        choice.value === filter
+          ? "bg-surface-200-800 text-surface-950-50"
+          : "hover:bg-accent-hover",
       ]}
     >
       <input

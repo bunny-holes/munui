@@ -260,6 +260,31 @@ describe("GET /api/photos", () => {
     ]);
   });
 
+  it("다른 낱말 가운데 든 말은 맞는 것으로 보지 않는다", async () => {
+    const shotOf = (galTitle: string, number: number) => ({
+      galTitle,
+      galWebImageUrl: `https://tong.visitkorea.or.kr/cms2/website/98/${number}.jpg`,
+      galPhotographer: "",
+      galPhotographyLocation: "",
+    });
+    const item = [shotOf("국회의사당", 1), shotOf("국제 회의장", 2)];
+    upstream((url) =>
+      url.hostname === "apis.data.go.kr"
+        ? Response.json({
+            response: { header: { resultCode: "0000" }, body: { items: { item }, totalCount: 2 } },
+          })
+        : everyone(url),
+    );
+    const found = (await (await get("?q=회의", { VISITKOREA_KEY: "key" })).json()) as PhotoPage;
+    expect(found.items.map((photo) => photo.id)).toEqual([
+      "195893",
+      "2014422",
+      "2.jpg",
+      "1.jpg",
+      "77",
+    ]);
+  });
+
   it("어느 나라 사람인지를 찾는 말은 Pixabay에도 영어로 묻는다", async () => {
     const fake = upstream(everyone);
     await get("?q=동양인%20여성&lang=ko");

@@ -156,6 +156,17 @@
   /** 그림은 바탕이 투명하고 검은 것이 많아, 어두운 테마에서도 흰 바탕에 자르지 않고 보인다. */
   const drawn = $derived(kind === "illustration");
 
+  const photoTopics = [
+    "topic.meeting",
+    "topic.teamwork",
+    "topic.growth",
+    "topic.office",
+    "topic.city",
+    "topic.technology",
+    "topic.nature",
+    "topic.health",
+  ] as const;
+
   const credit = $derived(tSplit("photo.credit", "source"));
   const focus = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   const cell = ["flex items-center justify-center hover:bg-accent-hover", focus];
@@ -165,8 +176,8 @@
   <label
     title={label}
     class={[
-      "relative flex flex-1 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent has-checked:has-focus-visible:outline-on-tone",
-      on ? "bg-accent-mid text-on-tone" : "text-surface-700-300 hover:bg-accent-hover",
+      "relative flex flex-1 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+      on ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300 hover:bg-accent-hover",
     ]}
   >
     <input
@@ -224,7 +235,7 @@
         aria-label={t("photo.source")}
         title={t("photo.source")}
         class={[
-          "min-w-0 flex-4 items-center pick cursor-pointer border-s border-line-division bg-surface-50-950 text-sm text-ellipsis",
+          "min-w-0 flex-4 items-center pick cursor-pointer border-s border-line-division bg-surface-50-950 text-xs text-ellipsis",
           focus,
         ]}
         value={source ?? ""}
@@ -266,6 +277,24 @@
           <Glyph name="search" />{t("photo.empty")}
         </p>
       {:else}
+        {#if query === "" && kind !== "texture"}
+          <!-- 무엇을 찾을지 떠오르지 않을 때 누르는 업무 주제. 찾기 시작하면 사라진다. -->
+          <div
+            role="group"
+            aria-label={t("photo.topics")}
+            class={["grid grid-cols-4 gap-px border-b border-line-division bg-line-hair"]}
+          >
+            {#each photoTopics as topic (topic)}
+              <button
+                type="button"
+                class={["h-9 truncate bg-surface-50-950 px-1 text-xs hover:bg-accent-hover", focus]}
+                onclick={() => onQuery(t(topic))}
+              >
+                {t(topic)}
+              </button>
+            {/each}
+          </div>
+        {/if}
         <ul
           bind:this={list}
           {@attach ahead.watch}
@@ -376,7 +405,7 @@
           />
         </div>
       {/if}
-      <div class={["flex h-10 items-stretch"]}>
+      <div class={["flex h-11 items-stretch"]}>
         <button
           type="button"
           aria-label={t("insert.button")}
@@ -388,6 +417,9 @@
           onclick={onInsert}
         >
           <Glyph name="insert" />
+          <span aria-hidden="true" class={["ms-2 truncate text-sm font-semibold"]}>
+            {t("insert.label")}
+          </span>
         </button>
         <button
           type="button"
@@ -415,7 +447,12 @@
         </p>
       {/if}
       {#if sources.length > 0}
-        <p class={["border-t border-line-division px-3 py-2 text-xs text-surface-700-300"]}>
+        <!-- 제공처가 많아도 격자를 가리지 않게 한 줄로 두고, 넘치면 옆으로 민다. -->
+        <p
+          class={[
+            "overflow-x-auto border-t border-line-division px-3 py-1.5 text-xs whitespace-nowrap text-surface-700-300 [scrollbar-width:none]",
+          ]}
+        >
           {credit[0]}{#each sources as from, index (from)}{index > 0 ? ", " : ""}<a
               href={photoSourceInfo[from].url}
               target="_blank"
@@ -425,8 +462,8 @@
               {photoSourceInfo[from].name}
             </a>{/each}{credit[1]}
           <!-- Openverse의 이용 조건이 밝히라는 말이다. -->
-          {#if sources.includes("openverse")}<span class={["block"]}>
-              {t("photo.openverse")}
+          {#if sources.includes("openverse")}<span>
+              · {t("photo.openverse")}
             </span>{/if}
         </p>
       {/if}

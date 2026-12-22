@@ -278,7 +278,7 @@ describe("IconPicker.view", () => {
     await expect.element(page.getByText("별을 누른 아이콘이 여기에 모입니다.")).toBeVisible();
   });
 
-  it("최근 쓴 색 견본을 누르면 그 색이 되고, 넣는 크기는 접힌 설정의 단계 슬라이더다", async () => {
+  it("최근 쓴 색 견본을 누르면 그 색이 되고, 넣는 크기는 접힌 설정에서 고른다", async () => {
     const p = props({ selected: "home", preview: square, recentColors: ["#ff0000", "#1f1f1f"] });
     await render(IconPicker, p);
     const swatches = page.getByRole("group", { name: "최근 쓴 색" });
@@ -292,11 +292,12 @@ describe("IconPicker.view", () => {
       "EyeDropper" in window ? 1 : 0,
     );
 
-    expect(page.getByRole("slider", { name: "넣는 크기" }).elements()).toHaveLength(0);
+    expect(page.getByRole("radiogroup", { name: "넣는 크기" }).elements()).toHaveLength(0);
     await openSettings();
-    const size = page.getByRole("slider", { name: "넣는 크기" });
-    await expect.element(size).toHaveAttribute("aria-valuetext", "M · 48pt");
-    (size.element() as HTMLInputElement).focus();
+    const size = page.getByRole("radiogroup", { name: "넣는 크기" });
+    const now = size.getByRole("radio", { name: "M · 48pt" });
+    await expect.element(now).toBeChecked();
+    (now.element() as HTMLInputElement).focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(p.onLook).toHaveBeenLastCalledWith({ size: 72 });
   });
@@ -334,11 +335,11 @@ describe("IconPicker.view", () => {
     const p = props({ sets: [set, tabler], scope: "all", searchIndex, columns: 3, query: "" });
     const view = await render(IconPicker, p);
     // 검색어가 없어도 세트마다 자주 쓰는 아이콘을 섞어 보인다.
-    await expect.element(page.getByText("Tabler Icons · home")).toBeVisible();
+    await expect.element(page.getByText("Tabler Icons · 집 · home")).toBeVisible();
     await view.rerender({ query: "집" });
-    await expect.element(page.getByText("Material Symbols · home")).toBeVisible();
-    await expect.element(page.getByText("Tabler Icons · home")).toBeVisible();
-    await page.getByRole("button", { name: "Tabler Icons · home" }).click();
+    await expect.element(page.getByText("Material Symbols · 집 · home")).toBeVisible();
+    await expect.element(page.getByText("Tabler Icons · 집 · home")).toBeVisible();
+    await page.getByRole("button", { name: "Tabler Icons · 집 · home" }).click();
     expect(p.onSelect).toHaveBeenCalledWith("tabler/home");
   });
 
@@ -474,14 +475,13 @@ describe("IconPicker.view", () => {
     await expect.element(dialog).not.toBeInTheDocument();
   });
 
-  it("도움말은 뒤를 흐리게 덮는 대화 상자이고, X로 닫는다", async () => {
+  it("도움말은 뒤를 덮는 대화 상자이고, X로 닫는다", async () => {
     const { container } = await render(IconPicker, props());
     await page.getByRole("button", { name: "도움말" }).click();
     const dialog = page.getByRole("dialog", { name: "도움말" });
     await expect.element(dialog).toBeVisible();
     const element = container.querySelector("dialog")!;
     expect(element.matches(":modal")).toBe(true);
-    expect(getComputedStyle(element, "::backdrop").backdropFilter).toMatch(/blur/);
     await expect.element(dialog.getByText("두 번 누르기")).toBeVisible();
     await expect
       .element(dialog.getByRole("button", { name: /^건의하기/ }))
@@ -612,11 +612,11 @@ describe("IconPicker.view", () => {
     expect(p.onCopy).toHaveBeenCalledOnce();
   });
 
-  it("넣기와 복사는 글 없이 아이콘으로 보이고, 성공은 글로 알리지 않는다", async () => {
+  it("넣기는 글로, 복사는 아이콘으로 보이고, 성공은 글로 알리지 않는다", async () => {
     await render(IconPicker, props({ selected: "home", preview: square }));
     await expect
       .element(page.getByRole("button", { name: "슬라이드에 넣기" }))
-      .toHaveTextContent("");
+      .toHaveTextContent("넣기");
     await expect.element(page.getByRole("button", { name: "SVG 복사" })).toHaveTextContent("");
     await expect.element(page.getByText("PowerPoint 밖에서는")).not.toBeInTheDocument();
   });

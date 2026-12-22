@@ -320,11 +320,21 @@ type KoreaAnswer = {
 
 const koreaFiles = "https://tong.visitkorea.or.kr/cms2/website/";
 
+/**
+ * 제목의 낱말이 찾는 말로 시작하거나 끝나는지. 가운데 든 것은 다른 낱말이다("국회의사당"의 회의). 띄어쓰기는 가리지 않는다.
+ */
+function names(title: string, korean: string): boolean {
+  const letters = Array.from(korean.replace(/\s/g, "")).map((letter) =>
+    letter.replace(/[\\^$.*+?()[\]{}|/]/, "\\$&"),
+  );
+  const word = letters.join("\\s*");
+  return new RegExp(`(^|[\\s,(])${word}|${word}($|[\\s,)])`).test(title);
+}
+
 const visitkorea: Source = {
   key: (env) => env.VISITKOREA_KEY,
   // 꼬리표만 맞는 풍경이 많다("커피"에 전망대). 제목이나 찍은 곳에 찾는 말이 있는 것만 스톡 사진과 섞는다.
-  archive: ({ title }, { korean }) =>
-    !title.replaceAll(" ", "").includes((korean ?? "").replaceAll(" ", "")),
+  archive: ({ title }, { korean }) => !names(title, korean ?? ""),
   kinds: ["photo"],
   async search(key, { korean, page }) {
     if (korean === null) return nothing;

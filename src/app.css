@@ -44,24 +44,22 @@
 }
 
 /*
-  고르는 칸. 펼친 목록까지 직접 그리는 customizable select(appearance: base-select)다. 화살표는 작은 세모 면이고,
+  고르는 칸. 펼친 목록까지 직접 그리는 customizable select(appearance: base-select)다. 화살표는 세트 단추와 같은 꺾은선이고,
   목록은 먹선으로 두르며 고른 줄은 먹 면으로 채운다. 최신 브라우저만 지원하므로 대체 모양은 두지 않는다.
 */
 @utility pick {
   appearance: base-select;
   border: 0;
   border-radius: 0;
-  padding-inline: 0.75rem 1.75rem;
-  background-image:
-    linear-gradient(to bottom left, currentColor 50%, transparent 50%),
-    linear-gradient(to bottom right, currentColor 50%, transparent 50%);
-  background-position:
-    right 0.875rem center,
-    right 0.625rem center;
-  background-size: 4px 4px;
-  background-repeat: no-repeat;
+  padding-inline: 0.75rem;
   &::picker-icon {
-    display: none;
+    content: "";
+    flex: none;
+    inline-size: 1rem;
+    block-size: 1rem;
+    background: light-dark(var(--color-surface-700), var(--color-surface-300));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
   &::picker(select) {
     appearance: base-select;

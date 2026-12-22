@@ -25,10 +25,10 @@
       aria-label={t(item.label)}
       title={t(item.label)}
       class={[
-        "flex flex-1 items-center justify-center -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent aria-selected:focus-visible:outline-on-tone",
+        "flex flex-1 items-center justify-center -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
         tab === item.value
-          ? "bg-accent text-on-tone"
-          : "text-surface-700-300 hover:bg-accent-hover",
+          ? "text-surface-950-50 shadow-[inset_0_-3px_0] shadow-surface-950-50"
+          : "text-surface-600-400 hover:bg-accent-hover",
       ]}
       onclick={() => onTab(item.value)}
     >

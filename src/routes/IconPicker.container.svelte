@@ -11,6 +11,7 @@
     svgDataUrl,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t } from "#lib/shared/i18n/index.js";
+  import { readerFor, readingOf, type Reader } from "#lib/shared/meaning/index.js";
   import IconPicker from "./IconPicker.view.svelte";
   import SuggestBox from "./SuggestBox.container.svelte";
   import { IconPickerState } from "./icon-picker.svelte.js";
@@ -66,6 +67,24 @@
       searchIndex = undefined;
       loadIndex();
     }
+  });
+
+  /** 검색어를 읽는 뜻 표. 처음 찾을 때 그 말의 언어 것을 받는다. 받기 전에는 아이콘의 검색어로만 찾는다. */
+  let reader = $state.raw<Reader | null>(null);
+  $effect(() => {
+    const { query } = picker;
+    const wanted = locale.wanted;
+    void readerFor(query, wanted).then((loaded) => {
+      if (loaded && query === picker.query) reader = loaded;
+    });
+  });
+  const hint = $derived.by(() => {
+    const { query } = picker;
+    if (reader && reader.language === readingOf(query, locale.wanted))
+      return { english: reader.english(query), known: reader.known };
+    // 영어로 친 말은 표가 없어도 그대로 쓴다.
+    const english = query.trim().toLowerCase();
+    return /^[\x20-\x7e]+$/.test(english) ? { english, known: () => true } : undefined;
   });
 
   /** 전체 세트 격자의 그림 조각. 받을 때마다 drawn을 올려 격자를 다시 그린다. */
@@ -226,6 +245,7 @@
     {...shared}
     {samples}
     {searchIndex}
+    {hint}
     {drawn}
     {catalog}
     failure={null}
@@ -237,6 +257,7 @@
       {...shared}
       {samples}
       {searchIndex}
+      {hint}
       {drawn}
       catalog={undefined}
       failure={null}
@@ -249,6 +270,7 @@
       {...shared}
       {samples}
       {searchIndex}
+      {hint}
       {drawn}
       catalog={undefined}
       failure={String(error)}

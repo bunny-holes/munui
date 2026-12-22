@@ -61,6 +61,10 @@ function find(word: string, meaning: Meaning): string | undefined {
   );
 }
 
+/** 표에 있는 낱말인지. 조사나 "하다"를 뗀 꼴도 본다. */
+export const knows = (word: string, meaning: Meaning): boolean =>
+  find(squeeze(word), meaning) !== undefined;
+
 /**
  * 붙여 쓴 말에서 아는 낱말을 앞에서부터 긴 것으로 찾는다. 한글 한 글자는 다른 낱말의 조각이기 쉬워 뺀다. 한글은 절반도
  * 알지 못하면 엉뚱한 조각을 주운 것이라 버린다.

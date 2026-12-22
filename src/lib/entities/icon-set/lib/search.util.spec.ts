@@ -112,9 +112,10 @@ describe("countAcross", () => {
 
   it("전체 세트 검색은 `세트/아이콘`으로 돌려주고, 영어 검색어와 인기도를 쓴다", () => {
     expect(searchAcross(index, "집").map((icon) => icon.name)).toEqual([
+      // 같은 그림(home)은 하나만 앞에 두고 나머지는 뒤로 미룬다.
       "a/home",
-      "b/home",
       "b/house",
+      "b/home",
     ]);
     expect(searchAcross(index, "building").map((icon) => icon.name)).toEqual(["b/house"]);
     // 검색어가 없으면 세트마다 인기 순으로 한 개씩 돌아가며 섞되, 이미 나온 이름(home)은 뒤로 미룬다.
@@ -191,5 +192,42 @@ describe("다른 언어", () => {
       ],
       b: [["cloud", [], [], 1]],
     });
+  });
+});
+
+describe("뜻 표로 읽은 검색어", () => {
+  const known = (word: string) => ["파일", "저장"].includes(word);
+  const list = [
+    icon("asterisk", 90, ["star"], ["별표", "아스테리스크"]),
+    icon("warning", 80, ["alert"], ["경고"]),
+    icon("person_add", 70, ["user"], ["사용자 추가"]),
+    icon("save", 60, [], ["파일저장"]),
+  ];
+
+  it("글자만 겹치는 낱말은 빼고, 아는 낱말끼리 붙은 것은 맞춘다", () => {
+    expect(names(searchIcons(list, "리스크"))).toEqual(["asterisk"]);
+    expect(names(searchIcons(list, "리스크", { english: "risk", known }))).toEqual(["warning"]);
+    expect(names(searchIcons(list, "저장", { english: "save", known }))).toEqual(["save"]);
+  });
+
+  it("그 뜻으로 흔히 그리는 물건으로 찾는다", () => {
+    expect(names(searchIcons(list, "채용", { english: "recruitment", known }))).toEqual([
+      "person_add",
+    ]);
+  });
+});
+
+describe("searchAcross의 차례", () => {
+  it("같은 그림은 하나만 먼저 놓고 나머지 세트의 것은 뒤에 둔다", () => {
+    const list = [
+      icon("a/trending-up", 3, [], ["성장"]),
+      icon("b/trending-up-filled", 2, [], ["성장"]),
+      icon("c/rocket", 1, [], ["성장"]),
+    ];
+    expect(names(searchAcross(list, "성장"))).toEqual([
+      "a/trending-up",
+      "c/rocket",
+      "b/trending-up-filled",
+    ]);
   });
 });

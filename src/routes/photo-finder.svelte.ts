@@ -7,6 +7,16 @@ import {
 } from "#lib/entities/photo/index.js";
 import { locale, tError } from "#lib/shared/i18n/index.js";
 
+/**
+ * 검색어가 없을 때 대신 찾는 말. 제공처의 인기 사진은 동물과 풍경이 대부분이라 발표 자료에 쓸 만한 것으로 시작한다. 텍스처는
+ * 인기 순이 그대로 쓸 만해 비워 둔다.
+ */
+const starters: Record<PhotoKind, string> = {
+  photo: "business team office",
+  illustration: "business team",
+  texture: "",
+};
+
 /** 다음 쪽을 받지 못했을 때 쉬는 시간(ms). */
 const rest = 5000;
 
@@ -83,7 +93,7 @@ export class PhotoFinder {
     }
     try {
       const found = await this.#search({
-        query: this.query,
+        query: this.query || starters[this.kind],
         kind: this.kind,
         source: this.source,
         language: locale.wanted,

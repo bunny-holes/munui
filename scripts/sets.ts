@@ -170,7 +170,7 @@ for (const set of iconSets) {
     await writeFile(join(out, "terms", language, `${set.id}.json`), JSON.stringify(local));
     const byLanguage = termsIndex.get(language) ?? termsIndex.set(language, {}).get(language)!;
     byLanguage[set.id] = icons.map((icon) =>
-      Object.hasOwn(local, icon.name) ? local[icon.name].slice(0, 4) : [],
+      Object.hasOwn(local, icon.name) ? local[icon.name] : [],
     );
   }
   // 전체 세트 검색은 세트 목록을 통째로 받지 않고, 보이는 아이콘이 든 조각만 받는다.
