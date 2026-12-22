@@ -7,6 +7,7 @@ import {
   jsonOrNull,
   nothing,
   pageSize,
+  SourceError,
   withParams,
   type Source,
 } from "./photo-source.js";
@@ -35,15 +36,25 @@ type Observation = {
   taxon: Pick<Taxon, "name" | "preferred_common_name"> | null;
 };
 
+/** 주소마다 1분에 100번까지 받는데, Worker가 나가는 주소는 남들과 같이 써서 가끔 막힌다(429). 한 번만 쉬었다 다시 묻는다. */
+async function nature<T>(address: string, params: Record<string, string | number>): Promise<T> {
+  const url = withParams(`https://api.inaturalist.org/${address}`, params);
+  try {
+    return await json<T>(url);
+  } catch (error) {
+    if (!(error instanceof SourceError) || error.status !== 429) throw error;
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    return json<T>(url);
+  }
+}
+
 /** 어느 언어로든 이름이 `name`인 생물. 같은 이름이 여럿이면 사진이 가장 많은 것이다. */
 async function taxonOf(name: string, locale: string): Promise<number | undefined> {
-  const { results } = await json<{ results: Taxon[] }>(
-    withParams("https://api.inaturalist.org/v1/taxa/autocomplete", {
-      q: name,
-      locale,
-      per_page: 10,
-    }),
-  );
+  const { results } = await nature<{ results: Taxon[] }>("v1/taxa/autocomplete", {
+    q: name,
+    locale,
+    per_page: 10,
+  });
   return results
     .filter((taxon) =>
       [taxon.matched_term, taxon.name, taxon.preferred_common_name].some(
@@ -63,8 +74,9 @@ export const inaturalist: Source = {
       if (!taxon && english && english !== q) taxon = await taxonOf(english, lang);
       if (!taxon) return nothing;
     }
-    const answer = await json<{ total_results: number; results: Observation[] }>(
-      withParams("https://api.inaturalist.org/v2/observations", {
+    const answer = await nature<{ total_results: number; results: Observation[] }>(
+      "v2/observations",
+      {
         photo_license: "cc0",
         order_by: "votes",
         locale: lang,
@@ -74,7 +86,7 @@ export const inaturalist: Source = {
         fields:
           "(uri:!t,photos:(id:!t,url:!t,license_code:!t,original_dimensions:(width:!t,height:!t))," +
           "user:(login:!t,name:!t),taxon:(name:!t,preferred_common_name:!t))",
-      }),
+      },
     );
     return {
       items: answer.results.flatMap(({ uri, photos, user, taxon: named }) => {

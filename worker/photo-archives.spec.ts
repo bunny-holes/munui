@@ -72,6 +72,21 @@ it("iNaturalist: 비슷한 이름뿐이면 비운다", async () => {
   expect(calls.map((url) => url.searchParams.get("q"))).toEqual(["배", "ship"]);
 });
 
+it("iNaturalist: 요청이 많다고 막히면 한 번만 다시 묻는다", async () => {
+  let blocked = 1;
+  const fake = vi.fn(async () =>
+    blocked-- > 0
+      ? new Response("", { status: 429 })
+      : Response.json({ total_results: 0, results: [] }),
+  );
+  vi.stubGlobal("fetch", fake);
+  const popular = { ...query, q: "", english: "" };
+  expect((await inaturalist.search("", popular)).items).toEqual([]);
+  blocked = 2;
+  await expect(inaturalist.search("", popular)).rejects.toThrow("429");
+  expect(fake).toHaveBeenCalledTimes(4);
+});
+
 it("ambientCG: 배경이라는 말을 빼고 색 그림이 있는 질감을 찾는다", async () => {
   const asset = (assetId: string, maps: string[]) => ({
     assetId,
