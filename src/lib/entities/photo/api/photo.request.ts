@@ -1,13 +1,17 @@
 import { apiErrorOf, t } from "../../../shared/i18n/index.js";
+import { englishOf } from "../../../shared/meaning/index.js";
 import { photoKey, photosUrl } from "../lib/photo.util.js";
 import type { Photo, PhotoPage, PhotoSearch } from "../model/types.js";
 
 /** 사진을 한 쪽 찾는다. */
 export async function searchPhotos(
-  { query, kind, orientation, language, page }: PhotoSearch,
+  { query, kind, source, language, page }: PhotoSearch,
   fetcher: typeof fetch = fetch,
 ): Promise<PhotoPage> {
-  const params = new URLSearchParams({ q: query, kind, orientation, lang: language });
+  const params = new URLSearchParams({ q: query, kind, lang: language });
+  if (source) params.set("source", source);
+  const english = await englishOf(query, language, fetcher);
+  if (english) params.set("en", english);
   if (page > 1) params.set("page", String(page));
   const response = await fetcher(`${photosUrl}?${params}`, {
     headers: { Accept: "application/json" },

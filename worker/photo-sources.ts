@@ -12,7 +12,6 @@ import {
 } from "./photo-archives.js";
 import { asksOrigin } from "./photo-words.js";
 import {
-  faces,
   json,
   jsonOrNull,
   nothing,
@@ -52,15 +51,15 @@ const pixabay: Source = {
   // "동양인 회의"를 물으면 회의만 맞는 서양인 사진이 많다.
   archive: (_photo, { q }) => asksOrigin(q),
   kinds: ["photo", "illustration"],
-  async search(key, { q, english, kind, orientation, lang, page }) {
-    const inEnglish = english !== null && asksOrigin(q);
+  async search(key, { q, english, kind, lang, page }) {
+    // 꼬리표를 영어로 단 뒤 다른 말로 옮긴 곳이라, 옮긴 말이 있으면 영어로 묻는 것이 잘 맞는다.
+    const inEnglish = english !== null && english !== q;
     const language = inEnglish ? "en" : lang === "nb" ? "no" : lang;
     const answer = await json<PixabayAnswer>(
       pixabayUrl(key, {
         q: inEnglish ? english : q,
         lang: pixabayLanguages.has(language) ? language : "en",
         image_type: kind,
-        orientation: { any: "all", landscape: "horizontal", portrait: "vertical" }[orientation],
         safesearch: "true",
         page: String(page),
         per_page: String(pixabaySize),
@@ -115,12 +114,11 @@ const unsplash: Source = {
   key: (env) => env.UNSPLASH_KEY,
   kinds: ["photo"],
   direct: true,
-  async search(key, { q, english, orientation, page }) {
+  async search(key, { q, english, page }) {
     const url = withParams(`${unsplashUrl}${q ? "search/photos" : "photos"}`, {
       page,
       per_page: pageSize,
       ...(q && { query: english ?? q, content_filter: "high" }),
-      ...(q && orientation !== "any" && { orientation }),
     });
     const answer = await json<UnsplashPhoto[] | { total_pages: number; results: UnsplashPhoto[] }>(
       url,
@@ -129,20 +127,18 @@ const unsplash: Source = {
     const photos = Array.isArray(answer) ? answer : answer.results;
     const more = Array.isArray(answer) ? photos.length === pageSize : page < answer.total_pages;
     return {
-      items: photos
-        .filter((photo) => faces(photo, orientation))
-        .map((photo) => ({
-          source: "unsplash",
-          id: photo.id,
-          title: photo.alt_description ?? photo.description ?? "",
-          author: photo.user.name,
-          authorUrl: referral(photo.user.links.html),
-          pageUrl: referral(photo.links.html),
-          thumb: photo.urls.small,
-          preview: photo.urls.small,
-          width: photo.width,
-          height: photo.height,
-        })),
+      items: photos.map((photo) => ({
+        source: "unsplash",
+        id: photo.id,
+        title: photo.alt_description ?? photo.description ?? "",
+        author: photo.user.name,
+        authorUrl: referral(photo.user.links.html),
+        pageUrl: referral(photo.links.html),
+        thumb: photo.urls.small,
+        preview: photo.urls.small,
+        width: photo.width,
+        height: photo.height,
+      })),
       next: more ? page + 1 : null,
     };
   },
@@ -182,32 +178,29 @@ const pexelsLocales = new Map(
 const pexels: Source = {
   key: (env) => env.PEXELS_KEY,
   kinds: ["photo"],
-  async search(key, { q, orientation, lang, page }) {
-    // 검색어가 없으면 편집자가 고른 사진이다. 그 목록은 방향으로 거르지 못한다.
+  async search(key, { q, lang, page }) {
+    // 검색어가 없으면 편집자가 고른 사진이다.
     const url = new URL(`https://api.pexels.com/v1/${q ? "search" : "curated"}`);
     url.searchParams.set("page", String(page));
     url.searchParams.set("per_page", String(pageSize));
     if (q) {
       url.searchParams.set("query", q);
       url.searchParams.set("locale", pexelsLocales.get(lang) ?? "en-US");
-      if (orientation !== "any") url.searchParams.set("orientation", orientation);
     }
     const answer = await json<PexelsAnswer>(url, { Authorization: key });
     return {
-      items: answer.photos
-        .filter((photo) => faces(photo, orientation))
-        .map((photo) => ({
-          source: "pexels",
-          id: String(photo.id),
-          title: photo.alt ?? "",
-          author: photo.photographer,
-          authorUrl: photo.photographer_url,
-          pageUrl: photo.url,
-          thumb: photo.src.medium,
-          preview: photo.src.large,
-          width: photo.width,
-          height: photo.height,
-        })),
+      items: answer.photos.map((photo) => ({
+        source: "pexels",
+        id: String(photo.id),
+        title: photo.alt ?? "",
+        author: photo.photographer,
+        authorUrl: photo.photographer_url,
+        pageUrl: photo.url,
+        thumb: photo.src.medium,
+        preview: photo.src.large,
+        width: photo.width,
+        height: photo.height,
+      })),
       next: answer.next_page ? page + 1 : null,
     };
   },
@@ -265,8 +258,9 @@ async function openverseHeaders(key: string): Promise<Record<string, string>> {
 
 const openverse: Source = {
   key: (env) => env.OPENVERSE_KEY,
+  unsteady: true,
   kinds: ["photo", "illustration"],
-  async search(key, { q, english, kind, orientation, page }) {
+  async search(key, { q, english, kind, page }) {
     // 검색어 없이 고른 사진을 주는 길이 없다.
     if (!q) return nothing;
     const url = withParams(`${openverseUrl}images/`, {
@@ -275,9 +269,6 @@ const openverse: Source = {
       category: kind === "photo" ? "photograph" : "illustration",
       page,
       page_size: pageSize,
-      ...(orientation !== "any" && {
-        aspect_ratio: { landscape: "wide", portrait: "tall" }[orientation],
-      }),
     });
     const answer = await json<OpenverseAnswer>(url, await openverseHeaders(key));
     return {
@@ -327,9 +318,8 @@ const visitkorea: Source = {
   archive: ({ title }, { korean }) =>
     !title.replaceAll(" ", "").includes((korean ?? "").replaceAll(" ", "")),
   kinds: ["photo"],
-  async search(key, { korean, orientation, page }) {
-    // 사진의 크기를 알려 주지 않아 방향을 고르면 뺀다.
-    if (korean === null || orientation !== "any") return nothing;
+  async search(key, { korean, page }) {
+    if (korean === null) return nothing;
     const { response } = await json<KoreaAnswer>(
       withParams(
         `https://apis.data.go.kr/B551011/PhotoGalleryService1/${korean ? "gallerySearchList1" : "galleryList1"}`,
@@ -430,7 +420,7 @@ const wikimedia: Source = {
   key: () => "",
   archive: true,
   kinds: ["photo", "illustration"],
-  async search(_key, { q, english, kind, orientation, page }) {
+  async search(_key, { q, english, kind, page }) {
     // 검색 문법으로 읽히는 글자를 뺀다.
     const words = (english ?? q).replace(/[":|~*?\\/<>()[\]{}!-]+/g, " ").trim();
     if (!words && kind === "illustration") return nothing;
@@ -451,7 +441,7 @@ const wikimedia: Source = {
         .sort((a, b) => (a.index ?? 0) - (b.index ?? 0))
         .flatMap(({ pageid, title, imageinfo }) => {
           const image = imageinfo?.[0];
-          if (!image?.thumburl || !faces(image, orientation)) return [];
+          if (!image?.thumburl) return [];
           if (!/^(cc0|public domain)/i.test(image.extmetadata?.LicenseShortName?.value ?? ""))
             return [];
           const author = image.extmetadata?.Artist?.value.replace(/<[^>]*>/g, "").trim();

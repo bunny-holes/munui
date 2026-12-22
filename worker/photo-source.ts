@@ -1,5 +1,5 @@
 // 스톡 사진 제공처가 갖출 모양과, 제공처들이 같이 쓰는 것.
-import type { Photo, PhotoKind, PhotoOrientation } from "../src/lib/entities/photo/model/types.js";
+import type { Photo, PhotoKind } from "../src/lib/entities/photo/model/types.js";
 import type { App } from "./api.js";
 
 /** 한 쪽의 사진 수. */
@@ -16,7 +16,6 @@ export type Query = {
   /** 한국어로 옮긴 검색어. 한국어로만 찾는 제공처가 쓴다. 옮기지 못했으면 null. */
   korean: string | null;
   kind: PhotoKind;
-  orientation: PhotoOrientation;
   /** 두 글자 언어 코드. */
   lang: string;
   page: number;
@@ -29,6 +28,8 @@ export interface Source {
   key: (env: App["Bindings"]) => string | undefined;
   /** 스톡 사진이 아닌 자료실. 결과를 스톡 사진 뒤에 둔다. 사진마다 다르면 함수로 가린다. */
   archive?: boolean | ((photo: Photo, query: Query) => boolean);
+  /** 막힐 때가 많은 곳. 이번에 찾은 것이 있을 때만 고르기에 보인다. */
+  unsteady?: boolean;
   /** 큰 파일을 무늬 서버로 옮기지 않고 제공처에서 바로 받게 하는 곳. */
   direct?: boolean;
   kinds: readonly PhotoKind[];
@@ -45,12 +46,6 @@ export class SourceError extends Error {
     this.status = status;
   }
 }
-
-/** 방향으로 거르지 못하는 제공처의 답을 여기서 거른다. */
-export const faces = (
-  size: { width: number; height: number },
-  orientation: PhotoOrientation,
-): boolean => orientation === "any" || (orientation === "landscape") === size.width > size.height;
 
 /** 주소에 검색 조건을 붙인다. */
 export function withParams(address: string, params: Record<string, string | number>): URL {

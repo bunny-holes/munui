@@ -1,0 +1,119 @@
+people|사람,인물|人,人々,人物
+citizens|국민,시민|国民,市民
+caucasian people|서양인,백인|白人,西洋人
+black people|흑인|黒人
+asian people|동양인,아시아인,아시안|アジア人,東洋人
+korean people|한국인|韓国人
+japanese people|일본인|日本人
+chinese people|중국인|中国人
+correctional officer|교정직,교정공무원,교정직 공무원,교도관|刑務官
+prison|교정시설,교정기관,교도소,구치소|刑務所,拘置所
+rehabilitation prison|교정교화,수용자 교육|更生
+mutual aid|공제회,상조|共済会
+lost direction|길을 잃다,길 잃은,길을 헤매다,방황|道に迷う,迷子
+light bulb idea|아이디어,아이디어가 떠오르다,좋은 생각|アイデア,ひらめき
+waiting|기다리는,기다리다,기다림|待つ,待っている
+running|뛰는,뛰다,달리는,달리다,러닝|走る,走っている,ランニング
+searching|찾는,찾다|探す
+worried|고민,고민하는,걱정|悩み,悩む,心配
+chatgpt ai|챗지피티,챗gpt,지피티|チャットgpt,チャットジーピーティー
+background|배경,바탕|背景
+road|길,도로,찻길|道,道路
+idea|창의,발상|発想
+team|팀,조직,부서|チーム,組織
+presentation|발표,프레젠테이션,발표하는,발표하다|発表,プレゼン,プレゼンテーション
+study|공부,공부하는,공부하다|勉強,勉強する
+education|교육|教育
+training|훈련,트레이닝|訓練
+new employee training|신입사원 교육,신입 교육,신입사원 연수|新入社員研修,新人研修
+aging society|초고령사회,고령사회|少子高齢化,高齢化社会
+interview|인터뷰|インタビュー
+newspaper|신문|新聞
+pen|펜,볼펜|ペン
+data|데이터|データ
+statistics chart|통계|統計
+security|보안|セキュリティ
+network|네트워크,연결|ネットワーク,つながり
+code|코드|コード
+tools|공구,도구,연장|工具,道具
+architecture|건축|建築
+building|건물,빌딩|建物,ビル
+city|도시,시내|都市,街
+countryside village|시골,농촌|田舎,農村
+harbor|항구,항만|港
+box|상자,박스|箱
+map|지도|地図
+compass|나침반,방향|羅針盤,方向
+apartment|아파트|マンション,アパート
+room|방|部屋
+dining table|식탁|食卓
+candle|촛불,양초|ろうそく,キャンドル
+light|빛|光
+screen|화면,모니터|画面,モニター
+health|건강|健康
+medical|의료,의학|医療,医学
+science|과학|科学
+birthday|생일|誕生日
+apple|사과|りんご,リンゴ
+orange|오렌지|オレンジ
+fish|물고기|魚
+agriculture|농업,농사|農業
+ecology|생태|生態
+climate|기후|気候
+leaf|잎,나뭇잎|葉,葉っぱ
+wave|파도,물결|波
+sky|하늘|空
+cloud|구름|雲
+sun|태양,해|太陽
+sunset|일몰,노을,석양|夕日,夕焼け
+water drop|물방울|水滴
+earth|지구|地球
+globe|세계,글로벌|世界,グローバル
+bird|새|鳥
+ocean|대양|大洋
+sea|바다,해양|海
+mouse|쥐|ねずみ,ネズミ
+ants|개미|蟻,アリ
+paper|종이|紙
+wood|나무판,목재,원목|木材
+marble|대리석|大理石
+stone|석재|石材
+wall|벽|壁
+floor|바닥|床
+concrete|콘크리트,시멘트|コンクリート,セメント
+brick|벽돌|レンガ
+tiles|타일|タイル
+metal|금속,철,쇠|金属,鉄
+steel|강철,철강|鋼,鉄鋼
+gold|금,황금|金,黄金
+glass|유리|ガラス
+fabric|천,직물,원단,섬유|布,生地
+leather|가죽|革,レザー
+plastic|플라스틱|プラスチック
+texture|질감,텍스처|質感,テクスチャ
+abstract|추상,추상적|抽象,抽象的
+army|군대|軍隊
+police|경찰|警察
+justice|정의|正義
+government building|정부,공공기관|政府,官公庁
+history|역사|歴史
+landscape|풍경,경치|風景,景色
+korea|한국,대한민국|韓国
+america|미국|アメリカ
+future|미래|未来
+modern|현대,현대적|現代,モダン
+minimal|미니멀,심플,미니멀한,심플한|ミニマル,シンプル
+fashion clothes|옷,의류|服,衣類
+shoes|신발,구두|靴
+toy|장난감|おもちゃ
+bag|가방|かばん,バッグ
+palace|궁,궁궐|宮殿
+castle|성|城
+accident|사고|事故
+trophy|상,트로피|賞,トロフィー
+dance|무용,춤|舞踊,ダンス
+heart|마음,하트|心,ハート
+celebrating success|성공을 축하하는,성공 축하,성공을 축하하다|成功を祝う
+workplace|직장|職場
+new year office|시무식,신년회|仕事始め,新年会
+standing person|서 있는 사람,선 사람|立っている人

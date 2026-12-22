@@ -3,7 +3,6 @@
 import { isPhotoId } from "../src/lib/entities/photo/lib/photo.util.js";
 import polyhavenList from "./polyhaven.json" with { type: "json" };
 import {
-  faces,
   json,
   jsonOrNull,
   nothing,
@@ -72,7 +71,7 @@ async function taxonOf(name: string, locale: string): Promise<number | undefined
 export const inaturalist: Source = {
   ...open,
   kinds: ["photo"],
-  async search(_key, { q, english, orientation, lang, page }) {
+  async search(_key, { q, english, lang, page }) {
     let taxon: number | undefined;
     if (q) {
       taxon = await taxonOf(q, lang);
@@ -99,7 +98,7 @@ export const inaturalist: Source = {
         const size = photo?.original_dimensions;
         // 주소는 `…/photos/<번호>/square.<확장자>`다. 크기 이름만 바꾸면 다른 크기가 온다.
         const type = photo?.url.match(/\/square\.(jpe?g|png)/i)?.[1];
-        if (!photo || !size || !type || !faces(size, orientation)) return [];
+        if (!photo || !size || !type) return [];
         return {
           source: "inaturalist" as const,
           id: `${photo.id}.${type}`,
@@ -140,9 +139,8 @@ const materialUrl = (id: string) =>
 export const ambientcg: Source = {
   ...open,
   kinds: ["texture"],
-  async search(_key, { q, english, orientation, page }) {
-    // 크기를 알려 주지 않는 정사각형 그림이라 방향을 고르면 뺀다.
-    if ((q && !english) || orientation !== "any") return nothing;
+  async search(_key, { q, english, page }) {
+    if (q && !english) return nothing;
     const answer = await json<{ numberOfResults: number; foundAssets: Material[] }>(
       withParams("https://ambientcg.com/api/v2/full_json", {
         type: "Material",
@@ -202,9 +200,8 @@ const havenUrl = (id: string, height: number) =>
 export const polyhaven: Source = {
   ...open,
   kinds: ["photo", "texture"],
-  async search(_key, { q, english, kind, orientation, page }) {
-    // 모두 가로 그림이다.
-    if ((q && !english) || orientation === "portrait") return nothing;
+  async search(_key, { q, english, kind, page }) {
+    if (q && !english) return nothing;
     const wanted = wordsOf(materialWords(english));
     const found = havens.filter(
       ({ words, texture }) =>
@@ -243,7 +240,7 @@ const secure = (address: string) => address.replace(/^http:/, "https:");
 export const nasa: Source = {
   ...open,
   kinds: ["photo"],
-  async search(_key, { english, orientation, page }) {
+  async search(_key, { english, page }) {
     if (!english) return nothing;
     const { collection } = await json<{
       collection: { items: NasaItem[]; metadata: { total_hits: number } };
@@ -261,8 +258,7 @@ export const nasa: Source = {
         const small = image("small") ?? image("thumb");
         const large = image("orig") ?? image("large") ?? image("medium") ?? small;
         const size = { width: large?.width ?? 0, height: large?.height ?? 0 };
-        if (!small || !size.width || !isPhotoId(about.nasa_id) || !faces(size, orientation))
-          return [];
+        if (!small || !size.width || !isPhotoId(about.nasa_id)) return [];
         if (/copyright|©|\(c\)/i.test(`${about.title} ${about.description}`)) return [];
         return {
           source: "nasa" as const,
@@ -310,7 +306,7 @@ const artBytes = 4 * 1024 * 1024;
 export const cleveland: Source = {
   ...open,
   kinds: ["illustration"],
-  async search(_key, { q, english, orientation, page }) {
+  async search(_key, { q, english, page }) {
     if (q && !english) return nothing;
     const answer = await json<{ info: { total: number }; data: Artwork[] }>(
       withParams(artworks, {
@@ -328,7 +324,7 @@ export const cleveland: Source = {
       items: answer.data.flatMap(({ id, title, url, creators, images }) => {
         const web = images?.web;
         const size = { width: Number(web?.width), height: Number(web?.height) };
-        if (!web || !faces(size, orientation)) return [];
+        if (!web) return [];
         return {
           source: "cleveland" as const,
           id: String(id),
@@ -368,7 +364,7 @@ const wellcomeUrl = (id: string, side: number) =>
 export const wellcome: Source = {
   ...open,
   kinds: ["illustration"],
-  async search(_key, { english, orientation, page }) {
+  async search(_key, { english, page }) {
     if (!english) return nothing;
     const answer = await json<{ totalPages: number; results: WellcomeImage[] }>(
       withParams("https://api.wellcomecollection.org/catalogue/v2/images", {
@@ -386,7 +382,7 @@ export const wellcome: Source = {
           width: Math.round(2000 * Math.min(1, aspectRatio)),
           height: Math.round(2000 / Math.max(1, aspectRatio)),
         };
-        if (!file || !isPhotoId(file) || !faces(size, orientation)) return [];
+        if (!file || !isPhotoId(file)) return [];
         const pageUrl = `https://wellcomecollection.org/works/${source.id}/images?id=${id}`;
         return {
           source: "wellcome" as const,
@@ -427,7 +423,7 @@ const phylopicUrl = "https://api.phylopic.org/images";
 export const phylopic: Source = {
   ...open,
   kinds: ["illustration"],
-  async search(_key, { english, orientation, page }) {
+  async search(_key, { english, page }) {
     if (!english) return nothing;
     // 저작자를 적으라는 것, 상업에 쓰지 말라는 것, 같은 조건으로 나누라는 것을 뺀다.
     const filter = {
@@ -447,7 +443,6 @@ export const phylopic: Source = {
     return {
       items: answer._embedded.items.flatMap(({ uuid, attribution, _links: links }) => {
         const [width, height] = links.rasterFiles[0].sizes.split("x").map(Number);
-        if (!faces({ width, height }, orientation)) return [];
         const pageUrl = `https://www.phylopic.org/images/${uuid}`;
         return {
           source: "phylopic" as const,

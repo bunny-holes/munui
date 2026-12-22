@@ -24,7 +24,8 @@ const props = (change: Partial<ComponentProps<typeof Photos>> = {}) =>
   ({
     query: "",
     kind: "photo",
-    orientation: "any",
+    source: null,
+    offered: ["unsplash", "pixabay"],
     sources: ["pixabay"],
     items: [photo(1), photo(2), photo(3), photo(4), photo(5)],
     busy: false,
@@ -37,7 +38,7 @@ const props = (change: Partial<ComponentProps<typeof Photos>> = {}) =>
     copied: false,
     onQuery: vi.fn(),
     onKind: vi.fn(),
-    onOrientation: vi.fn(),
+    onSource: vi.fn(),
     onSelect: vi.fn(),
     onPick: vi.fn(),
     onMore: vi.fn(),
@@ -94,6 +95,17 @@ describe("Photos", () => {
     await expect
       .element(page.getByRole("link", { name: "Pexels" }))
       .toHaveAttribute("href", "https://www.pexels.com/");
+  });
+
+  it("제공처 하나만 고르거나 전체로 되돌린다", async () => {
+    const p = props();
+    const view = await render(Photos, p);
+    const choice = page.getByRole("combobox", { name: "제공처" });
+    await choice.selectOptions("Pixabay");
+    expect(p.onSource).toHaveBeenLastCalledWith("pixabay");
+    await view.rerender({ ...p, source: "pixabay" });
+    await choice.selectOptions("모든 제공처");
+    expect(p.onSource).toHaveBeenLastCalledWith(null);
   });
 
   it("찾지 못한 까닭과 다시 받기를 둔다", async () => {

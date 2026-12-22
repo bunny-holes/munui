@@ -4,7 +4,6 @@ import * as v from "valibot";
 import {
   isPhotoId,
   photoKinds,
-  photoOrientations,
   photoQueryMax,
   photoSources,
 } from "../src/lib/entities/photo/lib/photo.util.js";
@@ -32,14 +31,24 @@ export const pageCursor = v.fallback(
   null,
 );
 
+const searchText = v.pipe(
+  v.optional(v.string(), ""),
+  v.transform((text) =>
+    text
+      .replace(/[\s,、，]+/g, " ")
+      .trim()
+      .toLowerCase()
+      .slice(0, photoQueryMax),
+  ),
+);
+
 /** 사진 찾기의 조건. 틀린 값은 거절하지 않고 기본값으로 읽는다. 같은 검색이 캐시에서 만나게 검색어를 고르게 한다. */
 export const photoQuery = v.object({
-  q: v.pipe(
-    v.optional(v.string(), ""),
-    v.transform((text) => text.trim().replace(/\s+/g, " ").toLowerCase().slice(0, photoQueryMax)),
-  ),
+  q: searchText,
+  /** 화면이 뜻 표로 옮긴 영어 검색어. 옮기지 못했으면 빈 글이다. */
+  en: searchText,
   kind: v.fallback(v.picklist(photoKinds), "photo"),
-  orientation: v.fallback(v.picklist(photoOrientations), "any"),
+  source: v.fallback(v.nullable(v.picklist(photoSources)), null),
   lang: v.fallback(
     v.pipe(
       v.string(),

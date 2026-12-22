@@ -4,15 +4,16 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import type { Photo, PhotoPage, PhotoSource } from "../src/lib/entities/photo/model/types.js";
 import { photoKey, photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
+import { toEnglish } from "../src/lib/shared/meaning/lib/meaning.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
 import { SourceError, userAgent, type Found } from "./photo-source.js";
 import { sources } from "./photo-sources.js";
-import { toEnglish, toKorean } from "./photo-words.js";
+import { toKorean, words } from "./photo-words.js";
 import { photoFile, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
 /** 담아 두는 답의 판. 답의 내용을 바꾸면 올려서 앞서 담은 답을 쓰지 않게 한다. */
-const answerForm = "3";
+const answerForm = "4";
 /** 큰 파일의 크기 한도. 받는 그림은 긴 변이 2,000px 아래라 넉넉하다. */
 const maxBytes = 12 * 1024 * 1024;
 
@@ -79,16 +80,17 @@ function interleave(lists: Photo[][]): Photo[] {
 export const photos = new Hono<App>()
   .get("/", async (c) => {
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
-    const query = v.parse(photoQuery, c.req.query());
-    const english = toEnglish(query.q);
-    const korean = toKorean(query.q);
+    const { source: chosen, ...query } = v.parse(photoQuery, c.req.query());
+    const english = query.en || toEnglish(query.q, words);
+    const korean = toKorean(query.q, english);
     // 쓸 수 있는 제공처를 한꺼번에 찾는다. 하나가 막혀도 나머지를 보이고, 캐시는 제공처마다 따로 둔다.
-    const asked = photoSources.flatMap((source) => {
+    const able = photoSources.flatMap((source) => {
       const key = sources[source].key(c.env);
       return key !== undefined && sources[source].kinds.includes(query.kind)
         ? [{ source, key }]
         : [];
     });
+    const asked = able.filter(({ source }) => !chosen || source === chosen);
     const answers = await Promise.allSettled(
       asked.map(async ({ source, key }) => {
         const url = new URL(`/api/photos/${source}`, c.req.url);
@@ -127,6 +129,14 @@ export const photos = new Hono<App>()
       items: await Promise.all(items.map((photo) => relay(photo, c.env.PIXABAY_KEY))),
       next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
       sources: found.filter((answer) => answer.items.length > 0).map((answer) => answer.source),
+      offered: able.flatMap(({ source }) =>
+        // 자주 막히는 곳은 이번에 찾은 것이 있을 때만 고르게 한다.
+        !sources[source].unsteady ||
+        source === chosen ||
+        found.some((answer) => answer.source === source && answer.items.length > 0)
+          ? [source]
+          : [],
+      ),
     } satisfies PhotoPage);
   })
   .all("/", only("GET"))

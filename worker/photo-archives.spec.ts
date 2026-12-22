@@ -16,7 +16,6 @@ const query: Query = {
   english: "fox",
   korean: "여우",
   kind: "photo",
-  orientation: "any",
   lang: "ko",
   page: 1,
 };
@@ -121,7 +120,6 @@ it("Poly Haven: 미리 받아 둔 목록에서 모든 낱말이 맞는 것을 �
   expect(found.items).toHaveLength(30);
   expect(found.items[0]).toMatchObject({ source: "polyhaven", width: 1920, height: 960 });
   expect(found.next).toBe(2);
-  expect((await polyhaven.search("", { ...sky, orientation: "portrait" })).items).toEqual([]);
   const floor = { ...query, english: "wood floor" };
   const names = async (kind: Query["kind"]) =>
     (await polyhaven.search("", { ...floor, kind })).items.map((item) => item.id);
@@ -182,7 +180,7 @@ it("클리블랜드 미술관: 너무 큰 파일이면 작은 그림을 준다",
   expect(await cleveland.file("", "5")).toBe("https://cdn/web.jpg");
 });
 
-it("Wellcome: 방향에 맞는 것만 남기고 IIIF 주소를 만든다", async () => {
+it("Wellcome: 비율로 크기를 셈하고 IIIF 주소를 만든다", async () => {
   const image = (file: string, aspectRatio: number) => ({
     id: "az7",
     aspectRatio,
@@ -190,8 +188,14 @@ it("Wellcome: 방향에 맞는 것만 남기고 IIIF 주소를 만든다", async
     source: { id: "a8r", title: "A fox" },
   });
   upstream(() => ({ totalPages: 2, results: [image("V1", 0.5), image("V2", 2)] }));
-  const found = await wellcome.search("", { ...query, orientation: "landscape" });
-  expect(found).toMatchObject({ items: [{ id: "V2", width: 2000, height: 1000 }], next: 2 });
+  const found = await wellcome.search("", query);
+  expect(found).toMatchObject({
+    items: [
+      { id: "V1", width: 1000, height: 2000 },
+      { id: "V2", width: 2000, height: 1000 },
+    ],
+    next: 2,
+  });
   expect(await wellcome.file("", "V2")).toContain("/image/V2/full/!2000,2000/0/default.jpg");
 });
 

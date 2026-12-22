@@ -14,7 +14,7 @@
     "preview": "vp preview",
     "prepare": "svelte-kit sync && vp run types || echo ''",
     "types": "wrangler types worker/worker-configuration.d.ts",
-    "sets": "vpx scripts/sets.ts",
+    "sets": "vpx scripts/sets.ts && vpx scripts/meaning.ts",
     "polyhaven": "vpx scripts/polyhaven.ts",
     "manifest": "vpx scripts/manifest-windows.ts",
     "terms": "vpx scripts/terms.ts",

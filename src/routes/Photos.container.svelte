@@ -59,7 +59,8 @@
 <Photos
   query={finder.query}
   kind={finder.kind}
-  orientation={finder.orientation}
+  source={finder.source}
+  offered={finder.offered}
   sources={finder.sources}
   items={finder.items}
   busy={finder.busy}
@@ -72,7 +73,7 @@
   copied={office.copied}
   onQuery={finder.search}
   onKind={finder.setKind}
-  onOrientation={finder.setOrientation}
+  onSource={finder.setSource}
   onSelect={finder.select}
   onPick={(photo) => void (office.canInsert ? insert(photo) : copy(photo))}
   onMore={() => void finder.more()}

@@ -1,0 +1,1111 @@
+weather|날씨,기상|天気,天候,気象
+weather forecast|일기예보,날씨 예보,기상 예보,기상청|天気予報,気象予報
+sunny day|맑은 날,화창한,화창한 날,맑은 날씨,화창하다,쾌청한|晴れ,晴天,快晴
+clear sky|맑은 하늘,구름 한 점 없는 하늘,청명한,청명한 하늘|晴れた空,澄んだ空
+blue sky|파란 하늘,푸른 하늘,창공|青空,青い空
+sky|하늘,하늘 배경|空,上空
+clouds|구름,뭉게구름,흰 구름,조각구름|雲,入道雲,白い雲
+sea of clouds|운해,구름바다|雲海
+above the clouds|구름 위,구름 위 하늘|雲の上
+cloudy sky|흐린,흐린 날,흐린 하늘,흐리다,구름 낀,흐린 날씨|曇り,曇り空,曇天
+dark clouds|먹구름,비구름,짙은 구름,어두운 하늘|暗雲,雨雲,黒い雲
+rain|비,빗물,비가 내리다,비 내리는,비 오는,비 오는 날,우천|雨,雨の日,雨降り
+heavy rain|폭우,호우,집중호우,장대비,큰비|大雨,豪雨,集中豪雨
+monsoon rain|장마,장마철,우기|梅雨,梅雨時,雨季
+rain shower|소나기,여우비,게릴라성 호우|夕立,にわか雨,ゲリラ豪雨
+drizzle|이슬비,보슬비,가랑비,부슬비|小雨,霧雨
+raindrops|빗방울,물방울,창문 빗방울|雨粒,雨粒の窓,水滴
+rain puddle|물웅덩이,웅덩이,빗물 웅덩이|水たまり
+rainbow|무지개,쌍무지개,무지갯빛|虹,レインボー
+snow|눈,눈송이,함박눈,첫눈,눈 내리는,눈 오는 날,눈이 내리다|雪,雪の日,初雪,降雪
+snowy landscape|설경,눈 덮인,눈 쌓인,눈밭,은세계|雪景色,雪原,銀世界
+blizzard|눈보라,폭설,대설,눈폭풍|吹雪,大雪,豪雪
+snowflake|눈 결정,눈꽃|雪の結晶
+snowman|눈사람|雪だるま
+snowy mountain|설산,눈 덮인 산,만년설|雪山,万年雪
+icicle|고드름|つらら,氷柱
+ice|얼음,빙판,얼음판|氷
+frozen|얼어붙은,꽁꽁 언,얼다,얼어붙다,결빙|凍った,凍る,凍結
+frozen lake|얼어붙은 호수,언 호수|凍った湖,結氷した湖
+frost|서리,성에,상고대|霜,霜柱,樹氷
+hail|우박|雹,ひょう
+fog|안개,안개 낀,짙은 안개,뿌연,안개가 끼다|霧,霧がかった,濃霧
+misty forest|안개 낀 숲,안개 숲|霧の森
+wind|바람,바람 부는,바람이 불다,산들바람,미풍|風,そよ風,風が吹く
+strong wind|강풍,돌풍,거센 바람,칼바람|強風,突風,暴風
+typhoon|태풍,태풍 피해|台風,台風被害
+hurricane|허리케인,사이클론|ハリケーン,サイクロン
+tornado|토네이도,회오리바람,용오름|竜巻,トルネード
+storm|폭풍,폭풍우,비바람,악천후,궂은 날씨|嵐,暴風雨,悪天候
+lightning|번개,벼락,낙뢰,번쩍이는 번개|稲妻,落雷,稲光
+thunderstorm|천둥,천둥번개,뇌우|雷,雷雨,雷鳴
+temperature|기온,온도|気温,温度
+heatwave|폭염,무더위,불볕더위,찜통더위,열대야|猛暑,熱波,酷暑,熱帯夜
+hot summer|더운,더위,뜨거운 여름,덥다|暑い,暑さ,暑い夏
+cold winter|추운,추위,추운 겨울,춥다,쌀쌀한|寒い,寒さ,寒い冬
+cold wave|한파,강추위,혹한,맹추위|寒波,厳寒,極寒
+warm sunlight|따스한 햇살,따뜻한 햇볕,햇살,햇볕|日差し,ひなた,陽だまり
+sunlight|햇빛,태양광선,일광|日光,太陽光
+sunbeam|빛줄기,빛내림,한 줄기 빛|光芒,木漏れ日,差し込む光
+sun|태양,해님|太陽,お日様
+umbrella rain|우산 쓴,우산 쓴 사람,우산을 쓰다|傘をさす,傘をさす人
+dew drops|이슬,이슬방울,아침 이슬|露,朝露
+four seasons|사계절,사계,계절,계절 변화|四季,季節
+spring|봄,봄철,봄날,따뜻한 봄,춘계|春,春の日
+early spring|초봄,이른 봄,새봄|早春,春先
+spring flowers|봄꽃,봄꽃 축제|春の花
+summer|여름,여름철,한여름,하계|夏,真夏,夏季
+summer vacation|여름휴가,여름 방학,바캉스,피서|夏休み,バカンス,避暑
+autumn|가을,가을철,늦가을,추계|秋,晩秋,秋季
+autumn leaves|단풍,낙엽,단풍잎,가을 단풍,단풍 든|紅葉,落ち葉,もみじ
+autumn sky|가을 하늘|秋空,秋の空
+winter|겨울,겨울철,한겨울,동계|冬,真冬,冬季
+winter landscape|겨울 풍경,겨울 산|冬景色
+morning|아침,오전,상쾌한 아침|朝,午前,爽やかな朝
+dawn|새벽,여명,동트는,새벽녘,동이 트다|夜明け,明け方,早朝,暁
+sunrise|일출,해돋이,떠오르는 태양,해가 뜨다,해 뜨는|日の出,朝日,朝焼け
+new year sunrise|새해 일출,새해 해돋이,해맞이|初日の出,ご来光
+noon|정오,한낮,대낮|正午,真昼,お昼
+daytime|낮,낮 풍경|昼間,日中
+afternoon light|오후,나른한 오후,오후 햇살|午後,昼下がり
+sunset|일몰,해넘이,석양,해가 지다,해 지는|日没,夕日,サンセット
+evening glow|노을,저녁노을,붉은 노을,노을 진|夕焼け,夕焼け空,茜色
+evening|저녁,초저녁|夕方,夕暮れ
+dusk|황혼,해질녘,땅거미,어스름|黄昏,たそがれ,薄暮
+golden hour|골든아워,황금빛 노을|ゴールデンアワー,マジックアワー
+night|밤,야간,한밤,밤중|夜,夜間,夜中
+midnight|자정,심야,늦은 밤|深夜,真夜中,午前零時
+night view|야경,도시 야경,밤 풍경|夜景,都市の夜景
+night sky|밤하늘,까만 밤하늘|夜空
+starry sky|별이 빛나는,별이 빛나는 밤,별밤,별 하늘,쏟아지는 별|星空,満天の星
+star|별,별빛,반짝이는 별|星,星の光
+moon|달,달빛,밤하늘 달|月,月明かり,月光
+full moon|보름달,만월,한가위 보름달|満月,中秋の名月
+crescent moon|초승달,그믐달|三日月
+lunar surface|달 표면,월면,달 탐사|月面,月面探査
+milky way|은하수,미리내|天の川
+galaxy|은하,은하계,안드로메다|銀河,銀河系
+space|우주,우주 공간,대우주|宇宙,宇宙空間
+universe stars|천체,우주의 별|天体
+nebula|성운|星雲
+shooting star|별똥별,유성|流れ星,流星
+meteor shower|유성우,별똥별 비|流星群
+meteorite|운석|隕石
+asteroid|소행성|小惑星
+comet|혜성|彗星,ほうき星
+constellation|별자리,성좌,북두칠성|星座,北斗七星
+planet|행성|惑星
+solar system|태양계|太陽系
+earth from space|지구,우주에서 본 지구,푸른 지구,지구촌|地球,宇宙から見た地球,青い地球
+globe map|지구본,지구의,세계지도|地球儀,世界地図
+mars|화성|火星
+saturn|토성|土星
+jupiter|목성|木星
+black hole|블랙홀|ブラックホール
+solar eclipse|일식,개기일식|日食,皆既日食
+lunar eclipse|월식,개기월식|月食
+aurora|오로라,북극광|オーロラ
+telescope|망원경,천체망원경,천체 관측|望遠鏡,天体望遠鏡,天体観測
+observatory|천문대,관측소|天文台
+astronaut|우주인,우주비행사|宇宙飛行士
+rocket launch|로켓 발사,로켓,우주선 발사,누리호|ロケット,ロケット打ち上げ
+satellite|인공위성,위성|人工衛星,衛星
+space station|우주정거장|宇宙ステーション
+nature|자연,대자연,자연환경|自然,大自然,自然環境
+landscape|풍경,경치,경관,자연 풍경|風景,景色,景観
+beautiful scenery|아름다운 풍경,절경,비경,멋진 풍경|絶景,美しい景色
+panoramic view|전경,파노라마,탁 트인,탁 트인 전망|パノラマ,全景,展望
+aerial view|항공사진,하늘에서 본,조감도,드론 촬영|空撮,航空写真,鳥瞰
+horizon|지평선,수평선|地平線,水平線
+mountain|산,산악,큰 산|山,山岳
+mountain peak|정상,산꼭대기,산봉우리,산 정상|山頂,頂上
+mountain range|산맥,산줄기,능선,첩첩산중|山脈,尾根,稜線
+rocky mountain|바위산,암산,돌산|岩山
+hiking|등산,산행,하이킹,등산하다,산을 오르다,산에 오르는|登山,ハイキング,山登り
+hiker|등산객,등산하는 사람,산악인|登山者,登山客
+hiking trail|등산로,산길,둘레길,올레길|登山道,山道,ハイキングコース
+rock climbing|암벽등반,암벽 타기,클라이밍|ロッククライミング,岩登り
+cliff|절벽,벼랑,낭떠러지,벼랑 끝|崖,断崖,絶壁
+rock|바위,암석,큰 바위|岩,岩石
+stones|돌,돌멩이,자갈,조약돌|石,小石,砂利
+stacked stones|돌탑,쌓은 돌,균형 잡힌 돌|積み石,ケルン
+valley|계곡,골짜기,산골짜기|谷,渓谷,谷間
+canyon|협곡,그랜드캐니언|峡谷,グランドキャニオン
+hill|언덕,구릉,푸른 언덕|丘,丘陵
+plateau|고원,대지|高原,台地
+plain|평야,평원,넓은 들|平野,平原
+volcano|화산,활화산,분화구|火山,活火山,火口
+volcanic eruption|화산 폭발,화산 분화,폭발하는 화산|噴火,火山噴火
+lava|용암,마그마|溶岩,マグマ
+cave|동굴,석회동굴|洞窟,鍾乳洞
+sea|바다,바닷물,해양,푸른 바다|海,海洋,青い海
+ocean waves|파도,물결,파도치는,거친 파도,파도치다,너울|波,波しぶき,荒波,高波
+calm sea|잔잔한 바다,고요한 바다|穏やかな海,凪
+deep sea|심해,깊은 바다|深海
+underwater|바닷속,수중,물속,해저|海中,水中,海底
+coral reef|산호초,산호|サンゴ礁,サンゴ,珊瑚
+beach|해변,바닷가,해수욕장,백사장|ビーチ,海辺,海水浴場,砂浜
+tropical beach|열대 해변,야자수 해변,휴양지|南国ビーチ,リゾート地
+coast|해안,해안가,해안선|海岸,海岸線
+coastal road|해안도로,해변 도로|海岸道路,海沿いの道
+tidal flat|갯벌,개펄,서해 갯벌|干潟
+seashell|조개껍데기,조가비,소라|貝殻
+sand|모래,모래알,모래사장|砂
+sand castle|모래성|砂の城
+island|섬,도서 지역,외딴섬|島,離島
+deserted island|무인도|無人島
+lighthouse|등대,등대 불빛|灯台
+harbor|항구,포구,부두,항만|港,港湾,埠頭
+fishing village|어촌,어촌 마을|漁村,漁師町
+river|강,하천,강물|川,河川
+flowing water|흐르는 물,흐르는,흐르는 강물,물이 흐르다|流れる水,流れる,清流
+stream|시냇물,시내,개울,냇가,실개천|小川,せせらぎ
+riverside|강변,강가,강둑,천변|川辺,河川敷,川沿い
+lake|호수,호숫가,저수지|湖,湖畔,貯水池
+reflection lake|물에 비친,수면 반사,호수에 비친|水面に映る,水鏡,リフレクション
+pond|연못,못|池
+waterfall|폭포,폭포수|滝,瀑布
+wetland|습지,늪,습지대|湿地,湿原,沼
+water surface|수면,물결무늬|水面,波紋
+water|물,깨끗한 물,맑은 물,수자원|水,きれいな水,水資源
+glacier|빙하,빙벽|氷河
+iceberg|빙산,빙산의 일각,유빙|氷山,氷山の一角,流氷
+polar ice|극지방,극지|極地
+antarctica|남극,남극 대륙|南極
+arctic|북극,북극해|北極
+desert|사막,황무지,사하라|砂漠,サハラ砂漠
+sand dunes|모래언덕,사구|砂丘
+oasis|오아시스|オアシス
+forest|숲,산림,삼림,수풀|森,森林
+green forest|푸른 숲,울창한 숲,초록 숲,녹음|緑の森,新緑
+lush greenery|우거진,울창한,푸르른,무성한,녹지|生い茂る,緑豊か,緑地
+forest path|숲길,오솔길,산책로|森の小道,林道,遊歩道
+rainforest|열대우림,정글,밀림,아마존|熱帯雨林,ジャングル,アマゾン
+bamboo forest|대나무숲,대숲,죽림|竹林
+pine forest|소나무숲,솔숲,송림|松林
+savanna|사바나,아프리카 초원|サバンナ
+grassland|초원,풀밭,들판,벌판|草原,野原
+mangrove|맹그로브,맹그로브숲|マングローブ
+meadow|목초지,꽃밭 들판,초지|牧草地,草地
+ranch|목장,대관령 목장,방목|牧場,放牧
+pasture cows|젖소 목장,소 떼|乳牛,牛の群れ
+soil|흙,토양,땅|土,土壌
+cracked earth|갈라진 땅,메마른,메마른 땅,마른 땅|ひび割れた大地,乾いた大地
+tree|나무,큰 나무,거목|木,樹木,大木
+lone tree|외로운 나무,나무 한 그루,홀로 선 나무|一本の木,一本木
+old tree|고목,오래된 나무,노거수|古木,老木,巨木
+tree roots|뿌리,나무뿌리,뿌리 깊은|根,木の根
+tree branch|나뭇가지|枝,木の枝
+bare tree|앙상한 나무,앙상한,겨울나무|枯れ木,裸木
+tree trunk|나무줄기,나무껍질|幹,樹皮
+tree rings|나이테|年輪
+tree stump|그루터기|切り株
+tree lined road|가로수길,가로수,메타세쿼이아 길|並木道,街路樹
+green leaves|나뭇잎,잎사귀,초록 잎,푸른 잎,잎|葉,葉っぱ,緑の葉
+plant|식물,초록 식물|植物
+houseplant|화분,실내 식물,반려식물,관엽식물|観葉植物,鉢植え,室内植物
+sprout|새싹,싹,새순,싹트는,돋아나는,싹이 트다|芽,新芽,双葉,芽生え
+seedling|모종,묘목|苗,苗木
+seeds|씨앗,종자|種,種子
+planting tree|나무 심기,식목일,나무를 심다,식수|植樹,植林,みどりの日
+growing plant|자라는,자라는 식물,자라나는 새싹,성장하는 나무|育つ,育つ植物,成長する木
+watering plants|물 주기,물을 주다,물 주는|水やり,水をやる
+fruit tree|과일나무,과수,열매 맺는,열매|果樹,実がなる,果実
+flower|꽃,꽃송이,예쁜 꽃|花,お花
+blooming flower|피는,꽃피는,활짝 핀 꽃,꽃이 피다,만개한,개화|咲く,咲く花,満開,開花
+flower bud|꽃봉오리,봉오리|つぼみ,蕾
+petals|꽃잎,흩날리는 꽃잎|花びら,花弁
+withered flower|시든,시든 꽃,꽃이 지다,시들다|枯れた花,しおれた,枯れる
+flower field|꽃밭,꽃 들판|花畑,お花畑
+flower garden|화단,꽃 정원|花壇,花園
+bouquet|꽃다발,부케|花束,ブーケ
+wreath|화환,리스|花輪,リース
+dried flowers|드라이플라워,말린 꽃|ドライフラワー,押し花
+wildflowers|야생화,들꽃|野花,野草
+cherry blossom|벚꽃,벚꽃놀이,벚꽃길,벚나무|桜,お花見,桜並木,花見
+plum blossom|매화,매화꽃|梅,梅の花
+rose|장미,장미꽃,빨간 장미|バラ,薔薇,赤いバラ
+tulip|튤립|チューリップ
+sunflower|해바라기,해바라기 밭|ひまわり,向日葵,ひまわり畑
+cosmos flower|코스모스,코스모스 꽃밭|コスモス,秋桜
+lily|백합,백합꽃|ユリ,百合
+lily valley flower|은방울꽃|スズラン
+lotus|연꽃,연꽃밭|蓮,ハス,蓮の花
+water lily|수련꽃|睡蓮,スイレン
+hydrangea|수국,수국꽃|紫陽花,アジサイ,あじさい
+lavender|라벤더,라벤더 밭|ラベンダー,ラベンダー畑
+azalea|진달래,철쭉,영산홍|ツツジ,つつじ
+forsythia|개나리|レンギョウ
+camellia|동백,동백꽃|椿,ツバキ,山茶花
+magnolia|목련|木蓮,モクレン,コブシ
+hibiscus|히비스커스|ハイビスカス
+rose of sharon|무궁화|ムクゲ,むくげ
+carnation|카네이션|カーネーション
+chrysanthemum|국화,국화꽃|菊,菊の花
+daisy|데이지,들국화|デイジー,ヒナギク
+marigold|메리골드,금잔화|マリーゴールド
+peony|모란,작약|牡丹,芍薬
+orchid|난초,난꽃,호접란|蘭,胡蝶蘭
+iris flower|붓꽃,창포|アヤメ,菖蒲
+daffodil|수선화|水仙,スイセン
+hyacinth|히아신스|ヒヤシンス
+freesia|프리지아|フリージア
+gypsophila|안개꽃|かすみ草,カスミソウ
+poppy flower|양귀비꽃|ポピー,けし
+morning glory|나팔꽃|朝顔,アサガオ
+pansy|팬지|パンジー
+violet|제비꽃|スミレ,すみれ
+dandelion|민들레,민들레 홀씨,홀씨|タンポポ,たんぽぽ,綿毛
+clover|클로버,토끼풀,세잎클로버|クローバー
+four leaf clover|네잎클로버,행운의 클로버|四つ葉のクローバー
+canola field|유채꽃,유채꽃밭|菜の花,菜の花畑
+buckwheat flowers|메밀꽃,메밀밭|そばの花,蕎麦畑
+wisteria|등나무,등꽃|藤,藤の花
+acacia flower|아카시아|アカシア
+lilac|라일락,수수꽃다리|ライラック
+jasmine|재스민|ジャスミン
+pink muhly|핑크뮬리|ピンクミューリー
+silver grass|억새,억새밭|ススキ,すすき
+reeds|갈대,갈대밭|葦,ヨシ原
+red spider lily|꽃무릇,상사화|彼岸花,曼珠沙華
+poinsettia|포인세티아|ポインセチア
+begonia|베고니아|ベゴニア
+geranium|제라늄|ゼラニウム
+gerbera|거베라|ガーベラ
+dahlia|달리아|ダリア
+anemone flower|아네모네|アネモネ
+petunia|페튜니아|ペチュニア
+bougainvillea|부겐빌레아|ブーゲンビリア
+edelweiss|에델바이스|エーデルワイス
+eucalyptus|유칼립투스|ユーカリ
+pine tree|소나무,솔잎|松,松の木
+pine cone|솔방울|松ぼっくり,松かさ
+fir tree|전나무,구상나무|モミの木
+cedar tree|삼나무|杉,スギ
+cypress tree|편백나무,편백숲,사이프러스|ヒノキ,檜
+juniper|향나무|ビャクシン
+bamboo|대나무|竹
+ginkgo tree|은행나무,은행잎|イチョウ,銀杏,いちょう並木
+maple tree|단풍나무,메이플|カエデ,楓,メープル
+oak tree|참나무,떡갈나무,상수리나무|オーク,樫,ナラの木
+birch forest|자작나무,자작나무숲|白樺,シラカバ
+willow tree|버드나무,수양버들|柳,しだれ柳
+zelkova tree|느티나무,느티나무 아래|ケヤキ,欅
+redwood|메타세쿼이아,세쿼이아|メタセコイア,セコイア
+palm tree|야자수,야자나무|ヤシの木,椰子
+baobab tree|바오밥나무|バオバブ
+olive tree|올리브나무|オリーブの木
+apple tree|사과나무,사과 과수원|りんごの木,りんご園
+persimmon tree|감나무|柿の木
+chestnut|밤나무,밤송이|栗,栗の木
+acorn|도토리|どんぐり
+tangerine tree|귤나무,감귤밭,감귤 농장|みかんの木,みかん畑
+cactus|선인장|サボテン,仙人掌
+succulent|다육이,다육식물|多肉植物
+monstera|몬스테라|モンステラ
+aloe|알로에|アロエ
+bonsai|분재|盆栽
+moss|이끼,이끼 낀|苔,コケ
+fern|고사리,양치식물|シダ,わらび
+ivy wall|담쟁이,담쟁이덩굴,넝쿨|ツタ,蔦
+grass|풀,잔디,잔디밭,풀잎|草,芝生,芝
+weeds|잡초|雑草
+herbs|허브,약초|ハーブ,薬草
+mint|민트,박하|ミント
+rosemary|로즈마리|ローズマリー
+venus flytrap|식충식물,파리지옥|食虫植物,ハエトリグサ
+seaweed|해초,해조류|海藻
+wild mushroom|야생 버섯,독버섯,숲속 버섯|野生のきのこ,毒キノコ
+greenhouse|온실,비닐하우스|温室,ビニールハウス
+botanical garden|식물원,수목원|植物園,樹木園
+garden|정원,뜰,앞마당,마당|庭,庭園,ガーデン
+gardening|정원 가꾸기,원예,가드닝,화초 가꾸기|ガーデニング,園芸,庭いじり
+gardener|정원사|庭師
+flower shop|꽃집,꽃가게,플로리스트|花屋,フローリスト
+animal|동물,짐승|動物,どうぶつ
+wildlife|야생동물,야생,들짐승|野生動物,野生
+pet|반려동물,애완동물,펫|ペット
+baby animal|새끼 동물,아기 동물|動物の赤ちゃん
+dog|개,강아지,반려견,멍멍이|犬,いぬ,わんこ
+puppy|새끼 강아지,아기 강아지|子犬,仔犬
+dog walking|강아지 산책,개 산책|犬の散歩
+golden retriever|골든 리트리버,리트리버,래브라도|ゴールデンレトリバー,ラブラドール
+shiba inu|시바견,시바이누|柴犬
+poodle|푸들|プードル,トイプードル
+bulldog|불도그,프렌치 불독|ブルドッグ
+welsh corgi|웰시코기,코기|コーギー
+husky dog|허스키,시베리안 허스키|ハスキー
+guide dog|안내견,맹인 안내견|盲導犬
+cat|고양이,냥이,야옹이,반려묘|猫,ねこ,ネコ
+kitten|새끼 고양이,아기 고양이|子猫,仔猫
+stray cat|길고양이,길냥이|野良猫
+stray dog|유기견,떠돌이 개,유기 동물|野良犬,捨て犬
+rabbit|토끼,산토끼|うさぎ,ウサギ,兎
+hamster|햄스터|ハムスター
+guinea pig|기니피그|モルモット
+hedgehog|고슴도치|ハリネズミ
+mouse animal|쥐,생쥐,들쥐|ネズミ,ねずみ
+squirrel|다람쥐,청설모|リス,りす
+lion|사자,숫사자,백수의 왕|ライオン,獅子
+tiger|호랑이,백호|虎,トラ
+leopard|표범|ヒョウ,豹
+cheetah|치타|チーター
+jaguar|재규어|ジャガー
+black panther|흑표범|黒豹,クロヒョウ
+bear|곰,불곰,반달곰,반달가슴곰|熊,クマ
+polar bear|북극곰,백곰|白熊,シロクマ,ホッキョクグマ
+panda|판다,푸바오,대왕판다|パンダ
+red panda|레서판다,레드판다|レッサーパンダ
+koala|코알라|コアラ
+kangaroo|캥거루|カンガルー
+elephant|코끼리,아기 코끼리|象,ゾウ
+giraffe|기린|キリン
+zebra|얼룩말|シマウマ
+rhinoceros|코뿔소|サイ
+hippopotamus|하마|カバ
+camel|낙타,사막 낙타|ラクダ
+monkey|원숭이|猿,サル
+gorilla|고릴라|ゴリラ
+chimpanzee|침팬지,유인원|チンパンジー,類人猿
+orangutan|오랑우탄|オランウータン
+sloth|나무늘보|ナマケモノ
+wolf|늑대,늑대 무리|狼,オオカミ
+fox|여우|狐,キツネ
+fennec fox|사막여우|フェネック
+raccoon|라쿤|アライグマ
+raccoon dog|너구리|タヌキ,狸
+deer|사슴,고라니,꽃사슴,노루|鹿,シカ
+reindeer|순록,루돌프|トナカイ
+otter|수달|カワウソ
+sea otter|해달|ラッコ
+beaver|비버|ビーバー
+badger|오소리|アナグマ
+weasel|족제비|イタチ
+skunk|스컹크|スカンク
+mole animal|두더지|モグラ
+meerkat|미어캣|ミーアキャット
+alpaca|알파카|アルパカ
+llama|라마|ラマ
+capybara|카피바라|カピバラ
+hyena|하이에나|ハイエナ
+bison|들소,버펄로|バイソン,バッファロー
+water buffalo|물소|水牛
+wild boar|멧돼지|猪,イノシシ
+horse|말,경주마,백마|馬,ウマ
+running horse|달리는 말,질주하는 말|走る馬
+pony|조랑말,제주마|ポニー
+donkey|당나귀,노새|ロバ
+cow|소,젖소,암소,얼룩소|牛,ウシ
+bull|황소|雄牛,闘牛
+calf|송아지|子牛
+pig|돼지|豚,ブタ
+piglet|아기 돼지,새끼 돼지|子豚
+sheep|양,양 떼,면양|羊,ヒツジ,羊の群れ
+lamb animal|새끼 양,어린 양|子羊
+goat|염소,산양|ヤギ,山羊
+chicken|닭,암탉|鶏,ニワトリ
+rooster|수탉|雄鶏,おんどり
+chick|병아리|ひよこ,ヒヨコ
+duck|오리,청둥오리|アヒル,鴨,カモ
+goose|거위|ガチョウ
+wild geese|기러기,기러기 떼|雁
+turkey bird|칠면조|七面鳥
+swan|백조,고니|白鳥
+bird|새들,조류,작은 새,산새|鳥,小鳥,野鳥
+flying bird|나는 새,날아가는 새,하늘을 나는 새,날갯짓|飛ぶ鳥,羽ばたく鳥
+flock of birds|새 떼,철새,날아가는 새 떼|鳥の群れ,渡り鳥
+eagle|독수리,흰머리독수리|鷲,ワシ
+hawk|송골매,참매,솔개|鷹,タカ,ハヤブサ
+owl|부엉이,올빼미|フクロウ,ふくろう,ミミズク
+pigeon|비둘기|鳩,ハト
+white dove|흰 비둘기,평화의 비둘기|白い鳩,平和の鳩
+sparrow|참새|スズメ,雀
+magpie|까치|カササギ
+crow|까마귀|カラス,烏
+swallow bird|제비|ツバメ,燕
+seagull|갈매기|カモメ,かもめ
+crane bird|두루미,재두루미|鶴,ツル,丹頂鶴
+heron|왜가리,백로|サギ,白鷺
+stork|황새|コウノトリ
+flamingo|플라밍고,홍학|フラミンゴ
+pelican|펠리컨|ペリカン
+peacock|공작새|孔雀,クジャク
+parrot|앵무새|オウム,インコ
+hummingbird|벌새|ハチドリ
+woodpecker|딱따구리|キツツキ
+kingfisher|물총새|カワセミ
+pheasant|꿩|キジ,雉
+ostrich|타조|ダチョウ
+penguin|펭귄,황제펭귄|ペンギン
+bird nest|둥지,새 둥지,보금자리|鳥の巣,巣
+birdcage|새장|鳥かご
+feather|깃털|羽,羽根
+bat animal|박쥐|コウモリ
+snake|뱀,독사,구렁이|蛇,ヘビ
+lizard|도마뱀,이구아나|トカゲ,イグアナ
+chameleon|카멜레온|カメレオン
+crocodile|악어|ワニ,鰐
+turtle|거북이,거북,느린 거북이|亀,カメ
+sea turtle|바다거북|ウミガメ
+frog|개구리,청개구리|カエル,蛙
+tadpole|올챙이|オタマジャクシ
+toad|두꺼비|ヒキガエル
+salamander|도롱뇽|サンショウウオ
+dinosaur|공룡,티라노사우루스|恐竜,ティラノサウルス
+dinosaur fossil|화석,공룡 화석|化石,恐竜の化石
+dragon|드래곤,청룡|龍,ドラゴン,竜
+fish|물고기,어류|魚,さかな
+school of fish|물고기 떼|魚の群れ
+tropical fish|열대어,흰동가리|熱帯魚,クマノミ
+goldfish|금붕어,어항|金魚,金魚鉢
+koi fish|잉어,비단잉어|鯉,錦鯉
+salmon fish|연어 떼,거슬러 오르는 연어|鮭,サケの遡上
+tuna fish|참치 떼,다랑어|マグロ,鮪
+pufferfish|복어|フグ
+stingray|가오리|エイ,マンタ
+seahorse|해마|タツノオトシゴ
+eel|장어,뱀장어|うなぎ,ウナギ
+whale|고래,혹등고래,범고래|クジラ,鯨,シャチ
+dolphin|돌고래|イルカ
+shark|상어,백상아리|サメ,鮫
+seal animal|물개,바다표범,물범|アザラシ,オットセイ
+sea lion|바다사자,강치|アシカ
+walrus|바다코끼리|セイウチ
+octopus|문어,낙지|タコ,蛸
+squid|오징어|イカ
+jellyfish|해파리|クラゲ
+crab|꽃게,대게|カニ,蟹
+lobster|바닷가재,랍스터|ロブスター,伊勢海老
+shrimp|새우|エビ,海老
+starfish|불가사리|ヒトデ
+clam|조개,홍합|貝,ハマグリ
+snail|달팽이|カタツムリ,かたつむり
+insect|곤충,벌레|昆虫,虫
+butterfly|나비,호랑나비|蝶,チョウ,ちょうちょ
+butterfly metamorphosis|번데기,고치,탈바꿈|さなぎ,羽化
+caterpillar|애벌레,송충이|イモムシ,毛虫
+moth|나방|蛾
+bee|벌,꿀벌,일벌|蜂,ミツバチ,ハチ
+honeycomb|벌집|蜂の巣,ハニカム
+beekeeper|양봉,양봉가|養蜂,養蜂家
+ant|개미,일개미,개미 떼|蟻,アリ
+ladybug|무당벌레|てんとう虫,テントウムシ
+beetle|딱정벌레,장수풍뎅이,사슴벌레|カブトムシ,クワガタ,甲虫
+dragonfly|잠자리,고추잠자리|トンボ,赤とんぼ
+grasshopper|메뚜기,여치|バッタ
+cricket insect|귀뚜라미|コオロギ,鈴虫
+mantis|사마귀|カマキリ
+cicada|매미|セミ,蝉
+firefly|반딧불이,반딧불|ホタル,蛍
+mosquito|모기|蚊
+housefly|파리 떼,집파리|ハエ,蝿
+cockroach|바퀴벌레|ゴキブリ
+spider|거미|クモ,蜘蛛
+spider web|거미줄|クモの巣,蜘蛛の巣
+scorpion|전갈|サソリ
+earthworm|지렁이|ミミズ
+animal footprint|발자국,동물 발자국|足跡
+paw|동물 발,고양이 발|肉球
+animal herd|동물 떼,무리 지은 동물|動物の群れ
+hunting predator|맹수,포식자,사냥하는|猛獣,捕食者
+hibernation|겨울잠,동면|冬眠,冬ごもり
+sleeping animal|잠자는 동물,자는 고양이|眠る動物,眠る猫
+zoo|동물원|動物園
+aquarium|수족관,아쿠아리움|水族館
+safari|사파리|サファリ,サファリパーク
+veterinarian|수의사,동물병원|獣医,動物病院
+endangered animal|멸종위기,멸종위기종,멸종위기 동물,멸종|絶滅危惧種,絶滅,絶滅危機
+animal protection|동물 보호,동물 복지|動物保護,動物愛護,動物福祉
+ecosystem|생태계,생태,자연 생태|生態系,エコシステム
+biodiversity|생물 다양성,생물다양성 보전|生物多様性
+environment|환경,지구 환경,친환경 배경|環境,地球環境
+environmental protection|환경 보호,환경 보전,지구를 지키다,자연 보호|環境保護,環境保全,自然保護
+eco friendly|친환경,친환경적인,에코,녹색 생활|エコ,環境にやさしい,環境配慮
+green earth hands|지구를 살리는,손안의 지구,지구 사랑|地球を守る,地球にやさしい
+earth day|지구의 날,환경의 날|アースデイ,環境の日
+sustainability|지속가능성,지속가능한,지속가능 발전,지속가능 경영|持続可能,持続可能性,サステナビリティ,サステナブル
+carbon neutral|탄소중립,넷제로,탄소 제로|カーボンニュートラル,脱炭素,ネットゼロ
+carbon emissions|탄소 배출,온실가스,이산화탄소,탄소 배출량|二酸化炭素,温室効果ガス,炭素排出
+carbon footprint|탄소발자국|カーボンフットプリント
+reduce emissions|탄소 감축,온실가스 감축,저탄소,탄소 줄이기|排出削減,低炭素,温室効果ガス削減
+climate change|기후 변화,이상 기후,기상 이변|気候変動,異常気象
+climate crisis|기후 위기,기후 재난,기후 비상사태|気候危機,気候災害
+climate protest|기후 행동,기후 시위,환경 운동가,환경 운동|気候デモ,環境活動家,環境運動
+global warming|지구온난화,온난화,뜨거워지는 지구|地球温暖化,温暖化
+melting glacier|녹는 빙하,녹아내리는 빙하,녹는 얼음|溶ける氷河,溶ける氷
+sea level rise|해수면 상승,물에 잠긴 마을|海面上昇
+air pollution|대기 오염,공기 오염,매연|大気汚染,排気ガス,煤煙
+smog city|미세먼지,초미세먼지,스모그,뿌연 하늘,황사|PM2.5,スモッグ,黄砂
+fine dust mask|미세먼지 마스크,황사 마스크|防塵マスク
+factory smoke|공장 매연,굴뚝 연기,공장 굴뚝,굴뚝|工場の煙,煙突,煙突の煙
+exhaust pipe|배기가스,자동차 매연|排ガス,マフラー排気
+water pollution|수질 오염,오염된 물,폐수|水質汚染,汚染水,排水
+ocean pollution|해양 오염,바다 오염|海洋汚染
+soil pollution|토양 오염|土壌汚染
+environmental pollution|환경 오염,오염,환경 파괴,공해|環境汚染,環境破壊,公害
+oil spill|기름 유출,원유 유출|原油流出,重油流出
+plastic waste|플라스틱 쓰레기,폐플라스틱,플라스틱 오염|プラスチックごみ,廃プラスチック,プラごみ
+plastic ocean|해양 쓰레기,바다 쓰레기,해양 플라스틱|海洋ごみ,海洋プラスチック
+microplastics|미세플라스틱|マイクロプラスチック
+plastic bottles|페트병,플라스틱병|ペットボトル
+plastic bag|비닐봉지,비닐,봉투 쓰레기|レジ袋,ビニール袋
+disposable cup|일회용 컵,일회용품|使い捨てカップ,使い捨て
+reusable tumbler|텀블러,다회용 컵|タンブラー,マイボトル
+eco bag|에코백,장바구니,천 가방|エコバッグ,マイバッグ
+zero waste|제로웨이스트,쓰레기 줄이기,플라스틱 줄이기|ゼロウェイスト,ごみ削減,脱プラスチック
+garbage|쓰레기,폐기물,쓰레기 더미,오물|ごみ,ゴミ,廃棄物
+landfill|매립지,쓰레기 매립장,쓰레기 산|埋立地,ごみの山,ゴミ処理場
+trash can|쓰레기통,휴지통|ゴミ箱,ごみ箱
+picking up trash|쓰레기 줍기,쓰레기를 줍다,플로깅,줍깅|ごみ拾い,清掃活動
+beach cleanup|해변 청소,해안 정화,비치코밍|ビーチクリーン,海岸清掃
+recycling|재활용,리사이클링,자원 재활용,자원 순환|リサイクル,再利用,資源循環
+recycling bins|분리수거,분리배출,재활용품,분리수거함|分別,ごみ分別,分別ごみ
+circular economy|순환 경제|循環型社会,サーキュラーエコノミー
+upcycling|업사이클링,새활용|アップサイクル
+electronic waste|전자 폐기물,폐가전|電子廃棄物,家電ごみ
+food waste|음식물 쓰레기,잔반,음식 낭비|食品ロス,フードロス,生ごみ
+compost|퇴비,거름|堆肥,コンポスト
+deforestation|벌목,산림 파괴,삼림 벌채,숲 파괴|森林破壊,伐採,森林伐採
+logging|통나무,목재,원목|丸太,木材
+reforestation|산림 복원,숲 가꾸기,조림|森林再生,造林
+desertification|사막화|砂漠化
+drought|가뭄,물 부족,가물다,메마른 논|干ばつ,日照り,水不足
+flood|홍수,침수,물난리,수해,물에 잠긴|洪水,浸水,水害
+wildfire|산불,들불,산불 피해,불타는 숲|山火事,森林火災
+landslide|산사태,토사 붕괴|土砂崩れ,地滑り,土石流
+earthquake damage|지진,지진 피해,강진|地震,震災
+tsunami|쓰나미,해일,지진 해일|津波
+avalanche|눈사태|雪崩
+natural disaster|자연재해,재난,재해,천재지변|自然災害,災害,天災
+disaster relief|재난 구호,이재민,재해 복구|災害支援,被災者,災害復旧
+sinkhole|싱크홀,땅 꺼짐|陥没,道路陥没
+saving water|물 절약,물을 아끼다,수돗물 절약|節水,水を節約
+saving energy|에너지 절약,절전,에너지를 아끼다|省エネ,節電,省エネルギー
+renewable energy|신재생에너지,재생에너지,친환경 에너지,청정에너지,대체 에너지|再生可能エネルギー,クリーンエネルギー,再エネ
+energy|에너지|エネルギー
+energy transition|에너지 전환,그린 에너지,녹색 에너지|エネルギー転換,グリーンエネルギー
+solar panel|태양광,태양광 패널,태양광 발전,태양 전지,태양 에너지|ソーラーパネル,太陽光発電,太陽電池,太陽光パネル
+rooftop solar panels|지붕 태양광,옥상 태양광|屋根の太陽光パネル
+wind turbine|풍력,풍력 발전,풍력 발전기,풍력 터빈|風力発電,風車発電,風力タービン
+offshore wind farm|해상풍력,해상 풍력 단지|洋上風力,洋上風力発電
+hydroelectric dam|수력 발전,수력,댐|水力発電,ダム
+geothermal energy|지열,지열 발전|地熱,地熱発電
+tidal energy|조력 발전,파력 발전|潮力発電,波力発電
+biomass|바이오매스,바이오 에너지,바이오 연료|バイオマス,バイオ燃料
+hydrogen energy|수소,수소 에너지,수소 경제|水素,水素エネルギー
+hydrogen car|수소차,수소 충전소|水素自動車,水素ステーション
+electric car charging|전기차,전기차 충전,충전하는 전기차|電気自動車,EV充電,EV
+nuclear power plant|원자력,원전,원자력 발전소,핵발전소|原発,原子力発電所,原子力
+power plant|발전소,화력 발전소,화력 발전|発電所,火力発電所,火力発電
+coal|석탄,연탄,탄광|石炭,炭鉱
+fossil fuel|화석연료,석유 시추,유전|化石燃料,油田
+power lines|송전탑,송전선,전봇대,전선|送電線,鉄塔,電柱
+light bulb plant|친환경 전구,새싹 전구,그린 아이디어|エコ電球,電球と芽
+green city|녹색 도시,친환경 도시,생태 도시|エコシティ,緑の都市
+green building|친환경 건물,친환경 건축,제로에너지 건물|環境配慮型建築,グリーンビル
+vertical garden|수직 정원,벽면 녹화,옥상 정원|壁面緑化,屋上庭園,屋上緑化
+bicycle commuting|자전거 출퇴근,자전거 타기,자전거 타는|自転車通勤,サイクリング
+clean air|맑은 공기,깨끗한 공기,신선한 공기|きれいな空気,新鮮な空気
+fresh green nature|싱그러운,상쾌한,청정,청정 자연|みずみずしい,爽やかな,すがすがしい
+countryside|농촌,시골,시골 풍경,전원 풍경,전원|田舎,農村,田園,田園風景
+rural village|시골 마을,농촌 마을,산골 마을,산촌|田舎の村,山村,集落
+village|마을,동네|村,町並み
+country house|전원주택,시골집,농가|田舎の家,農家の家
+farmer|농부,농민,농업인,농사꾼|農家,農夫,農民
+elderly farmer|고령 농부,시골 할머니,시골 노인|高齢農家,田舎のおばあちゃん
+farm|농장,주말농장|農場,ファーム
+agriculture|농업,농사,농사짓다,영농|農業,農作業
+rice field|논,논밭,벼농사,벼,논두렁|田んぼ,水田,稲
+golden rice field|황금 들판,황금들녘,가을 들녘,누런 들판|黄金色の稲穂,稲穂
+rice planting|모내기,모심기|田植え
+terraced rice field|다랑논,계단식 논|棚田
+vegetable field|밭,채소밭,텃밭|畑,野菜畑,家庭菜園
+wheat field|밀밭,보리밭,청보리밭|麦畑,小麦畑
+corn field|옥수수밭|とうもろこし畑
+tea plantation|녹차밭,차밭,보성 녹차밭|茶畑,お茶畑
+vineyard|포도밭,포도 농장,와이너리|ブドウ畑,ワイナリー
+orchard|과수원|果樹園
+harvest|수확,추수,수확하다,거두다,가을걷이,풍년|収穫,稲刈り,豊作
+sowing seeds|씨뿌리기,씨를 뿌리다,파종|種まき,種をまく
+tractor|트랙터,경운기,농기계|トラクター,農業機械
+combine harvester|콤바인|コンバイン
+smart farm|스마트팜,스마트 농업,도시 농업|スマート農業,植物工場,都市農業
+organic farming|유기농,유기농업,친환경 농업|有機農業,オーガニック,有機栽培
+livestock|축산,가축,축산업|畜産,家畜
+barn|헛간,외양간,축사|納屋,牛舎
+scarecrow|허수아비|かかし,案山子
+haystack|건초,볏짚,짚더미|干し草,わら
+fishing boat|어선,고깃배,고기잡이|漁船,漁
+fisherman|어부,어민|漁師
+fish farm|양식장,양식업|養殖場,養殖
+city|도시,시내 풍경,대도시|都市,街,都会
+cityscape|도시 풍경,도심,도시 전경|都市景観,街並み,都心
+skyline|스카이라인,마천루 풍경|スカイライン,摩天楼
+downtown|번화가,도심 거리,시내 중심가|繁華街,中心街,ダウンタウン
+smart city|스마트시티,미래 도시|スマートシティ,未来都市
+urban regeneration|도시 재생,재개발,도시 개발|都市再生,再開発,都市開発
+suburb houses|교외,근교,신도시|郊外,ニュータウン,近郊
+abandoned house|폐가,빈집,버려진 집|空き家,廃墟,廃屋
+empty street|텅 빈 거리,한산한 거리,인적 없는|人けのない街,閑散とした通り
+street|거리,길거리|通り,街角,ストリート
+crowded street|붐비는 거리,인파,붐비는,북적이는,혼잡한|人混み,混雑,にぎわう街
+shopping street|상점가,쇼핑 거리,로드숍|商店街,ショッピング街
+alley|골목,골목길,뒷골목|路地,裏通り,路地裏
+road|도로,길,찻길|道,道路
+long road|곧게 뻗은 길,끝없는 길,길게 뻗은 도로|まっすぐな道,一本道
+winding road|구불구불한 길,굽은 길,굽이진 길,고갯길|曲がりくねった道,峠道
+crossroads|갈림길,두 갈래 길,교차로|岐路,分かれ道,交差点,十字路
+crosswalk|횡단보도,길 건너는,길을 건너다,건널목|横断歩道,道を渡る
+highway|고속도로,자동차 전용도로|高速道路,ハイウェイ
+city traffic|도시 교통,도로 위 차들|都市交通,車の往来
+light trails|차량 궤적,빛의 궤적,도로 야경|光の軌跡,車の光跡
+street lamp|가로등,가로등 불빛|街灯
+neon sign|네온사인,네온 간판,네온|ネオン,ネオンサイン
+sidewalk|보도블록,보행로,보행자 도로|歩道,歩行者天国
+bicycle lane|자전거 도로,자전거길|自転車道,自転車レーン
+bridge|다리,대교,교량|橋,大橋
+suspension bridge|현수교,출렁다리,구름다리|吊り橋
+tunnel|터널,터널 끝 빛|トンネル,トンネルの出口
+stairs|계단,돌계단|階段,石段
+square plaza|광장,시민 광장|広場
+fountain|분수,분수대|噴水
+park|공원,근린공원|公園
+city park|도시 공원,도심 공원,도시숲|都市公園,都市の緑
+bench|벤치,공원 벤치|ベンチ,公園のベンチ
+picnic|소풍,피크닉,나들이,돗자리|ピクニック,遠足,行楽
+playground|놀이터,그네,미끄럼틀|遊び場,ブランコ,滑り台
+amusement park|놀이공원,테마파크,유원지|遊園地,テーマパーク
+ferris wheel|관람차,대관람차|観覧車
+roller coaster|롤러코스터|ジェットコースター
+building|건물,빌딩|建物,ビル
+skyscraper|고층 빌딩,초고층 건물,마천루,고층 건물|高層ビル,超高層ビル
+looking up skyscrapers|올려다본 빌딩,빌딩 숲|見上げたビル,ビル群
+architecture|건축,건축물,건축 디자인|建築,建築物
+modern architecture|현대 건축,현대식 건물|現代建築,近代的な建物
+house|집,주택,단독주택|家,住宅,一戸建て
+apartment building|아파트,아파트 단지,공동주택|マンション,団地,アパート
+small apartment|원룸,오피스텔,빌라|ワンルーム,一人暮らしの部屋
+office building|사무실 건물,오피스 빌딩,사옥|オフィスビル,社屋
+factory|공장,제조 공장|工場
+industrial complex|산업단지,공단,공업 지대|工業団地,工業地帯,コンビナート
+warehouse|창고,물류창고|倉庫,物流倉庫
+construction site|공사장,건설 현장,공사 현장|工事現場,建設現場
+crane construction|타워크레인,크레인|クレーン,タワークレーン
+port containers|컨테이너 항구,컨테이너 터미널,수출항|コンテナ港,コンテナターミナル
+school building|학교 건물,교정,학교 운동장|校舎,校庭
+university campus|대학 캠퍼스,캠퍼스,대학교|キャンパス,大学
+hospital building|병원 건물|病院の建物
+library|도서관,서고|図書館,書庫
+museum|박물관,전시관|博物館,ミュージアム
+art gallery|미술관,갤러리|美術館,ギャラリー
+government building|관공서,정부 청사,시청,구청|市役所,官公庁,庁舎
+courthouse|법원,재판소|裁判所
+police station|경찰서,파출소|警察署,交番
+fire station|소방서|消防署
+bank building|은행 건물,은행 창구|銀行,銀行の窓口
+shopping mall|쇼핑몰,복합 쇼핑몰|ショッピングモール,商業施設
+department store|백화점|デパート,百貨店
+convenience store|편의점|コンビニ,コンビニエンスストア
+traditional market|전통시장,재래시장,시장 골목|市場,朝市
+night market|야시장,포장마차 거리|夜市,ナイトマーケット
+stadium|경기장,스타디움,월드컵 경기장|スタジアム,競技場
+baseball stadium|야구장|野球場,球場
+train station|기차역,역사 건물|駅,鉄道駅
+seoul station|서울역|ソウル駅
+train platform|승강장,플랫폼 기차역|駅のホーム,プラットホーム
+subway station|지하철역|地下鉄駅
+airport|공항,인천공항,김포공항|空港,羽田空港,成田空港
+bus stop|버스 정류장,정류장,버스 터미널|バス停,バスターミナル
+gas station|주유소|ガソリンスタンド
+parking lot|주차장,주차|駐車場,駐車
+church|교회,예배당|教会,チャペル
+cathedral|성당,대성당,명동성당|大聖堂,カテドラル
+mosque|이슬람 사원,모스크|モスク
+temple|절,사찰,산사|お寺,寺院,寺
+buddha statue|불상,부처님,석불|仏像,大仏
+stone pagoda|석탑,탑,다보탑|石塔,塔
+pagoda|파고다,목탑|五重塔,三重塔
+shrine|신사|神社,お宮
+torii gate|도리이|鳥居
+castle|고성,궁성,유럽 성|城,お城,古城
+fortress wall|성벽,성곽,산성,한양도성|城壁,城郭,石垣
+palace|궁전,궁궐|宮殿,王宮
+ancient ruins|유적,유적지,폐허,고대 유적|遺跡,古代遺跡
+world heritage|세계유산,세계문화유산,유네스코|世界遺産,ユネスコ
+cultural heritage|문화재,문화유산,국가유산|文化財,文化遺産
+statue|동상,석상,조각상|銅像,石像,彫像
+monument|기념비,기념탑,랜드마크|記念碑,モニュメント,ランドマーク
+tower|타워,전망탑|タワー,展望塔
+observation deck|전망대,스카이워크|展望台,スカイデッキ
+windmill|풍차|風車
+well|우물|井戸
+wooden cabin|통나무집,오두막,산장|ログハウス,山小屋,小屋
+treehouse|나무집|ツリーハウス
+gate|대문,정문|門,正門
+stone wall|돌담,돌담길,담장|石塀,塀
+brick wall|벽돌,벽돌벽,붉은 벽돌|レンガ,れんが壁
+window view|창밖,창밖 풍경,창가|窓の外,窓辺,窓からの景色
+rooftop|옥상,루프탑,지붕|屋上,ルーフトップ,屋根
+balcony|발코니,베란다,테라스|ベランダ,バルコニー,テラス
+cafe street|카페 거리,노천카페,감성 카페|カフェ通り,オープンカフェ
+flag|국기,깃발,만국기|国旗,旗,万国旗
+world travel|세계 여행,세계 일주|世界旅行,世界一周
+world|세계,세계 각국,전 세계,국제|世界,世界各国,国際
+asia|아시아,동양|アジア,東洋
+southeast asia|동남아,동남아시아|東南アジア
+europe|유럽,서유럽,동유럽|ヨーロッパ,欧州
+africa|아프리카|アフリカ
+middle east|중동|中東
+south america|남미,남아메리카,중남미|南米,南アメリカ
+north america|북미,북아메리카|北米,北アメリカ
+south korea|한국,대한민국,코리아,우리나라|韓国,大韓民国
+korean flag|태극기|太極旗,韓国国旗
+north korea|북한,평양,북녘|北朝鮮,平壌
+korean border fence|휴전선,비무장지대,판문점|軍事境界線,非武装地帯,板門店
+japan|일본,일본 풍경|日本,ニッポン
+japanese flag|일장기|日の丸,日本国旗
+china|중국,중국 풍경|中国
+beijing|베이징,북경|北京
+forbidden city|자금성|紫禁城,故宮
+shanghai|상하이,상해|上海
+shenzhen|심천,선전시|深圳,深セン
+great wall china|만리장성|万里の長城
+hong kong|홍콩|香港
+macau|마카오|マカオ
+taiwan|대만,타이완|台湾
+taipei|타이베이,지우펀|台北,九份
+mongolia|몽골,몽골 초원,게르|モンゴル,ゲル
+vietnam|베트남|ベトナム
+hanoi|하노이|ハノイ
+ho chi minh|호찌민,호치민,사이공|ホーチミン
+da nang|다낭,호이안|ダナン,ホイアン
+ha long bay|하롱베이|ハロン湾
+thailand|태국,타이|タイ
+bangkok|방콕|バンコク
+philippines|필리핀,세부,보라카이|フィリピン,セブ島
+manila|마닐라|マニラ
+singapore|싱가포르,마리나베이|シンガポール,マリーナベイサンズ
+malaysia|말레이시아,쿠알라룸푸르|マレーシア,クアラルンプール
+indonesia|인도네시아,자카르타|インドネシア,ジャカルタ
+bali|발리,발리섬|バリ島,バリ
+cambodia angkor wat|캄보디아,앙코르와트|カンボジア,アンコールワット
+laos|라오스|ラオス
+myanmar|미얀마|ミャンマー
+india|인도,뭄바이,뉴델리|インド,ムンバイ,ニューデリー
+taj mahal|타지마할|タージマハル
+nepal himalaya|네팔,히말라야,카트만두|ネパール,ヒマラヤ
+mount everest|에베레스트,에베레스트산|エベレスト
+sri lanka|스리랑카|スリランカ
+bangladesh|방글라데시|バングラデシュ
+pakistan|파키스탄|パキスタン
+kazakhstan|카자흐스탄|カザフスタン
+uzbekistan|우즈베키스탄,사마르칸트|ウズベキスタン,サマルカンド
+maldives|몰디브|モルディブ
+turkey istanbul|튀르키예,터키,이스탄불|トルコ,イスタンブール
+cappadocia balloon|카파도키아,카파도키아 열기구|カッパドキア
+dubai|두바이,부르즈 할리파|ドバイ,ブルジュハリファ
+united arab emirates|아랍에미리트,아부다비|アラブ首長国連邦,アブダビ
+saudi arabia|사우디아라비아,사우디|サウジアラビア
+qatar doha|카타르,도하|カタール,ドーハ
+iran tehran|테헤란,이란 여행,이란 국기|イラン,テヘラン
+israel jerusalem|이스라엘,예루살렘|イスラエル,エルサレム
+jordan petra|요르단,페트라|ヨルダン,ペトラ遺跡
+united states|미국,미합중국|アメリカ,米国
+american flag|성조기,미국 국기|星条旗,アメリカ国旗
+new york|뉴욕,맨해튼|ニューヨーク,マンハッタン
+statue of liberty|자유의 여신상|自由の女神
+times square|타임스퀘어|タイムズスクエア
+wall street|월가,월스트리트|ウォール街
+washington dc|워싱턴,백악관|ワシントン,ホワイトハウス
+los angeles|로스앤젤레스,할리우드|ロサンゼルス,ハリウッド
+san francisco|샌프란시스코|サンフランシスコ
+golden gate bridge|금문교|ゴールデンゲートブリッジ
+silicon valley|실리콘밸리|シリコンバレー
+las vegas|라스베이거스|ラスベガス
+chicago|시카고|シカゴ
+seattle|시애틀|シアトル
+boston|보스턴|ボストン
+hawaii|하와이,와이키키|ハワイ,ワイキキ
+alaska|알래스카|アラスカ
+guam beach|괌|グアム
+saipan|사이판|サイパン
+yosemite|요세미티|ヨセミテ
+yellowstone|옐로스톤|イエローストーン
+canada|캐나다|カナダ
+vancouver|밴쿠버|バンクーバー
+toronto|토론토|トロント
+niagara falls|나이아가라 폭포,나이아가라|ナイアガラの滝
+mexico|멕시코,멕시코시티,칸쿤|メキシコ,カンクン
+cuba havana|쿠바,아바나|キューバ,ハバナ
+brazil|브라질,상파울루|ブラジル,サンパウロ
+rio de janeiro|리우데자네이루,리우,예수상|リオデジャネイロ
+argentina|아르헨티나,부에노스아이레스|アルゼンチン,ブエノスアイレス
+chile patagonia|칠레,파타고니아|チリ,パタゴニア
+peru|페루,리마|ペルー
+machu picchu|마추픽추|マチュピチュ
+bolivia uyuni|볼리비아,우유니,우유니 소금사막|ボリビア,ウユニ塩湖
+colombia|콜롬비아,보고타|コロンビア,ボゴタ
+united kingdom|영국,잉글랜드|イギリス,英国
+british flag|유니언잭,영국 국기|ユニオンジャック
+london|런던,런던 브리지|ロンドン
+big ben|빅벤|ビッグベン
+stonehenge|스톤헨지|ストーンヘンジ
+scotland|스코틀랜드,에든버러|スコットランド,エディンバラ
+ireland|아일랜드,더블린|アイルランド,ダブリン
+france|프랑스|フランス
+paris|파리,파리 거리,샹젤리제|パリ,シャンゼリゼ
+eiffel tower|에펠탑|エッフェル塔
+arc de triomphe|개선문|凱旋門
+louvre museum|루브르,루브르 박물관|ルーヴル美術館
+provence|프로방스,남프랑스|プロヴァンス,南フランス
+germany|독일,뮌헨,프랑크푸르트|ドイツ,ミュンヘン,フランクフルト
+berlin|베를린,브란덴부르크 문|ベルリン,ブランデンブルク門
+berlin wall|베를린 장벽|ベルリンの壁
+italy|이탈리아,밀라노|イタリア,ミラノ
+rome|로마|ローマ
+colosseum|콜로세움|コロッセオ
+venice|베네치아,베니스|ヴェネツィア,ベネチア
+florence|피렌체,토스카나|フィレンツェ,トスカーナ
+pisa tower|피사의 사탑|ピサの斜塔
+vatican|바티칸,바티칸 시국|バチカン
+spain|스페인,마드리드|スペイン,マドリード
+barcelona|바르셀로나|バルセロナ
+sagrada familia|사그라다 파밀리아,가우디|サグラダファミリア,ガウディ
+camino de santiago|산티아고 순례길,순례길|サンティアゴ巡礼,巡礼路
+portugal|포르투갈,리스본,포르투|ポルトガル,リスボン
+switzerland|스위스,취리히,제네바|スイス,チューリッヒ,ジュネーブ
+swiss alps|알프스,알프스산맥,융프라우|アルプス,ユングフラウ
+matterhorn|마터호른|マッターホルン
+austria|오스트리아,잘츠부르크,할슈타트|オーストリア,ザルツブルク,ハルシュタット
+vienna|비엔나|ウィーン
+netherlands|네덜란드,로테르담|オランダ,ロッテルダム
+amsterdam|암스테르담|アムステルダム
+belgium|벨기에,브뤼셀|ベルギー,ブリュッセル
+luxembourg|룩셈부르크|ルクセンブルク
+denmark copenhagen|덴마크,코펜하겐|デンマーク,コペンハーゲン
+sweden stockholm|스웨덴,스톡홀름|スウェーデン,ストックホルム
+norway fjord|노르웨이,피오르,오슬로|ノルウェー,フィヨルド,オスロ
+finland|핀란드,헬싱키|フィンランド,ヘルシンキ
+iceland|아이슬란드,레이캬비크|アイスランド
+scandinavia|북유럽,스칸디나비아|北欧
+poland|폴란드,바르샤바|ポーランド,ワルシャワ
+prague|프라하,체코|プラハ,チェコ
+budapest|부다페스트,헝가리|ブダペスト,ハンガリー
+croatia dubrovnik|크로아티아,두브로브니크|クロアチア,ドゥブロヴニク
+romania|루마니아|ルーマニア
+greece|그리스,아테네|ギリシャ,アテネ
+santorini|산토리니|サントリーニ島
+parthenon|파르테논,파르테논 신전,아크로폴리스|パルテノン神殿
+ukraine|우크라이나,키이우|ウクライナ,キーウ
+russia|러시아,블라디보스토크|ロシア,ウラジオストク
+moscow|모스크바,크렘린|モスクワ,クレムリン
+egypt|이집트,카이로|エジプト,カイロ
+pyramids|피라미드|ピラミッド
+sphinx|스핑크스|スフィンクス
+nile river|나일강|ナイル川
+morocco|모로코,마라케시|モロッコ,マラケシュ
+kenya|케냐,나이로비|ケニア,ナイロビ
+tanzania kilimanjaro|탄자니아,킬리만자로|タンザニア,キリマンジャロ
+ethiopia|에티오피아|エチオピア
+nigeria|나이지리아|ナイジェリア
+ghana|가나|ガーナ
+madagascar|마다가스카르|マダガスカル
+south africa|남아프리카공화국,남아공,케이프타운|南アフリカ,ケープタウン
+australia|호주,오스트레일리아,멜버른|オーストラリア,メルボルン
+sydney opera house|시드니,오페라하우스|シドニー,オペラハウス
+uluru|울루루|ウルル,エアーズロック
+new zealand|뉴질랜드,오클랜드,퀸스타운|ニュージーランド
+european union flag|유럽연합,유럽연합 깃발|欧州連合,EU
+united nations flags|유엔,국제연합|国連,国際連合
+seoul|서울,서울 도심,수도권|ソウル,ソウル市内
+seoul night|서울 야경|ソウルの夜景
+gangnam seoul|강남,강남역,테헤란로|江南,カンナム
+hongdae street|홍대,홍대 거리|弘大,ホンデ
+myeongdong|명동,명동 거리|明洞,ミョンドン
+itaewon|이태원|梨泰院
+yeouido seoul|여의도,여의도 공원|汝矣島
+han river seoul|한강,한강공원,한강 다리|漢江
+n seoul tower|남산타워,남산,서울타워|Nソウルタワー,南山タワー
+lotte world tower|롯데월드타워,잠실|ロッテワールドタワー
+dongdaemun design plaza|동대문,동대문디자인플라자|東大門
+cheonggyecheon stream|청계천|清渓川
+gwanghwamun|광화문,광화문 광장,세종대왕 동상|光化門
+gyeongbokgung palace|경복궁,근정전,경회루|景福宮
+changdeokgung palace|창덕궁,창경궁,덕수궁|昌徳宮,徳寿宮
+insadong|인사동|仁寺洞
+hanok|한옥,기와집,한옥집,고택|韓屋,韓国伝統家屋
+bukchon hanok village|북촌,북촌 한옥마을,한옥마을,삼청동|北村韓屋村,韓屋村
+jeonju hanok village|전주,전주 한옥마을|全州,全州韓屋村
+korean roof tiles|기와,기와지붕,처마,단청|瓦,瓦屋根,軒
+thatched house|초가집,초가지붕,민속촌|茅葺き屋根,藁葺き屋根
+korean temple|한국 사찰,불국사,해인사|韓国のお寺,仏国寺
+jeju island|제주도,제주,제주 바다,서귀포|済州島,チェジュ島
+hallasan|한라산,백록담|漢拏山
+seongsan ilchulbong|성산일출봉,우도|城山日出峰
+jeju stone statue|돌하르방|トルハルバン
+haenyeo diver|해녀,제주 해녀|海女,済州の海女
+busan|부산|釜山,プサン
+haeundae beach|해운대,해운대 해수욕장|海雲台,ヘウンデ
+gwangan bridge|광안대교,광안리|広安大橋,広安里
+gamcheon culture village|감천문화마을|甘川文化村
+incheon|인천,송도,송도국제도시|仁川,松島
+daegu|대구|大邱,テグ
+daejeon|대전|大田,テジョン
+gwangju korea|광주,무등산|光州
+ulsan|울산|蔚山
+pohang|포항,호미곶|浦項
+sejong city korea|세종시,세종특별자치시,정부세종청사|世宗市
+suwon hwaseong|수원,수원화성,수원 화성행궁|水原,水原華城
+gyeonggi korea|경기도,판교,분당,용인|京畿道
+gangwon mountains|강원도,평창,대관령|江原道,平昌
+gangneung beach|강릉,동해,동해안,정동진|江陵,東海岸
+sokcho|속초,속초 바다|束草
+seoraksan|설악산,울산바위|雪岳山
+jirisan mountain|지리산|智異山
+korean mountain|오대산,덕유산,내장산|韓国の山
+baekdu mountain|백두산,백두산 천지|白頭山
+bukhansan|북한산|北漢山
+seoul mountain|인왕산,관악산,도봉산|仁王山,冠岳山
+gyeongju|경주,첨성대,동궁과 월지|慶州,瞻星台
+yeosu sea|여수,여수 밤바다,남해,남해안|麗水,南海岸
+suncheon bay|순천만,순천,순천만 갈대밭|順天湾
+damyang bamboo|담양,죽녹원|潭陽
+andong hahoe village|안동,하회마을|安東,河回村
+gunsan korea|군산|群山
+mokpo|목포|木浦
+tongyeong|통영|統営
+geoje island|거제도,거제|巨済島
+dokdo island|독도|独島,竹島
+ulleungdo|울릉도|鬱陵島
+nami island|남이섬,춘천,가평|南怡島,春川
+tokyo|도쿄,동경|東京
+tokyo tower|도쿄타워|東京タワー
+tokyo skytree|스카이트리,도쿄 스카이트리|スカイツリー,東京スカイツリー
+shibuya crossing|시부야,시부야 스크램블|渋谷,スクランブル交差点
+shinjuku|신주쿠,가부키초|新宿,歌舞伎町
+harajuku|하라주쿠|原宿,表参道
+ginza|긴자|銀座
+marunouchi tokyo|마루노우치|丸の内
+akihabara|아키하바라|秋葉原
+asakusa sensoji|아사쿠사,센소지|浅草,浅草寺,雷門
+tokyo station|도쿄역|東京駅
+odaiba|오다이바|お台場,レインボーブリッジ
+yokohama|요코하마|横浜,みなとみらい
+kamakura|가마쿠라,에노시마|鎌倉,江ノ島
+hakone|하코네|箱根
+mount fuji|후지산|富士山
+kyoto|교토,교토 거리|京都
+fushimi inari|후시미 이나리,여우 신사|伏見稲荷大社,千本鳥居
+kinkakuji|금각사|金閣寺
+kiyomizudera|청수사,기요미즈데라|清水寺
+gion kyoto|기온거리,게이샤|祇園,舞妓
+arashiyama bamboo|아라시야마|嵐山
+osaka|오사카|大阪
+dotonbori osaka|도톤보리,난바|道頓堀,難波
+osaka castle|오사카성|大阪城
+nara deer|나라 사슴공원,나라현|奈良,奈良公園
+kobe|고베|神戸
+himeji castle|히메지성|姫路城
+nagoya|나고야|名古屋,名古屋城
+hiroshima|히로시마,원폭 돔|広島,原爆ドーム
+miyajima|미야지마,이쓰쿠시마 신사|宮島,厳島神社
+kanazawa|가나자와|金沢,兼六園
+shirakawago|시라카와고|白川郷,合掌造り
+fukuoka|후쿠오카,규슈|福岡,博多,九州
+nagasaki|나가사키|長崎
+beppu onsen|벳푸,유후인|別府,由布院
+kumamoto castle|구마모토,구마모토성|熊本,熊本城
+hokkaido|홋카이도,북해도,비에이|北海道,美瑛,富良野
+sapporo|삿포로|札幌
+otaru canal|오타루|小樽,小樽運河
+hakodate|하코다테|函館
+sendai japan|센다이,도호쿠|仙台,東北地方
+nikko japan|닛코|日光東照宮
+okinawa|오키나와|沖縄,石垣島
+japanese garden|일본 정원,일본식 정원|日本庭園,枯山水
+japanese house|일본 가옥,일본 전통 가옥|日本家屋,古民家
+shinkansen|신칸센|新幹線
+travel|여행,관광,여행하다,유람|旅行,旅,観光
+traveler|여행자,여행객,여행하는,나그네|旅人,旅行者
+tourists|관광객,단체 관광,외국인 관광객|観光客,団体旅行,外国人観光客
+tourist attraction|관광지,관광명소,명소,여행지|観光地,観光名所,名所
+backpacker|배낭여행,배낭여행객,배낭 멘|バックパッカー,バックパック旅行
+solo travel|혼자 여행,나 홀로 여행,혼행|一人旅,ひとり旅
+family trip|가족 여행,가족 나들이|家族旅行
+couple travel|커플 여행,신혼여행,허니문|カップル旅行,新婚旅行,ハネムーン
+friends travel|우정 여행,친구 여행,단체 여행|友達と旅行,女子旅
+overseas travel|해외여행,외국 여행|海外旅行
+road trip|자동차 여행,로드 트립,드라이브|ドライブ,ドライブ旅行,ロードトリップ
+train travel|기차 여행,내일로|鉄道の旅,電車の旅
+travel planning|여행 계획,여행 준비,여행 일정|旅行計画,旅の準備
+travel map|지도,여행 지도,지도를 보다|地図,マップ
+compass|나침반,방위|羅針盤,コンパス,方位磁石
+suitcase|캐리어,여행 가방,짐 싸기,여행 짐|スーツケース,旅行カバン,荷造り
+passport|여권,비자,출입국|パスポート,旅券,ビザ
+boarding pass|탑승권,항공권,비행기표|搭乗券,航空券
+airplane window|비행기 창문,비행기 창밖|飛行機の窓
+duty free shop|면세점|免税店
+souvenir|기념품,여행 기념품|お土産,土産物
+travel photography|여행 사진,관광 사진|旅行写真,旅の写真
+tour guide|여행 가이드,관광 가이드,문화해설사|ツアーガイド,観光ガイド
+sightseeing bus|관광버스,시티투어|観光バス,はとバス
+cruise ship|크루즈,유람선,크루즈 여행|クルーズ船,客船,クルーズ
+yacht|요트,돛단배|ヨット,帆船
+cable car|케이블카,곤돌라|ロープウェイ,ケーブルカー,ゴンドラ
+hot air balloon|열기구|熱気球,気球
+vacation|휴가,휴가철,연휴,휴양|休暇,バケーション,連休
+relaxing|힐링,힐링 여행,쉬는,휴식 여행|癒し,癒しの旅,のんびり
+workation|워케이션|ワーケーション
+resort|리조트,풀빌라|リゾート
+infinity pool|인피니티 풀,호텔 수영장|インフィニティプール
+sunbathing|선탠,일광욕,선베드|日光浴,日焼け
+beach umbrella|파라솔,비치파라솔|パラソル,ビーチパラソル
+surfing|서핑,서퍼,파도타기|サーフィン,サーファー
+scuba diving|스쿠버 다이빙,다이빙|スキューバダイビング,ダイビング
+snorkeling|스노클링|シュノーケリング
+kayaking|카약,카누,래프팅|カヤック,カヌー,ラフティング
+skiing|스키,스키장,스키 타는|スキー,スキー場,ゲレンデ
+snowboarding|스노보드|スノーボード,スノボ
+sledding|눈썰매,썰매|そり,そり遊び
+hotel|호텔,숙소,숙박|ホテル,宿泊,宿
+hotel room|호텔 객실,객실,스위트룸|客室,ホテルの部屋
+hotel lobby|호텔 로비,로비|ホテルのロビー,ロビー
+hotel reception|호텔 프런트,체크인,호텔리어|フロント,チェックイン,ホテルマン
+guesthouse|게스트하우스,민박,펜션,에어비앤비|ゲストハウス,民宿,ペンション,民泊
+hostel|호스텔,유스호스텔|ホステル
+ryokan|료칸,일본 여관|旅館,温泉旅館
+capsule hotel|캡슐호텔|カプセルホテル
+hot spring|온천,노천탕,온천욕|温泉,露天風呂,秘湯
+sauna|사우나,찜질방|サウナ
+camping|캠핑,야영,캠핑하다,캠핑하는|キャンプ,野営
+campsite|캠핑장,야영장|キャンプ場
+tent|텐트,천막|テント
+campfire|모닥불,캠프파이어,불멍,장작불|焚き火,キャンプファイヤー,たき火
+glamping|글램핑|グランピング
+camper van|캠핑카,차박,카라반|キャンピングカー,車中泊
+camping chair|캠핑 의자,캠핑용품|キャンプ用品,アウトドアチェア
+camping cooking|캠핑 요리,캠핑 음식|キャンプ飯,キャンプ料理
+barbecue|바비큐,바베큐|バーベキュー,BBQ
+lantern|랜턴,손전등|ランタン,懐中電灯
+sleeping bag|침낭|寝袋,シュラフ
+hammock|해먹|ハンモック
+outdoor activity|야외 활동,아웃도어,레저|アウトドア,野外活動,レジャー
+fishing|낚시,낚시하는,낚시꾼,낚시하다|釣り,魚釣り,釣り人
+walking nature|자연 속 산책,숲 산책,산림욕,삼림욕|森林浴,森の散歩
+exploration|탐험,탐험가,탐험하다,모험,모험가|探検,冒険,探検家
+national park|국립공원,자연공원|国立公園,自然公園
+fireworks|불꽃놀이,불꽃 축제,폭죽|花火,花火大会
+festival|축제,지역 축제,페스티벌|お祭り,祭り,フェスティバル
+parade|퍼레이드,행진|パレード,行進
+sky lantern|풍등,소원등|スカイランタン,天灯
+paper lanterns|연등,등불 축제,연등회,청사초롱|提灯,ちょうちん,灯籠
+floating|떠다니는,떠 있는,둥둥 뜬|浮かぶ,漂う
+falling leaves|떨어지는 낙엽,떨어지는 잎,잎이 지다|舞い落ちる葉,落葉
+wild|거친,거친 자연,험난한,험준한|険しい,荒々しい
+peaceful nature|평화로운 풍경,고요한,고요한 자연,한적한|静かな自然,のどかな,静寂
+majestic mountain|웅장한,웅장한 산,장엄한|雄大な,壮大な,荘厳な
+vast landscape|드넓은,광활한,끝없이 펼쳐진|広大な,広々とした,果てしない
+exotic|이국적인,이국적인 풍경|異国情緒,エキゾチック
+high|높은,높은 곳,드높은|高い,高い所
+deep|깊은,깊은 물|深い
+sparkling water|반짝이는 물결,윤슬|きらめく水面,さざ波

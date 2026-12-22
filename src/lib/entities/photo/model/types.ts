@@ -17,8 +17,6 @@ export type PhotoSource =
 /** 사진인지 그린 그림인지, 바탕에 까는 텍스처인지. */
 export type PhotoKind = "photo" | "illustration" | "texture";
 
-export type PhotoOrientation = "any" | "landscape" | "portrait";
-
 /** 찾은 사진 하나. 큰 파일은 `/api/photos/<source>/<id>`에서 받는다. */
 export interface Photo {
   source: PhotoSource;
@@ -44,7 +42,8 @@ export interface Photo {
 export interface PhotoSearch {
   query: string;
   kind: PhotoKind;
-  orientation: PhotoOrientation;
+  /** 이 제공처에서만 찾는다. null이면 모든 제공처다. */
+  source: PhotoSource | null;
   /** 사용자 언어. 제공처가 검색어를 이 언어로 읽는다. */
   language: string;
   page: number;
@@ -56,4 +55,6 @@ export interface PhotoPage {
   next: number | null;
   /** 이 쪽에 답한 제공처. */
   sources: PhotoSource[];
+  /** 이 갈래에서 고를 수 있는 제공처. */
+  offered: PhotoSource[];
 }

@@ -1,4 +1,4 @@
-import type { Photo, PhotoKind, PhotoOrientation, PhotoSource } from "../model/types.js";
+import type { Photo, PhotoKind, PhotoSource } from "../model/types.js";
 
 /** 사진을 찾고 받는 Worker 주소. 화면과 같은 곳에 있다. */
 export const photosUrl = "/api/photos";
@@ -23,11 +23,6 @@ export const photoKinds = [
   "illustration",
   "texture",
 ] as const satisfies readonly PhotoKind[];
-export const photoOrientations = [
-  "any",
-  "landscape",
-  "portrait",
-] as const satisfies readonly PhotoOrientation[];
 
 /** 검색어 글자 수 한도. Pixabay의 한도다. */
 export const photoQueryMax = 100;

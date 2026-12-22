@@ -135,7 +135,7 @@ describe("GET /api/photos", () => {
       height: 2250,
     });
     const pixabay = asked(fake, "pixabay.com").searchParams;
-    expect([pixabay.get("q"), pixabay.get("lang")]).toEqual(["벚꽃 길", "ko"]);
+    expect([pixabay.get("q"), pixabay.get("lang")]).toEqual(["cherry blossom road", "en"]);
     expect(pixabay.get("safesearch")).toBe("true");
     expect(asked(fake, "api.pexels.com").searchParams.get("locale")).toBe("ko-KR");
     // 영어로 찾는 곳에는 옮긴 말을 보낸다.
@@ -276,7 +276,7 @@ describe("GET /api/photos", () => {
     expect((await get("?q=b")).headers.get("Cache-Control")).toBe("no-store");
   });
 
-  it("방향이 다르거나 저작권이 있는 것은 뺀다", async () => {
+  it("저작권이 있는 것은 뺀다", async () => {
     const kept = structuredClone(free);
     kept.imageinfo[0].extmetadata.LicenseShortName.value = "CC BY-SA 4.0";
     upstream((url) =>
@@ -284,16 +284,36 @@ describe("GET /api/photos", () => {
         ? Response.json({ query: { pages: [kept, { ...free, pageid: 78 }] } })
         : everyone(url),
     );
-    const wide = (await (await get("?orientation=landscape")).json()) as PhotoPage;
-    expect(wide.items.map((item) => item.id)).toEqual(["195893", "78"]);
+    const wide = (await (await get("?")).json()) as PhotoPage;
+    expect(wide.items.map((item) => item.id)).toEqual(["195893", "2014422", "78"]);
+  });
+
+  it("고른 제공처에만 묻고, 고를 수 있는 제공처를 알려 준다", async () => {
+    const fake = upstream(everyone);
+    const answer = (await (await get("?source=pixabay&q=a")).json()) as PhotoPage;
+    expect(fake.mock.calls.every(([url]) => new URL(String(url)).hostname === "pixabay.com")).toBe(
+      true,
+    );
+    expect(answer.sources).toEqual(["pixabay"]);
+    expect(answer.offered).toContain("pixabay");
+    expect(answer.offered).toContain("wikimedia");
+    expect(answer.offered).not.toContain("ambientcg");
+  });
+
+  it("화면이 옮겨 준 영어를 쓰고, 쉼표는 띄어쓰기로 읽는다", async () => {
+    const fake = upstream(everyone);
+    await get(`?q=${encodeURIComponent("지친, 회사원")}&en=tired+office+worker`);
+    expect(asked(fake, "pixabay.com").searchParams.get("q")).toBe("tired office worker");
+    expect(asked(fake, "commons.wikimedia.org").searchParams.get("gsrsearch")).toContain(
+      "tired office worker",
+    );
   });
 
   it("틀린 조건은 기본값으로 읽는다", async () => {
     const fake = upstream(everyone);
-    await get("?kind=x&orientation=y&page=-3&lang=!");
+    await get("?kind=x&source=y&page=-3&lang=!");
     const params = asked(fake, "pixabay.com").searchParams;
     expect(params.get("image_type")).toBe("photo");
-    expect(params.get("orientation")).toBe("all");
     expect(params.get("page")).toBe("1");
     expect(params.get("lang")).toBe("en");
   });

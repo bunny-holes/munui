@@ -18,6 +18,7 @@ const pageOf = (ids: number[], next: number | null = null): PhotoPage => ({
   items: ids.map(photo),
   next,
   sources: ["pixabay"],
+  offered: ["unsplash", "pixabay"],
 });
 
 describe("PhotoFinder", () => {
@@ -60,6 +61,16 @@ describe("PhotoFinder", () => {
     finder.setKind("illustration");
     await vi.waitFor(() => expect(finder.items?.[0].id).toBe("2"));
     expect(finder.selected).toBeNull();
+  });
+
+  it("갈래를 바꾸면 제공처를 전체로 되돌린다", async () => {
+    const search = vi
+      .fn<(search: PhotoSearch) => Promise<PhotoPage>>()
+      .mockResolvedValue(pageOf([1]));
+    const finder = new PhotoFinder(search);
+    finder.setSource("pixabay");
+    finder.setKind("texture");
+    expect(search.mock.calls.map(([asked]) => asked.source)).toEqual(["pixabay", null]);
   });
 
   it("실패하면 까닭을 남기고 다시 받을 수 있다", async () => {

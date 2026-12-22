@@ -1,16 +1,14 @@
-<!-- @component 사진 탭: 검색, 사진·그림과 방향 거르기, 사진 격자, 고른 사진의 미리보기와 작가·출처, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 끝에 닿기 전에 다음 쪽을 저절로 받는다. 출처는 제공처의 조건이라 늘 글로 보인다. -->
+<!-- @component 사진 탭: 검색, 갈래와 제공처 고르기, 사진 격자, 고른 사진의 미리보기와 작가·출처, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 끝에 닿기 전에 다음 쪽을 저절로 받는다. 출처는 제공처의 조건이라 늘 글로 보인다. -->
 <script lang="ts">
   import {
     photoKey,
     photoKinds,
-    photoOrientations,
     photoQueryMax,
     photoScale,
     photoScales,
     photoSourceInfo,
     type Photo,
     type PhotoKind,
-    type PhotoOrientation,
     type PhotoSource,
   } from "#lib/entities/photo/index.js";
   import type { ChoiceOption } from "#lib/entities/icon-set/index.js";
@@ -21,7 +19,10 @@
   type Props = {
     query: string;
     kind: PhotoKind;
-    orientation: PhotoOrientation;
+    /** 고른 제공처. null이면 전체다. */
+    source: PhotoSource | null;
+    /** 고를 수 있는 제공처. */
+    offered: PhotoSource[];
     /** 지금 결과를 준 제공처. */
     sources: PhotoSource[];
     /** 첫 답이 오기 전에는 null. */
@@ -40,7 +41,7 @@
     copied: boolean;
     onQuery: (query: string) => void;
     onKind: (kind: PhotoKind) => void;
-    onOrientation: (orientation: PhotoOrientation) => void;
+    onSource: (source: PhotoSource | null) => void;
     onSelect: (key: string | null) => void;
     /** 두 번 누르거나 Enter를 누른 사진. */
     onPick: (photo: Photo) => void;
@@ -54,7 +55,8 @@
   let {
     query,
     kind,
-    orientation,
+    source,
+    offered,
     sources,
     items,
     busy,
@@ -67,7 +69,7 @@
     copied,
     onQuery,
     onKind,
-    onOrientation,
+    onSource,
     onSelect,
     onPick,
     onMore,
@@ -81,11 +83,6 @@
     photo: "photo",
     illustration: "drawing",
     texture: "texture",
-  };
-  const orientationGlyphs: Record<PhotoOrientation, GlyphName> = {
-    any: "grid",
-    landscape: "landscape",
-    portrait: "portrait",
   };
 
   /** 입력이 멈추면 한 번 찾는다. 찾을 때마다 제공처에 요청이 가서 아이콘보다 오래 기다린다. Enter는 바로 찾는다. */
@@ -230,21 +227,22 @@
           )}
         {/each}
       </div>
-      <div
-        role="radiogroup"
-        aria-label={t("photo.orientation")}
-        class={["flex flex-3 border-s border-line-division"]}
+      <select
+        aria-label={t("photo.source")}
+        title={t("photo.source")}
+        class={[
+          "min-w-0 flex-4 pick cursor-pointer border-s border-line-division bg-surface-50-950 text-sm text-ellipsis",
+          focus,
+        ]}
+        value={source ?? ""}
+        onchange={(event) =>
+          onSource(offered.find((id) => id === event.currentTarget.value) ?? null)}
       >
-        {#each photoOrientations as value (value)}
-          {@render choice(
-            "photo-orientation",
-            t(`photo.orientation.${value}`),
-            orientationGlyphs[value],
-            orientation === value,
-            () => onOrientation(value),
-          )}
+        <option value="">{t("photo.source.all")}</option>
+        {#each offered as id (id)}
+          <option value={id}>{photoSourceInfo[id].name}</option>
         {/each}
-      </div>
+      </select>
     </div>
   </header>
 
@@ -425,13 +423,13 @@
       {/if}
       {#if sources.length > 0}
         <p class={["border-t border-line-division px-3 py-2 text-xs text-surface-700-300"]}>
-          {credit[0]}{#each sources as source, index (source)}{index > 0 ? ", " : ""}<a
-              href={photoSourceInfo[source].url}
+          {credit[0]}{#each sources as from, index (from)}{index > 0 ? ", " : ""}<a
+              href={photoSourceInfo[from].url}
               target="_blank"
               rel="noopener noreferrer"
               class={["underline"]}
             >
-              {photoSourceInfo[source].name}
+              {photoSourceInfo[from].name}
             </a>{/each}{credit[1]}
           <!-- Openverse의 이용 조건이 밝히라는 말이다. -->
           {#if sources.includes("openverse")}<span class={["block"]}>

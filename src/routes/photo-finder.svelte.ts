@@ -3,7 +3,6 @@ import {
   searchPhotos,
   type Photo,
   type PhotoKind,
-  type PhotoOrientation,
   type PhotoSource,
 } from "#lib/entities/photo/index.js";
 import { locale, tError } from "#lib/shared/i18n/index.js";
@@ -13,7 +12,10 @@ export class PhotoFinder {
   readonly #search: typeof searchPhotos;
   query = $state("");
   kind = $state<PhotoKind>("photo");
-  orientation = $state<PhotoOrientation>("any");
+  /** 고른 제공처. null이면 전체다. */
+  source = $state<PhotoSource | null>(null);
+  /** 지금 갈래에서 고를 수 있는 제공처. */
+  offered = $state<PhotoSource[]>([]);
   /** 지금 결과를 준 제공처. */
   sources = $state<PhotoSource[]>([]);
   /** 첫 답이 오기 전에는 null. */
@@ -49,11 +51,13 @@ export class PhotoFinder {
 
   setKind = (kind: PhotoKind): void => {
     this.kind = kind;
+    // 갈래마다 제공처가 달라, 없는 곳을 고른 채로 두지 않는다.
+    this.source = null;
     void this.load();
   };
 
-  setOrientation = (orientation: PhotoOrientation): void => {
-    this.orientation = orientation;
+  setSource = (source: PhotoSource | null): void => {
+    this.source = source;
     void this.load();
   };
 
@@ -69,7 +73,7 @@ export class PhotoFinder {
       const found = await this.#search({
         query: this.query,
         kind: this.kind,
-        orientation: this.orientation,
+        source: this.source,
         language: locale.wanted,
         page,
       });
@@ -79,6 +83,7 @@ export class PhotoFinder {
       const seen = new Set(before.map(photoKey));
       this.items = [...before, ...found.items.filter((photo) => !seen.has(photoKey(photo)))];
       this.next = found.next;
+      this.offered = found.offered;
       this.sources = page > 1 ? [...new Set([...this.sources, ...found.sources])] : found.sources;
       if (!this.picked) this.selected = null;
     } catch (error) {

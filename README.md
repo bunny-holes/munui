@@ -342,6 +342,8 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 - `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. `photos.ts`는 스톡 사진을
   찾아 준다. 타입 검사는 `worker/tsconfig.json`이다.
 - `migrations/`: D1 표. 바꿀 때는 파일을 고치지 말고 다음 번호로 더한다.
+- `scripts/meaning.ts`와 `scripts/sources/meaning/`: 사진 검색어를 영어로 옮기는 뜻 표. 낱말을 더하거나 고칠 때는 갈래 파일이나
+  `00-fixed.txt`에 `영어|한국어,…|일본어,…` 한 줄을 적고 `vp run sets`를 돌린다. 읽는 쪽은 `src/lib/shared/meaning`이다.
 - `scripts/sets.ts`와 `scripts/sources/`: 세트 목록을 만드는 스크립트와 원본별 파서.
 
 #### 스톡 사진 제공처

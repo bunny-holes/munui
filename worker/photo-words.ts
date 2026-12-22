@@ -1,5 +1,7 @@
-// 한국어·일본어 검색어를 영어로 옮긴다. 자료실 대부분이 영어로만 찾기 때문이다. 발표에 자주 쓰는 낱말만 담은 작은 사전이라
-// 번역 서비스를 부르지 않는다. 낱말을 더하려면 `영어|한국어,…|일본어,…` 한 줄을 쓴다. 같은 낱말을 두 줄에 쓰지 않는다.
+// Worker가 가진 작은 사전. 검색어는 화면이 뜻 표(src/lib/shared/meaning)로 영어로 옮겨 보내고, 이것은 표를 받지 못했을
+// 때와, 한국어로만 찾는 한국관광공사에 다른 언어의 검색어를 옮겨 줄 때 쓴다. 한 줄은 `영어|한국어,…|일본어,…`다.
+import { meaningOf, rowsOf } from "../src/lib/shared/meaning/lib/meaning.util.js";
+
 const table = `
 business|비즈니스,사업,경영|ビジネス,経営
 meeting|회의,미팅,회의실,회의하기|会議,打ち合わせ,ミーティング,会議室
@@ -392,60 +394,14 @@ modern|현대,현대적|現代
 minimal|미니멀,심플|ミニマル,シンプル
 `;
 
-export const words = new Map(
-  table
-    .trim()
-    .split("\n")
-    .flatMap((line) => {
-      const [english, ...others] = line.split("|");
-      return others.flatMap((list) => list.split(",").map((word) => [word, english] as const));
-    }),
+/** 사전의 줄마다 [영어, 낱말들]. */
+const rows = rowsOf(table);
+export const words = meaningOf(
+  rows.flatMap(({ english, local }) => local.map((list) => [english, list] as const)),
 );
 
 /** 영어 낱말마다 첫 한국어. */
-const koreanOf = new Map(
-  [...words]
-    .filter(([word]) => /\p{Script=Hangul}/u.test(word))
-    .reverse()
-    .map(([word, english]) => [english, word]),
-);
-
-const longest = Math.max(...[...words.keys()].map((word) => word.length));
-/** 낱말 뒤에 붙는 말. 한 글자 낱말("산에서")은 이것을 떼어야 찾는다. */
-const ending =
-  /(에서|으로|하는|에게|까지|부터|의|을|를|이|가|은|는|와|과|에|로|도|の|を|が|は|に|で|と)$/;
-
-/** 붙여 쓴 말에서 아는 낱말을 앞에서부터 긴 것으로 찾는다. 한글 한 글자는 다른 낱말의 조각이기 쉬워 뺀다. */
-function inside(text: string): string[] {
-  const found: string[] = [];
-  for (let at = 0; at < text.length;) {
-    let size = Math.min(longest, text.length - at);
-    while (size > 0 && !words.has(text.slice(at, at + size))) size--;
-    if (size > 1 || (size === 1 && /\p{Script=Han}/u.test(text[at])))
-      found.push(words.get(text.slice(at, at + size))!);
-    at += Math.max(size, 1);
-  }
-  return found;
-}
-
-/** 영어 검색어. 로마자로 쓴 말은 그대로 두고, 아는 낱말이 하나도 없으면 null이다. */
-export function toEnglish(q: string): string | null {
-  const latin = /^[\p{Script=Latin}\p{Script=Common}]*$/u;
-  if (latin.test(q)) return q;
-  const whole = words.get(q);
-  if (whole) return whole;
-  const found = q.split(" ").flatMap((word) => {
-    if (latin.test(word)) return word;
-    const known = words.get(word) ?? words.get(word.replace(ending, ""));
-    return known ? [known] : inside(word);
-  });
-  const english = [...new Set(found)].join(" ");
-  // "동양인 여성"은 "asian woman"이다. 사람을 이르는 말이 겹치면 찾는 것이 줄어든다.
-  const named = /\b(man|woman|child|baby|student|worker|teacher|doctor|nurse|family)\b/.test(
-    english,
-  );
-  return (named ? english.replace(/ people\b/, "") : english) || null;
-}
+const koreanOf = new Map(rows.map(({ english, local }) => [english, local[0][0]]));
 
 /** 어느 나라 사람인지를 찾는 말. 한국어로 물으면 Pixabay가 "동양인"에 등불을 준다. */
 export const asksOrigin = (q: string): boolean =>
@@ -453,9 +409,8 @@ export const asksOrigin = (q: string): boolean =>
     q,
   );
 
-/** 한국어 검색어. 한글이 있으면 그대로 두고, 아니면 사전에 통째로 있는 말만 옮긴다. */
-export function toKorean(q: string): string | null {
+/** 한국어 검색어. 한글이 있으면 그대로 두고, 아니면 영어로 옮긴 말이 사전에 통째로 있을 때만 옮긴다. */
+export function toKorean(q: string, english: string | null): string | null {
   if (!q || /\p{Script=Hangul}/u.test(q)) return q;
-  const english = toEnglish(q);
   return (english && koreanOf.get(english)) ?? null;
 }
