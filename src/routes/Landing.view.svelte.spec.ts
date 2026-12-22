@@ -241,12 +241,12 @@ describe("Landing.view", () => {
           data: { type: "munui:photo", src, scale: 50 },
         }),
       );
-    photo(`${location.origin}/sample-photo.jpg`);
+    photo(`${location.origin}/sample-photo.webp`);
     photo("javascript:alert(1)");
     await expect.poll(() => container.querySelectorAll("#try img").length).toBe(2);
     await expect
       .element(container.querySelector<HTMLElement>("#try img")!)
-      .toHaveAttribute("src", `${location.origin}/sample-photo.jpg`);
+      .toHaveAttribute("src", `${location.origin}/sample-photo.webp`);
     await page.getByRole("button", { name: "비우기" }).click();
     await expect.poll(() => container.querySelectorAll("#try img").length).toBe(0);
   });

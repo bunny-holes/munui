@@ -53,6 +53,8 @@ export interface PhotoPage {
   items: Photo[];
   /** 다음 쪽 번호. 끝이면 null. */
   next: number | null;
+  /** 답한 제공처의 요청 한도가 모두 넉넉해, 뒤쪽을 멀리 앞서 받아도 되는지. */
+  roomy: boolean;
   /** 이 쪽에 답한 제공처. */
   sources: PhotoSource[];
   /** 이 갈래에서 고를 수 있는 제공처. */

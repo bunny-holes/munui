@@ -61,7 +61,7 @@
   <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6"]}>
     <div class={["slide"]}>
       <img
-        src="/sample-photo.jpg"
+        src="/sample-photo.webp"
         alt=""
         width="720"
         height="800"

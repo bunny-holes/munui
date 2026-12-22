@@ -164,6 +164,7 @@ export async function findPhotos(
   return {
     items: await Promise.all(items.map((photo) => relay(photo, env.PIXABAY_KEY))),
     next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
+    roomy: found.every((answer) => answer.roomy !== false),
     sources: found.filter((answer) => answer.items.length > 0).map((answer) => answer.source),
     offered: able.flatMap(({ source }) =>
       // 자주 막히는 곳은 이번에 찾은 것이 있을 때만 고르게 한다.

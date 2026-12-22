@@ -32,6 +32,8 @@ export class PhotoFinder {
   /** 첫 답이 오기 전에는 null. */
   items = $state.raw<Photo[] | null>(null);
   next = $state<number | null>(null);
+  /** 뒤쪽을 멀리 앞서 받아도 되는지. */
+  roomy = $state(true);
   busy = $state(false);
   /** 첫 쪽부터 다시 받는 중. 다음 쪽을 미리 받는 동안에는 화면을 흐리지 않는다. */
   renewing = $state(false);
@@ -146,6 +148,7 @@ export class PhotoFinder {
       const seen = new Set(before.map(photoKey));
       this.items = [...before, ...found.items.filter((photo) => !seen.has(photoKey(photo)))];
       this.next = found.next;
+      this.roomy = found.roomy;
       this.offered = found.offered;
       if (!this.picked) this.selected = null;
     } catch (error) {

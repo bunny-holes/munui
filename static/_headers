@@ -11,27 +11,9 @@
 /*.ps1
   Content-Type: text/plain; charset=utf-8
 
-# Cloudflare가 페이지에 방문 분석 스크립트를 끼워 넣지 않게 한다(no-transform). 개인정보 안내에 분석 도구를 쓰지 않는다고 적었다.
-/
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+# 이름을 바꾸지 않고 두는 그림. 하루는 다시 묻지 않는다.
+/connect/*.png
+  Cache-Control: public, max-age=86400
 
-/connect
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/install
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/license
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/pane
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/privacy
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/suggestions
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-
-/support
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
+/sample-photo.webp
+  Cache-Control: public, max-age=86400

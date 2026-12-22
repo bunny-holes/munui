@@ -409,7 +409,7 @@
             </span>
           {:else if index === 2}
             <img
-              src="/sample-photo.jpg"
+              src="/sample-photo.webp"
               alt=""
               loading="lazy"
               class={["h-24 w-40 object-cover object-top"]}

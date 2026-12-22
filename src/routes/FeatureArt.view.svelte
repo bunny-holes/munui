@@ -52,7 +52,7 @@
   {:else if name === "photos"}
     <div class={["grid h-28 w-52 grid-cols-3 grid-rows-2 gap-1"]}>
       <img
-        src="/sample-photo.jpg"
+        src="/sample-photo.webp"
         alt=""
         loading="lazy"
         class={["col-span-2 row-span-2 size-full object-cover"]}
@@ -94,7 +94,7 @@
         <span class={["relative block h-12 w-20 bg-[#93b4e8]"]}>
           {#if filled}
             <img
-              src="/sample-photo.jpg"
+              src="/sample-photo.webp"
               alt=""
               loading="lazy"
               class={["absolute inset-0 size-full object-cover"]}

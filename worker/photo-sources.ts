@@ -12,6 +12,7 @@ import {
 } from "./photo-archives.js";
 import { asksOrigin } from "./photo-words.js";
 import {
+  answerOf,
   json,
   jsonOrNull,
   nothing,
@@ -121,10 +122,9 @@ const unsplash: Source = {
       per_page: pageSize,
       ...(q && { query: english ?? q, content_filter: "high" }),
     });
-    const answer = await json<UnsplashPhoto[] | { total_pages: number; results: UnsplashPhoto[] }>(
-      url,
-      unsplashHeaders(key),
-    );
+    const { data: answer, headers } = await answerOf<
+      UnsplashPhoto[] | { total_pages: number; results: UnsplashPhoto[] }
+    >(url, unsplashHeaders(key));
     const photos = Array.isArray(answer) ? answer : answer.results;
     const more = Array.isArray(answer) ? photos.length === pageSize : page < answer.total_pages;
     return {
@@ -141,6 +141,8 @@ const unsplash: Source = {
         height: photo.height,
       })),
       next: more ? page + 1 : null,
+      // 심사 전에는 한 시간에 50번, 심사를 마치면 1,000번이다.
+      roomy: Number(headers.get("X-Ratelimit-Limit")) >= 1000,
     };
   },
   // 받은 횟수를 세는 곳에 알리면 원본의 주소를 답한다. 사진 정보를 따로 묻지 않아 한 장에 한 번만 쓴다.

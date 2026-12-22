@@ -28,6 +28,8 @@
     items: Photo[] | null;
     /** 첫 쪽부터 다시 받는 중. 뒤에 붙일 쪽을 받는 동안은 아니다. */
     busy: boolean;
+    /** 뒤쪽을 멀리 앞서 받아도 되는지. 제공처의 요청 한도가 적으면 아니다. */
+    roomy?: boolean;
     /** 찾지 못한 까닭. */
     failure: string | null;
     selected: Photo | null;
@@ -74,6 +76,7 @@
     offered,
     items,
     busy,
+    roomy = true,
     failure,
     selected,
     scale,
@@ -132,11 +135,11 @@
     }
   }
 
-  /** Unsplash만 고르면 한 쪽이 서른 장이고 모두가 함께 쓰는 요청 수가 적어, 덜 앞서 받는다. */
+  /** Unsplash만 고르면 한 쪽이 서른 장이다. 모두가 함께 쓰는 요청 한도가 적은 동안에는 덜 앞서 받는다. */
   const ahead = new ScrollAhead(() => ({
     count: items?.length ?? 0,
     more: onMore,
-    screens: source === "unsplash" ? 3 : aheadScreens,
+    screens: source === "unsplash" && !roomy ? 3 : aheadScreens,
   }));
 
   /** Tab이 서는 칸 하나: 고른 사진, 없으면 첫 사진. 화살표로 옮긴다. */

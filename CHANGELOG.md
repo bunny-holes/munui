@@ -8,10 +8,12 @@
 
 - 사진에서 "회의"를 찾으면 국회의사당이 나오던 것처럼, 다른 낱말 가운데 든 글자를 맞는 것으로 보지 않는다.
 - 전체 세트 검색이 세트 하나에서 찾을 때보다 적게 찾던 것을 고친다. 찾기 목록에 검색어를 네 개만 싣던 것을 모두 싣는다.
-- 페이지에 `no-transform`을 달아 Cloudflare가 방문 분석 스크립트를 끼워 넣지 않게 한다. 개인정보처리방침에 적은 대로다.
+- Cloudflare가 방문 분석 스크립트를 끼워 넣지 않게 한다. 개인정보처리방침에 적은 대로다. 페이지의 압축을 막던 `no-transform` 대신 Cloudflare의
+  Configuration Rule(`munui: no RUM`)로 끈다.
 
 ### Changed
 
+- Unsplash가 알려 주는 요청 한도를 읽어, 한도가 1,000번이 되면 Unsplash 사진도 열 화면 앞까지 미리 받는다.
 - AI 앱 연결 안내(`/connect`)를 Codex(데스크톱, CLI), Claude(데스크톱, CLI) 차례로 두고, 앱 창 그림과 실제로 만든 슬라이드로 설명한다. 소개 페이지의
   기능 칸에도 그림을 둔다.
 - 패키지를 모두 최신 판으로 올린다: TypeScript 7.1, Hono 5, Wrangler 4.176, SvelteKit 3.5, Node 26.15, pnpm 12.30. Svelte는 이미 최신(5.63.0)이다.

@@ -410,6 +410,21 @@ describe("R2에 두는 Unsplash 목록", () => {
     expect(fresh).toHaveBeenCalledTimes(1);
   });
 
+  it("답에 적힌 한도로 멀리 앞서 받아도 되는지 알린다", async () => {
+    for (const [limit, roomy] of [
+      ["50", false],
+      ["1000", true],
+    ] as const) {
+      upstream(() =>
+        Response.json(
+          { total_pages: 9, results: [picture] },
+          { headers: { "X-Ratelimit-Limit": limit } },
+        ),
+      );
+      expect((await setting().find("q=meeting")).page.roomy).toBe(roomy);
+    }
+  });
+
   it("찾은 것이 없는 답은 두지 않는다", async () => {
     const { kept, find } = setting();
     answering([]);

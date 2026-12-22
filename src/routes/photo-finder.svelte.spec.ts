@@ -17,6 +17,7 @@ const photo = (id: number): Photo => ({
 const pageOf = (ids: number[], next: number | null = null): PhotoPage => ({
   items: ids.map(photo),
   next,
+  roomy: true,
   sources: ["pixabay"],
   offered: ["unsplash", "pixabay"],
 });

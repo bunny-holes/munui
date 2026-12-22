@@ -20,7 +20,12 @@ export type Query = {
   lang: string;
   page: number;
 };
-export type Found = { items: Photo[]; next: number | null };
+export type Found = {
+  items: Photo[];
+  next: number | null;
+  /** 요청 한도가 넉넉해 멀리 앞서 받아도 되는지. 답으로 한도를 알려 주는 곳만 적는다. */
+  roomy?: boolean;
+};
 export const nothing: Found = { items: [], next: null };
 
 export interface Source {
@@ -56,7 +61,11 @@ export function withParams(address: string, params: Record<string, string | numb
   return url;
 }
 
-export async function json<T>(url: URL, headers: Record<string, string> = {}): Promise<T> {
+/** 제공처의 답과, 그 답의 머리글. */
+export async function answerOf<T>(
+  url: URL,
+  headers: Record<string, string> = {},
+): Promise<{ data: T; headers: Headers }> {
   const response = await fetch(url, {
     headers: { Accept: "application/json", "User-Agent": userAgent, ...headers },
     signal: AbortSignal.timeout(patience),
@@ -64,10 +73,14 @@ export async function json<T>(url: URL, headers: Record<string, string> = {}): P
     throw new SourceError(504, url.hostname);
   });
   if (!response.ok) throw new SourceError(response.status, url.hostname);
-  return response.json<T>().catch(() => {
+  const data = await response.json<T>().catch(() => {
     throw new SourceError(502, url.hostname);
   });
+  return { data, headers: response.headers };
 }
+
+export const json = async <T>(url: URL, headers?: Record<string, string>): Promise<T> =>
+  (await answerOf<T>(url, headers)).data;
 
 /** 없는 사진(404)이면 null. */
 export async function jsonOrNull<T>(url: URL, headers?: Record<string, string>): Promise<T | null> {

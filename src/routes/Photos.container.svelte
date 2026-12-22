@@ -146,6 +146,7 @@
   query={finder.query}
   kind={finder.kind}
   source={finder.source}
+  roomy={finder.roomy}
   offered={finder.offered}
   items={finder.shown}
   busy={finder.renewing}
