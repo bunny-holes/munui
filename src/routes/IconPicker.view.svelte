@@ -819,13 +819,14 @@
 </div>
 
 <dialog
+  closedby="any"
   bind:this={help}
   aria-labelledby="help-title"
   class={[
     "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
   ]}
   onclick={(event) => {
-    // 대화 상자 바깥을 누르면 닫는다.
+    // closedby를 모르는 Safari(Mac의 PowerPoint)에서도 바깥을 누르면 닫는다.
     if (event.target === help) help.close();
   }}
 >
@@ -911,6 +912,7 @@
 </dialog>
 
 <dialog
+  closedby="any"
   bind:this={historyBox}
   aria-labelledby="history-title"
   class={[
@@ -980,6 +982,7 @@
 </dialog>
 
 <dialog
+  closedby="any"
   bind:this={setsBox}
   aria-labelledby="sets-title"
   class={[
@@ -1023,6 +1026,7 @@
 </dialog>
 
 <dialog
+  closedby="any"
   bind:this={suggestBox}
   aria-labelledby="suggest-title"
   class={[

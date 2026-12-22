@@ -110,7 +110,7 @@
               maxlength={suggestionLimits.body}
               placeholder={t("suggestions.bodyPlaceholder")}
               class={[
-                "resize-y border-0 bg-transparent px-6 py-3 placeholder:text-surface-600-400 md:px-10",
+                "field-sizing-content max-h-96 min-h-40 resize-y border-0 bg-transparent px-6 py-3 placeholder:text-surface-600-400 md:px-10",
                 focusRing,
               ]}
               bind:value={body}></textarea>
@@ -174,7 +174,7 @@
               type="submit"
               disabled={sending}
               class={[
-                "h-11 shrink-0 rounded-lg bg-accent px-6 font-semibold text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
+                "btn h-11 shrink-0 preset-filled-primary-600-400 px-6 font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
               ]}
             >
               {sending ? t("suggest.sending") : t("suggest.send")}

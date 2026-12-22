@@ -1,4 +1,4 @@
-/* 먹: Skeleton Cerberus를 바탕으로 색을 먹의 농담으로 바꾸고 모서리를 각지게 한 테마. 색은 오류에만 쓴다. 작업창은 아래 끝의 선 위계와 강조색을 더 쓴다. */
+/* 먹: Skeleton Cerberus를 바탕으로 색을 먹의 농담으로 바꾸고 모서리를 각지게 한 테마. primary는 쪽빛(강조색)이고, 그 밖의 색은 상태에만 쓴다. 작업창은 아래 끝의 선 위계와 강조색을 더 쓴다. */
 [data-theme="meok"] {
   --spacing: 0.25rem; /* 0.22rem; | 0.25rem; | 0.28rem; */
   --text-scaling: 1; /* 1.067 */
@@ -79,17 +79,17 @@
   --color-brand-contrast-light: var(--color-primary-contrast-500);
   --color-brand-dark: var(--color-primary-500);
   --color-brand-contrast-dark: var(--color-primary-contrast-500);
-  --color-primary-50: oklch(0.985 0 0);
-  --color-primary-100: oklch(0.945 0 0);
-  --color-primary-200: oklch(0.86 0 0);
-  --color-primary-300: oklch(0.76 0 0);
-  --color-primary-400: oklch(0.64 0 0);
-  --color-primary-500: oklch(0.53 0 0);
-  --color-primary-600: oklch(0.45 0 0);
-  --color-primary-700: oklch(0.38 0 0);
-  --color-primary-800: oklch(0.3 0 0);
-  --color-primary-900: oklch(0.235 0 0);
-  --color-primary-950: oklch(0.175 0 0);
+  --color-primary-50: oklch(0.975 0.01 262);
+  --color-primary-100: oklch(0.945 0.025 262);
+  --color-primary-200: oklch(0.88 0.055 262);
+  --color-primary-300: oklch(0.81 0.09 262);
+  --color-primary-400: oklch(0.74 0.12 262);
+  --color-primary-500: oklch(0.6 0.16 262);
+  --color-primary-600: oklch(0.48 0.17 262);
+  --color-primary-700: oklch(0.42 0.15 262);
+  --color-primary-800: oklch(0.36 0.12 262);
+  --color-primary-900: oklch(0.3 0.09 262);
+  --color-primary-950: oklch(0.24 0.06 262);
   --color-primary-contrast-dark: var(--color-primary-950);
   --color-primary-contrast-light: var(--color-primary-50);
   --color-primary-contrast-50: var(--color-primary-contrast-dark);
@@ -265,7 +265,7 @@
   --line-hair: light-dark(oklch(0.925 0 0), oklch(0.27 0 0));
   --plane: light-dark(oklch(0.968 0 0), oklch(0.205 0 0));
   --on-tone: light-dark(var(--color-surface-50), var(--color-surface-950));
-  --accent: light-dark(oklch(0.48 0.17 262), oklch(0.74 0.12 262));
+  --accent: light-dark(var(--color-primary-600), var(--color-primary-400));
   --accent-mid: light-dark(oklch(0.42 0.08 258), oklch(0.82 0.06 258));
   --accent-hover: light-dark(oklch(0.93 0.035 258), oklch(0.3 0.045 258));
   --accent-low: light-dark(oklch(0.965 0.015 258), oklch(0.24 0.025 258));

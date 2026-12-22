@@ -1,8 +1,41 @@
 /* 웹 페이지(소개, 연결 안내, 건의, 문서)만 쓰는 글꼴과 모서리 표식. 작업창은 PowerPoint와 같은 시스템 글꼴을 쓴다. */
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
+/* Skeleton의 단추(btn)와 카드(card)는 웹 페이지에서만 모서리를 둥글린다. 작업창은 각진 칸을 붙여 쓴다. */
 .web {
+  --radius-base: 0.5rem;
+  --radius-container: 0.75rem;
   overflow-x: clip;
+}
+
+/* 자주 묻는 것: 답이 스르르 펼쳐진다. 지원하지 않는 브라우저에서는 바로 펼쳐진다. */
+@media (prefers-reduced-motion: no-preference) {
+  .web details {
+    interpolate-size: allow-keywords;
+  }
+  .web details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.2s ease-out,
+      content-visibility 0.2s allow-discrete;
+  }
+  .web details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* 웹 페이지 사이를 옮길 때 짧게 겹쳐 바꾼다(+layout.svelte). */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.18s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
 }
 /* 일본어는 한자가 모자라 시스템 글꼴에 맡긴다. */
 .web:lang(ko),

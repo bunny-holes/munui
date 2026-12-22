@@ -35,9 +35,7 @@
     <span role="status">{t(visitCount.choice === "yes" ? "visits.on" : "visits.off")}</span>
     <button
       type="button"
-      class={[
-        "h-9 rounded-md border border-line-structure px-4 text-sm font-semibold hover:bg-plane",
-      ]}
+      class={["btn btn-sm h-9 preset-outlined-surface-200-800 px-4 font-semibold hover:bg-plane"]}
       onclick={() => visitCount.choose(visitCount.choice === "yes" ? "no" : "yes")}
     >
       {t(visitCount.choice === "yes" ? "visits.stop" : "visits.yes")}

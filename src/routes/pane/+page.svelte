@@ -20,10 +20,7 @@
 </svelte:head>
 
 <!-- 탭은 두 화면의 검색 줄 앞자리에 겹쳐 선다. 화면마다 --tabs-w만큼 비운다. -->
-<div
-  data-pane
-  class={["relative flex h-dvh flex-col overflow-clip bg-surface-50-950 [--tabs-w:4.75rem]"]}
->
+<div data-pane class={["relative h-dvh overflow-clip bg-surface-50-950 [--tabs-w:4.75rem]"]}>
   <PaneTabs
     {tabs}
     {tab}
@@ -31,13 +28,13 @@
       tab = next;
       if (next === "photos") photosOpened = true;
     }}
-  />
-  <div class={["min-h-0 flex-1", tab !== "icons" && "hidden"]}>
-    <IconPicker />
-  </div>
-  {#if photosOpened}
-    <div class={["min-h-0 flex-1", tab !== "photos" && "hidden"]}>
-      <Photos />
-    </div>
-  {/if}
+  >
+    {#snippet panel(value)}
+      {#if value === "icons"}
+        <IconPicker />
+      {:else if photosOpened}
+        <Photos />
+      {/if}
+    {/snippet}
+  </PaneTabs>
 </div>

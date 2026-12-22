@@ -27,6 +27,7 @@
 </script>
 
 <dialog
+  closedby="any"
   bind:this={box}
   aria-labelledby="photo-help-title"
   class={[

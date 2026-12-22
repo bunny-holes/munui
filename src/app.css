@@ -16,6 +16,14 @@
   --color-accent-low: var(--accent-low);
 }
 
+/* 예시 슬라이드의 글자 크기. 슬라이드 너비를 따라 함께 커진다. text-slide-title처럼 쓴다. */
+@theme inline {
+  --text-slide-note: 2.05cqi;
+  --text-slide-name: 2.5cqi;
+  --text-slide-title: 4.4cqi;
+  --text-slide-figure: 6cqi;
+}
+
 /* 그림 뒤의 점 바탕. */
 @utility dots {
   background-color: var(--plane);
@@ -153,5 +161,27 @@
   &:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: -2px;
+  }
+}
+
+/* 대화 상자는 짧게 떠오르고 가라앉는다. 지원하지 않는 브라우저에서는 바로 열린다. */
+@layer base {
+  @media (prefers-reduced-motion: no-preference) {
+    dialog {
+      opacity: 0;
+      translate: 0 0.5rem;
+      transition-property: opacity, translate, display, overlay;
+      transition-duration: 0.15s;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+    dialog[open] {
+      opacity: 1;
+      translate: 0 0;
+      @starting-style {
+        opacity: 0;
+        translate: 0 0.5rem;
+      }
+    }
   }
 }

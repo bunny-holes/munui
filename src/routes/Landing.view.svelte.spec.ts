@@ -51,10 +51,15 @@ describe("Landing.view", () => {
     expect(figure.getAnimations({ subtree: true })).toEqual([]);
   });
 
-  it("예시 슬라이드 세 장은 찾은 말을 함께 적는다", async () => {
+  it("예시 슬라이드마다 찾은 말과 세트를 적고, 사진에는 작가와 제공처를 잇는다", async () => {
     const { container } = await render(Landing);
-    expect(container.querySelectorAll("#samples figure")).toHaveLength(3);
-    await expect.element(page.getByText("성장 · 고객 만족 · 비용 절감")).toBeVisible();
+    const slides = [...container.querySelectorAll("#samples figure")];
+    expect(slides).toHaveLength(5);
+    await expect.element(page.getByText("돋보기 · 별 · 쇼핑백 · 택배 · 하트")).toBeVisible();
+    for (const slide of slides.filter((item) => item.querySelector("img"))) {
+      const links = [...slide.querySelectorAll<HTMLAnchorElement>("figcaption a")];
+      expect(links.map((link) => link.hostname)).toEqual(["unsplash.com", "unsplash.com"]);
+    }
   });
 
   it("견본은 벌마다 같은 뜻 여섯 칸을 두고, 견본을 받으면 그림을 채운다", async () => {
@@ -97,7 +102,7 @@ describe("Landing.view", () => {
     await expect
       .element(page.getByRole("tab", { name: "Windows" }))
       .toHaveAttribute("aria-selected", "true");
-    expect(document.activeElement?.id).toBe("tab-windows");
+    await expect.element(page.getByRole("tab", { name: "Windows" })).toHaveFocus();
   });
 
   it("복사 단추는 명령을 복사하고 잠깐 체크로 바뀐다", async () => {
@@ -132,7 +137,7 @@ describe("Landing.view", () => {
   it("Windows 탭에는 실제 화면을 찍은 설치 영상이 있고 눌러야 재생한다. Mac 탭에는 없다", async () => {
     const { container } = await render(Landing);
     await page.getByRole("tab", { name: "Windows" }).click();
-    const video = container.querySelector<HTMLVideoElement>("#install-panel video")!;
+    const video = container.querySelector<HTMLVideoElement>("#install video")!;
     expect(video.controls).toBe(true);
     expect(video.autoplay).toBe(false);
     expect(video.preload).toBe("none");
@@ -141,7 +146,8 @@ describe("Landing.view", () => {
     expect(video.querySelector("source")!.getAttribute("src")).toBe("/install-windows.mp4");
     await expect.element(page.getByText(/^실제 화면 · 33초 · 소리 없음/)).toBeVisible();
     await page.getByRole("tab", { name: "Mac" }).click();
-    expect(container.querySelector("#install-panel video")).toBeNull();
+    await expect.element(page.getByRole("tabpanel", { name: "Mac" })).toBeVisible();
+    expect(container.querySelector("#install video")).toBeNull();
   });
 
   it("아래 줄 링크가 있고 관리자용 manifest 링크는 없다", async () => {
@@ -234,13 +240,22 @@ describe("Landing.view", () => {
       .toHaveAttribute("href", "/license");
   });
 
-  it("자주 묻는 것은 한 번에 하나만 펼친다", async () => {
+  it("자주 묻는 것은 여럿을 함께 펼쳐 견줄 수 있다", async () => {
     const { container } = await render(Landing);
     await page.getByText(/^어떻게 지우나요/).click();
     await page.getByText(/^인터넷이 필요한가요/).click();
     const open = [...container.querySelectorAll("details")].filter((item) => item.open);
-    expect(open).toHaveLength(1);
-    expect(open[0].querySelector("summary")?.textContent).toContain("인터넷이 필요한가요?");
+    expect(open).toHaveLength(2);
+  });
+
+  it("좁은 화면에서는 차례를 단추로 열고, 고르면 닫힌다", async () => {
+    await page.viewport(390, 844);
+    await render(Landing);
+    await page.getByRole("button", { name: "메뉴" }).click();
+    const link = page.getByRole("link", { name: "자주 묻는 것" });
+    await expect.element(link).toBeVisible();
+    await link.click();
+    await expect.element(link).not.toBeInTheDocument();
   });
 
   for (const [width, height] of [

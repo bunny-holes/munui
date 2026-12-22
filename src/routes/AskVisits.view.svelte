@@ -30,7 +30,7 @@
         <button
           type="button"
           class={[
-            "h-9 min-w-20 flex-1 rounded-md border border-line-structure px-4 text-sm font-semibold hover:bg-plane",
+            "min-w-20 flex-1 btn btn-sm h-9 preset-outlined-surface-200-800 px-4 font-semibold hover:bg-plane",
             focus,
           ]}
           onclick={() => onChoose(choice)}

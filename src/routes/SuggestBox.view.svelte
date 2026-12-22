@@ -63,7 +63,7 @@
       dir="auto"
       placeholder={t("suggest.placeholder")}
       class={[
-        "resize-y border-0 bg-transparent px-3 py-2 text-sm placeholder:text-surface-600-400",
+        "field-sizing-content max-h-64 min-h-24 resize-y border-0 bg-transparent px-3 py-2 text-sm placeholder:text-surface-600-400",
         focusRing,
       ]}
       bind:value={body}></textarea>
@@ -104,7 +104,7 @@
       type="submit"
       disabled={sending}
       class={[
-        "h-10 shrink-0 bg-accent px-5 text-sm font-semibold text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
+        "btn btn-sm h-10 shrink-0 preset-filled-primary-600-400 px-5 font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
       ]}
     >
       {sending ? t("suggest.sending") : t("suggest.send")}

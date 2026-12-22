@@ -7,9 +7,9 @@ import * as v from "valibot";
 import { splitKey } from "../src/lib/entities/icon-set/lib/search.util.js";
 import { iconSets } from "../src/lib/entities/icon-set/lib/registry.util.js";
 import { photoKey, photoKinds, photoSourceInfo } from "../src/lib/entities/photo/lib/photo.util.js";
-import { readingOf } from "../src/lib/shared/meaning/lib/meaning.util.js";
 import { slowDown, type App } from "./api.js";
 import { drawIcon, iconStyle, searchIcons, setOf, toPng, type IconStyle } from "./icons.js";
+import { spokenIn } from "./meanings.js";
 import { findPhotos } from "./photos.js";
 
 const instructions = `munui finds icons (81,000+ from ${iconSets.length} open-license sets) and free stock photos for slides, documents and web pages.
@@ -265,7 +265,7 @@ function serverFor(env: App["Bindings"], origin: string): McpServer {
       annotations: readOnly,
     },
     async ({ query: text, kind, limit }) => {
-      const lang = readingOf(text, "en");
+      const lang = spokenIn(text);
       // Unsplash는 모두가 함께 쓰는 요청 수가 적어 작업창에만 쓴다.
       const { items } = await findPhotos(env, origin, { q: text, kind, lang }, ["unsplash"]);
       return {

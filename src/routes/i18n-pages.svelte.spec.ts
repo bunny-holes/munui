@@ -1,6 +1,6 @@
 // 작업창 탭 줄과 작업창 밖 페이지, Worker 오류 코드가 지금 언어로 보이는지 본다.
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { page } from "vite-plus/test/browser";
+import { page, userEvent } from "vite-plus/test/browser";
 import { render } from "vitest-browser-svelte";
 import { ApiError, apiErrorOf, setLocale, tError } from "#lib/shared/i18n/index.js";
 import "../app.css";
@@ -22,6 +22,21 @@ describe("작업창 탭 줄", () => {
     });
     await expect.element(page.getByRole("tab", { name: "写真" })).toBeVisible();
     await expect.element(page.getByRole("tablist", { name: "作業ウィンドウ" })).toBeVisible();
+  });
+
+  it("방향 키로 옆 탭을 고른다", async () => {
+    const onTab = vi.fn();
+    await render(PaneTabs, {
+      tabs: [
+        { value: "icons", label: "tabs.icons", glyph: "shapes" },
+        { value: "photos", label: "tabs.photos", glyph: "photo" },
+      ],
+      tab: "icons",
+      onTab,
+    });
+    page.getByRole("tab", { name: "아이콘" }).element().focus();
+    await userEvent.keyboard("{ArrowRight}");
+    await vi.waitFor(() => expect(onTab).toHaveBeenCalledWith("photos"));
   });
 });
 

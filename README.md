@@ -257,7 +257,7 @@ vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id 
 
 <https://munui.xiyo.dev>가 소개 페이지다. 먹톤의 격자, 선과 면으로 그리고, 스크롤하면 층마다 다른 빠르기로 움직인다(CSS
 스크롤 연동 애니메이션, 움직임 줄이기 설정이면 정적). 작업창을 쓰는 모습을 줄인 움직이는 그림,
-숫자 띠와 세트 이름 띠, 예시 슬라이드 세 장(`SlideSamples`), 기능, 브라우저에서 아이콘과 사진을 넣어 보는 써 보기, 아이콘 세트 견본, Windows와 Mac의 한 줄
+숫자 띠와 세트 이름 띠, 예시 슬라이드 다섯 장(`SlideSamples`), 기능, 브라우저에서 아이콘과 사진을 넣어 보는 써 보기, 아이콘 세트 견본, Windows와 Mac의 한 줄
 설치·삭제 명령, 자주 묻는 것이 있다. 공유 그림은 `static/og.png`, 검색용 주소 목록은 `static/sitemap.xml`이다. 회사 전체 배포 안내는 두지
 않는다. 각자 한 줄로 설치한다. PowerPoint가 여는 작업창은 <https://munui.xiyo.dev/pane>이다. 예전 `/install`은 소개
 페이지의 설치하기(`/#install`)로 보낸다.

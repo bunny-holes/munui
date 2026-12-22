@@ -20,9 +20,9 @@ import type {
   IconSetDefinition,
   OptionValues,
 } from "../src/lib/entities/icon-set/model/types.js";
-import { readingOf, toEnglish } from "../src/lib/shared/meaning/lib/meaning.util.js";
+import { toEnglish } from "../src/lib/shared/meaning/lib/meaning.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
-import { meanings } from "./meanings.js";
+import { meanings, spokenIn } from "./meanings.js";
 
 /** 정적 파일의 JSON을 읽는다. 최근 것 몇 개는 다시 읽지 않게 남겨 둔다. */
 const kept = new Map<string, unknown>();
@@ -48,7 +48,7 @@ export function searchIcons(
   set: string | null,
   limit: number,
 ): Promise<Hit[]> {
-  const meaning = meanings[readingOf(query, "en")];
+  const meaning = meanings[spokenIn(query)];
   const english = meaning ? toEnglish(query, meaning) : query.trim().toLowerCase();
   return findIcons(query, { english, set, limit }, async (words) => {
     const shards = new Map(

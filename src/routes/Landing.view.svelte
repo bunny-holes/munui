@@ -1,6 +1,7 @@
 <!-- @component 소개 페이지. 처음 온 사람이 무엇을 하는 도구인지 첫 문장으로 알고, 만든 슬라이드를 보고, 그 자리에서 써 보고 설치하게 한다. 구역은 옅은 선으로 나누고 만나는 모서리에 작은 네모를 둔다. 쪽빛은 주 단추에만 쓴다. -->
 <script lang="ts">
   import "../web.css";
+  import { Tabs } from "@skeletonlabs/skeleton-svelte";
   import { resolve } from "$app/paths";
   import {
     defaultValues,
@@ -235,16 +236,6 @@
     return () => window.removeEventListener("message", onMessage);
   });
 
-  function onTabKey(event: KeyboardEvent): void {
-    const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
-    if (!step) return;
-    event.preventDefault();
-    const index = platforms.findIndex((item) => item.id === platform);
-    const next = platforms[(index + step + platforms.length) % platforms.length];
-    platform = next.id;
-    document.getElementById(`tab-${next.id}`)?.focus();
-  }
-
   /** 숫자 띠. 세트 수는 목록에서 센다. */
   const stats = $derived([
     { value: "81,000+", label: t("stats.icons") },
@@ -256,20 +247,19 @@
   const focusRing = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   /** 옅은 회색 글. */
   const soft = "text-surface-600-400";
-  const primary = [
-    "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 font-semibold text-on-tone transition-colors hover:bg-accent-mid",
-    focusRing,
-  ];
+  const primary = ["btn h-11 preset-filled-primary-600-400 px-5 font-semibold", focusRing];
   const secondary = [
-    "inline-flex h-11 items-center justify-center rounded-lg border border-line-structure bg-surface-50-950 px-5 font-semibold transition-colors hover:bg-plane",
+    "btn h-11 preset-outlined-surface-200-800 bg-surface-50-950 px-5 font-semibold hover:bg-plane",
     focusRing,
   ];
   const links = $derived([
-    { href: "#samples", label: t("nav.samples"), wide: true },
-    { href: "#features", label: t("nav.features"), wide: true },
-    { href: "#try", label: t("nav.try"), wide: false },
-    { href: "#faq", label: t("nav.faq"), wide: true },
+    { href: "#samples", label: t("nav.samples") },
+    { href: "#features", label: t("nav.features") },
+    { href: "#try", label: t("nav.try") },
+    { href: "#faq", label: t("nav.faq") },
   ]);
+  /** 좁은 화면의 차례. */
+  let menu = $state<HTMLElement>();
   const footer = $derived([
     { href: resolve("/suggestions"), label: t("footer.suggest") },
     { href: resolve("/connect"), label: t("footer.connect") },
@@ -428,7 +418,7 @@
             href={link.href}
             class={[
               "rounded-md px-3 py-1.5 transition-colors hover:text-surface-950-50",
-              link.wide && "max-md:hidden",
+              "max-md:hidden",
               soft,
               focusRing,
             ]}
@@ -453,12 +443,45 @@
         <a
           href="#install"
           class={[
-            "ms-1 flex h-8 items-center rounded-md border border-line-structure px-3 font-semibold transition-colors hover:bg-plane",
+            "ms-1 btn btn-sm h-8 preset-outlined-surface-200-800 px-3 font-semibold hover:bg-plane",
             focusRing,
           ]}
         >
           {t("nav.install")}
         </a>
+        <button
+          type="button"
+          popovertarget="nav-menu"
+          aria-label={t("nav.menu")}
+          class={["-me-2 flex size-9 items-center justify-center rounded-md md:hidden", focusRing]}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            class={["size-5 fill-none stroke-current stroke-[1.75]"]}
+          >
+            <path d="M4 8h16M4 16h16" />
+          </svg>
+        </button>
+        <!-- 좁은 화면의 차례. 브라우저의 popover라 바깥을 누르거나 Esc를 누르면 닫힌다. -->
+        <div
+          id="nav-menu"
+          popover="auto"
+          bind:this={menu}
+          class={[
+            "nav-menu m-0 w-44 card border border-line-structure bg-surface-50-950 p-1.5 text-surface-950-50 shadow-xl",
+          ]}
+        >
+          {#each links as link (link.href)}
+            <a
+              href={link.href}
+              class={["block rounded-md px-3 py-2.5 hover:bg-plane", focusRing]}
+              onclick={() => menu?.hidePopover()}
+            >
+              {link.label}
+            </a>
+          {/each}
+        </div>
       </nav>
     </header>
 
@@ -607,7 +630,7 @@
                 type="button"
                 disabled={empty}
                 class={[
-                  "h-9 shrink-0 rounded-md border border-line-structure bg-surface-50-950 px-4 font-semibold hover:bg-plane disabled:text-surface-500 disabled:opacity-100",
+                  "btn btn-sm h-9 shrink-0 preset-outlined-surface-200-800 bg-surface-50-950 px-4 font-semibold hover:bg-plane disabled:text-surface-500 disabled:opacity-100",
                   focusRing,
                 ]}
                 onclick={clear}
@@ -672,40 +695,25 @@
         class={["joint border-b border-line-hair"]}
       >
         {@render head("install-title", t("install.title"))}
-        <div class={["flex flex-col gap-6 px-4 pb-16 md:px-10 md:pb-24"]}>
-          <div
-            role="tablist"
+        <Tabs
+          value={platform}
+          onValueChange={({ value }) => (platform = value as Platform)}
+          class="flex flex-col gap-6 px-4 pb-16 md:px-10 md:pb-24"
+        >
+          <Tabs.List
             aria-label={t("install.os")}
-            class={["flex w-full gap-1 rounded-lg bg-plane p-1 sm:w-72"]}
+            class="m-0 flex w-full gap-1 rounded-lg border-b-0 bg-plane p-1 sm:w-72"
           >
             {#each platforms as item (item.id)}
-              <button
-                type="button"
-                role="tab"
-                id={`tab-${item.id}`}
-                aria-selected={platform === item.id}
-                aria-controls="install-panel"
-                tabindex={platform === item.id ? 0 : -1}
-                class={[
-                  "h-9 flex-1 rounded-md text-sm font-semibold transition-colors",
-                  platform === item.id
-                    ? "border border-line-structure bg-surface-50-950 shadow-xs"
-                    : [soft, "hover:text-surface-950-50"],
-                  focusRing,
-                ]}
-                onclick={() => (platform = item.id)}
-                onkeydown={onTabKey}
+              <Tabs.Trigger
+                value={item.id}
+                class="btn btn-sm h-9 flex-1 border border-transparent font-semibold text-surface-600-400 outline-offset-2 hover:text-surface-950-50 focus-visible:outline-2 focus-visible:outline-accent aria-selected:border-line-structure aria-selected:bg-surface-50-950 aria-selected:text-surface-950-50 aria-selected:shadow-xs"
               >
                 {item.label}
-              </button>
+              </Tabs.Trigger>
             {/each}
-          </div>
-          <div
-            id="install-panel"
-            role="tabpanel"
-            aria-labelledby={`tab-${current.id}`}
-            class={["flex flex-col gap-6"]}
-          >
+          </Tabs.List>
+          <Tabs.Content value={current.id} tabindex={-1} class="flex flex-col gap-6 outline-none">
             {#if current.id === "windows"}
               <!--
                 실제 화면을 찍은 설치 영상(33초, 소리 없음). 눌러야 재생한다.
@@ -736,8 +744,8 @@
             {@render command(current.install, t("install.command", { os: current.label }))}
             <h3 class={["pt-6 font-semibold"]}>{t("install.usage")}</h3>
             {@render steps(usage, t("install.usageSteps"))}
-          </div>
-        </div>
+          </Tabs.Content>
+        </Tabs>
       </section>
 
       <section
@@ -748,7 +756,7 @@
         {@render head("faq-title", t("faq.title"))}
         <div class={["flex flex-col px-6 pb-12 md:px-10 lg:py-20 lg:ps-0"]}>
           {#each faq as item (item.q)}
-            <details name="faq" class={["group border-b border-line-hair last:border-b-0"]}>
+            <details class={["group border-b border-line-hair last:border-b-0"]}>
               <summary
                 class={[
                   "flex cursor-pointer list-none items-center justify-between gap-4 rounded py-4 font-medium [&::-webkit-details-marker]:hidden",
@@ -816,6 +824,17 @@
 </div>
 
 <style>
+  /* 차례는 누른 단추의 아래 오른쪽에 붙는다. 앵커를 모르는 브라우저에서는 머리줄 아래에 둔다. */
+  .nav-menu {
+    inset: 3.75rem 1rem auto auto;
+  }
+  @supports (position-area: bottom) {
+    .nav-menu {
+      inset: auto;
+      margin-block-start: 0.5rem;
+      position-area: bottom span-left;
+    }
+  }
   /*
     쪽 안 링크(#features 같은 것)로 옮길 때 위에 붙은 머리줄(3.5rem) 아래에 멈춘다. 움직임 줄이기 설정이 없으면 부드럽게
     미끄러진다. 소개 페이지가 열려 있을 때만 문서에 건다.

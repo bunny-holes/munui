@@ -1,5 +1,6 @@
 <script lang="ts">
   import "../app.css";
+  import { onNavigate } from "$app/navigation";
   import { page } from "$app/state";
   import AskVisits from "./AskVisits.view.svelte";
   import type { LayoutProps } from "./$types";
@@ -11,6 +12,18 @@
   const counted = $derived(!page.url.pathname.startsWith("/pane"));
   $effect(() => {
     if (counted) visitCount.start();
+  });
+
+  /** 웹 페이지 사이는 짧게 겹쳐 바꾼다. 같은 페이지 안의 이동과 작업창은 그대로 둔다. */
+  onNavigate((navigation) => {
+    if (!document.startViewTransition || !counted) return;
+    if (navigation.from?.url.pathname === navigation.to?.url.pathname) return;
+    return new Promise((ready) => {
+      document.startViewTransition(async () => {
+        ready();
+        await navigation.complete;
+      });
+    });
   });
 </script>
 

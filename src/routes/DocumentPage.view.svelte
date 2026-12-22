@@ -28,7 +28,7 @@
       <a
         href={`${resolve("/")}#install`}
         class={[
-          "flex h-8 items-center rounded-md border border-line-structure px-3 text-sm font-semibold hover:bg-plane",
+          "btn btn-sm h-8 preset-outlined-surface-200-800 px-3 font-semibold hover:bg-plane",
           focusRing,
         ]}
       >
