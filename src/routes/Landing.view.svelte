@@ -12,9 +12,7 @@
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import HeroMotion from "./HeroMotion.view.svelte";
-  import RibbonMotion from "./RibbonMotion.view.svelte";
   import StepIcon from "./StepIcon.view.svelte";
-  import TerminalMotion from "./TerminalMotion.view.svelte";
   import type { TrialInsert } from "./office-host.svelte.js";
 
   type Props = {
@@ -185,27 +183,6 @@
   }
 
   /*
-   * 설치하기 그림의 박자. 4초마다 한 단계씩 넘기고, 단계 칸과 그림이 같은 단계를 보인다.
-   * 움직임 줄이기 설정이면 넘기지 않고 다 된 장면(실행, 넣기)에 멈춘다. 5초 넘게 움직이니 멈추기 단추를 둔다(WCAG 2.2.2).
-   */
-  let tick = $state(0);
-  let paused = $state(false);
-  let still = $state(false);
-  $effect(() => {
-    const media = matchMedia("(prefers-reduced-motion: reduce)");
-    still = media.matches;
-    const update = () => (still = media.matches);
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  });
-  $effect(() => {
-    if (paused || still) return;
-    const id = setInterval(() => tick++, 4000);
-    return () => clearInterval(id);
-  });
-  const installPhase = $derived(still ? 3 : tick % 5);
-
-  /*
    * 체험하기: 끼운 작업창(/pane?try)이 넣기를 하면 그 SVG를 메시지로 보내고, 체험 슬라이드에 얹는다.
    * 같은 출처의 메시지만 받는다. SVG는 img의 data URL로 그려 스크립트가 돌지 않는다. 열두 개까지만 둔다.
    */
@@ -226,7 +203,6 @@
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
   });
-  const usePhase = $derived(still ? 3 : tick % 4);
 
   function onTabKey(event: KeyboardEvent): void {
     const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
@@ -291,7 +267,7 @@
   </span>
 {/snippet}
 
-{#snippet steps(list: readonly Step[], label: string, active: number)}
+{#snippet steps(list: readonly Step[], label: string)}
   <ol
     aria-label={label}
     class={[
@@ -301,13 +277,7 @@
   >
     {#each list as step, index (step.label)}
       <li
-        aria-current={index === active ? "step" : undefined}
-        class={[
-          "flex items-center gap-4 p-4 transition-colors md:flex-col md:items-start md:p-5",
-          index === active
-            ? "bg-surface-100-900 shadow-[inset_0_3px_0_0_currentColor]"
-            : "bg-surface-50-950",
-        ]}
+        class={["flex items-center gap-4 bg-surface-50-950 p-4 md:flex-col md:items-start md:p-5"]}
       >
         <span
           aria-hidden="true"
@@ -740,31 +710,7 @@
         aria-labelledby="install-title"
         class={["border-b border-surface-950-50"]}
       >
-        <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
-          <span
-            aria-hidden="true"
-            class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}
-          >
-            04
-          </span>
-          <h2 id="install-title" class={["flex-1 text-4xl font-bold tracking-tight md:text-6xl"]}>
-            {t("install.title")}
-          </h2>
-          {#if !still}
-            <button
-              type="button"
-              class={[
-                "h-9 shrink-0 border border-surface-950-50 px-4 text-sm hover:bg-surface-100-900",
-                focusRing,
-              ]}
-              aria-label={paused ? t("install.resume") : t("install.pause")}
-              onclick={() => (paused = !paused)}
-            >
-              {paused ? t("install.resumeShort") : t("motion.pause")}
-            </button>
-          {/if}
-        </div>
-        <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
+        {@render head("04", "install-title", t("install.title"))}
         <div class={["flex flex-col gap-4 p-6 md:p-10"]}>
           <div
             role="tablist"
@@ -801,7 +747,7 @@
           >
             {#if current.id === "windows"}
               <!--
-                실제 화면을 찍은 설치 영상(33초, 소리 없음). 눌러야 재생한다. 단계마다 어디를 볼지는 아래 그림이 짚어 준다.
+                실제 화면을 찍은 설치 영상(33초, 소리 없음). 눌러야 재생한다.
                 다시 찍으면 static/install-windows.mp4와 멈춘 그림 install-windows.jpg를 함께 바꾼다.
               -->
               <figure class={["flex flex-col border border-surface-950-50"]}>
@@ -823,12 +769,10 @@
                 </figcaption>
               </figure>
             {/if}
-            {@render steps(current.steps, t("install.steps", { os: current.label }), installPhase)}
+            {@render steps(current.steps, t("install.steps", { os: current.label }))}
             {@render command(current.install, t("install.command", { os: current.label }))}
-            <TerminalMotion platform={current.id} command={current.install} phase={installPhase} />
             <h3 class={["pt-4 font-semibold"]}>{t("install.usage")}</h3>
-            {@render steps(usage, t("install.usageSteps"), usePhase)}
-            <RibbonMotion phase={usePhase} platform={current.id} />
+            {@render steps(usage, t("install.usageSteps"))}
             <h3 class={["pt-4 font-semibold"]}>{t("install.remove")}</h3>
             {@render command(current.remove, t("install.removeCommand", { os: current.label }))}
           </div>

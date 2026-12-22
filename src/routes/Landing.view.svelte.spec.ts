@@ -73,19 +73,14 @@ describe("Landing.view", () => {
     expect(container.querySelector("figure button")!.checkVisibility()).toBe(false);
   });
 
-  it("두 그림의 마지막 장면이 지금 작업창 배치를 그린다", async () => {
-    // 움직임 줄이기 설정이면 두 그림 모두 마지막 장면(첫 화면: 넣고 늘린 뒤, PowerPoint에서: 두 번 눌러 넣기)에 멈춘다.
+  it("그림의 마지막 장면이 지금 작업창 배치를 그린다", async () => {
+    // 움직임 줄이기 설정이면 마지막 장면(넣고 늘린 뒤)에 멈춘다.
     await reduceMotion(true);
     await page.viewport(1280, 900);
     const { container } = await render(Landing);
     await expect(sceneList(scene(container))).toMatchFileSnapshot(
       "__snapshots__/HeroMotion.scene.txt",
     );
-    const ribbon = container.querySelector<SVGSVGElement>(
-      '#install-panel svg[viewBox="0 0 480 220"]',
-    )!;
-    expect(ribbon.dataset.phase).toBe("3");
-    await expect(sceneList(ribbon)).toMatchFileSnapshot("__snapshots__/RibbonMotion.scene.txt");
   });
 
   it("운영체제 탭을 바꾸면 그 설치 명령이 보이고, 화살표로도 옮긴다", async () => {
@@ -148,24 +143,6 @@ describe("Landing.view", () => {
     await button.click();
     expect(write).toHaveBeenCalledWith("curl -fsSL https://munui.xiyo.dev/install.sh | sh");
     await expect.element(page.getByText("복사했습니다")).toBeVisible();
-  });
-
-  it("설치하기 그림은 단계 칸과 같은 단계를 보이고, 멈추기로 세운다", async () => {
-    await render(Landing);
-    await page.getByRole("tab", { name: "Windows" }).click();
-    const steps = page.getByRole("list", { name: "Windows에 설치하는 단계" });
-    await expect
-      .element(steps.getByRole("listitem").nth(0))
-      .toHaveAttribute("aria-current", "step");
-    await expect
-      .element(steps.getByRole("listitem").nth(1), { timeout: 5500 })
-      .toHaveAttribute("aria-current", "step");
-    await page.getByRole("button", { name: "설치 그림 멈추기" }).click();
-    await expect.element(page.getByRole("button", { name: "설치 그림 다시 보기" })).toBeVisible();
-    const terminal = document.querySelector<SVGElement>("#install-panel svg[data-phase]")!;
-    const phase = terminal.dataset.phase;
-    await new Promise((resolve) => setTimeout(resolve, 4200));
-    expect(terminal.dataset.phase).toBe(phase);
   });
 
   it("Windows 탭에는 실제 화면을 찍은 설치 영상이 있고 눌러야 재생한다. Mac 탭에는 없다", async () => {

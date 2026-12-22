@@ -363,7 +363,7 @@ Vite+(`vp`)로 개발, 검사, 시험, 빌드를 한다. Node 판은 `package.js
 
 - `*.layout.<운영체제>.txt`: 역할, 이름, 상태, 박스(x,y 너비×높이)의 트리. 기본 글꼴에 따라 1px씩 달라져 운영체제마다 둔다.
 - `*.contrast.md`: 글자마다 글자색, 배경색, 대비. AA(4.5) 미달이면 시험이 실패한다.
-- `HeroMotion.scene.txt`, `RibbonMotion.scene.txt`: 소개 페이지 두 그림의 마지막 장면에서 보이는 도형마다 그림 좌표의
+- `HeroMotion.scene.txt`: 소개 페이지 첫 화면 그림의 마지막 장면에서 보이는 도형마다 그림 좌표의
   박스와 칠·선 색. 작업창 배치가 바뀌면 그림도 맞춰 고친다.
 
 README 머리의 그림은 `docs/readme/`에 있다. 사용 장면(`hero.light.svg`, `hero.dark.svg`)은 `readme-art.svelte.spec.ts`가
@@ -380,7 +380,7 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 
 - `src/lib/entities/icon-set`: 세트 정의(`lib/*.util.ts`), 검색, SVG 합성, 목록·SVG 요청(`api/icon-set.request.ts`),
   타입(`model/types.ts`).
-- `src/routes`: 소개 페이지(`Landing.view.svelte`, 그림 `HeroMotion`·`RibbonMotion`·`TerminalMotion`)와 작업창.
+- `src/routes`: 소개 페이지(`Landing.view.svelte`, 첫 화면 그림 `HeroMotion.view.svelte`)와 작업창.
   작업창은 `IconPicker.container.svelte`가 목록과 SVG를 받아 `IconPicker.view.svelte`에 잇는다. 상태는
   `icon-picker.svelte.ts`, 기록은 `saved-lists.svelte.ts`, PowerPoint 연결은 `office-host.svelte.ts`.
 - `src/lib/entities/suggestion`: 건의 타입(`model/types.ts`), 검사와 글자 수 한도(`lib/suggestion.util.ts`, Worker도
