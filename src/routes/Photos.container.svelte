@@ -1,0 +1,74 @@
+<!-- @component 사진 탭 배선: PhotoFinder(스톡 사진 찾기)를 Photos 화면에 잇고, 고른 사진의 큰 파일을 받아 PowerPoint에 넣거나 복사한다. 탭을 처음 열 때 인기 사진을 받는다. -->
+<script lang="ts">
+  import {
+    base64Of,
+    fetchPhoto,
+    photoBox,
+    photoScale,
+    pngOf,
+    type Photo,
+  } from "#lib/entities/photo/index.js";
+  import { tError } from "#lib/shared/i18n/index.js";
+  import Photos from "./Photos.view.svelte";
+  import { OfficeHost } from "./office-host.svelte.js";
+  import { PhotoFinder } from "./photo-finder.svelte.js";
+
+  const finder = new PhotoFinder();
+  const office = new OfficeHost();
+  let scale = $state<number>(photoScale);
+  /** 큰 파일을 받는 중. */
+  let loading = $state(false);
+
+  $effect(() => {
+    office.connect();
+    void finder.load();
+  });
+
+  async function insert(photo: Photo | null = finder.picked): Promise<void> {
+    if (!photo || loading || office.busy) return;
+    loading = true;
+    office.error = null;
+    try {
+      const file = await fetchPhoto(photo);
+      await office.insertImage(await base64Of(file), photoBox(photo, scale));
+    } catch (error) {
+      office.error = tError(error, "photo.fileFailed");
+    } finally {
+      loading = false;
+    }
+  }
+
+  async function copy(photo: Photo | null = finder.picked): Promise<void> {
+    if (!photo || loading) return;
+    loading = true;
+    // 누른 순간에 클립보드를 잡아야 해서, 받는 중인 그림을 약속으로 넘긴다.
+    await office.copyPng(fetchPhoto(photo).then(pngOf));
+    loading = false;
+  }
+</script>
+
+<Photos
+  query={finder.query}
+  kind={finder.kind}
+  orientation={finder.orientation}
+  sources={finder.sources}
+  items={finder.items}
+  busy={finder.busy}
+  failure={finder.error}
+  selected={finder.picked}
+  {scale}
+  canInsert={office.canInsert}
+  working={loading || office.busy}
+  error={office.error}
+  copied={office.copied}
+  onQuery={finder.search}
+  onKind={finder.setKind}
+  onOrientation={finder.setOrientation}
+  onSelect={finder.select}
+  onPick={(photo) => void (office.canInsert ? insert(photo) : copy(photo))}
+  onMore={() => void finder.more()}
+  onRetry={() => void finder.load()}
+  onScale={(next) => (scale = next)}
+  onInsert={() => void insert()}
+  onCopy={() => void copy()}
+/>

@@ -338,10 +338,27 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
   쓴다), 요청(`api/suggestion.request.ts`).
 - `src/routes/suggestions`: 건의 페이지. `Suggestions.container.svelte`가 `suggestion-board.svelte.ts`의 상태를
   `Suggestions.view.svelte`에 잇는다.
-- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. 타입 검사는
-  `worker/tsconfig.json`이다.
+- `src/lib/entities/photo`: 스톡 사진의 타입, 요청, 넣는 크기. 화면은 `src/routes/Photos.*`, 상태는 `photo-finder.svelte.ts`.
+- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. `photos.ts`는 스톡 사진을
+  찾아 준다. 타입 검사는 `worker/tsconfig.json`이다.
 - `migrations/`: D1 표. 바꿀 때는 파일을 고치지 말고 다음 번호로 더한다.
 - `scripts/sets.ts`와 `scripts/sources/`: 세트 목록을 만드는 스크립트와 원본별 파서.
+
+#### 스톡 사진 제공처
+
+`worker/photo-sources.ts`의 제공처를 한꺼번에 찾아 섞어 보인다. 하나가 막혀도 나머지가 보이고, 답은 제공처마다 하루 동안
+Cloudflare 캐시에 둔다. 열쇠가 없는 제공처는 건너뛴다.
+
+| 제공처            | 비밀 값                                        | 한도                   |
+| ----------------- | ---------------------------------------------- | ---------------------- |
+| Pixabay           | `PIXABAY_KEY`                                  | 1분 100번              |
+| Pexels            | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번 |
+| Openverse         | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번 |
+| Wikimedia Commons | 없음                                           | 붐비면 그때만 건너뛴다 |
+
+Openverse와 Wikimedia Commons에서는 CC0와 퍼블릭 도메인만 찾는다. 비밀 값은 `vpx wrangler secret put <이름>`(미리 보기는
+`--env preview`)으로 넣고, 개발에서는 `.dev.vars`에 적는다(커밋하지 않는다). 제공처를 더하려면 `Source`를 하나 만들어
+`sources`에 잇고 `photoSources`와 개인정보처리방침에 적는다.
 
 #### 세트 더하기
 

@@ -1,0 +1,43 @@
+/** 사진을 주는 곳. */
+export type PhotoSource = "pixabay" | "pexels" | "openverse" | "wikimedia";
+
+/** 사진인지 그린 그림인지. */
+export type PhotoKind = "photo" | "illustration";
+
+export type PhotoOrientation = "any" | "landscape" | "portrait";
+
+/** 찾은 사진 하나. 큰 파일은 `/api/photos/<source>/<id>`에서 받는다. */
+export interface Photo {
+  source: PhotoSource;
+  id: string;
+  /** 제공처가 붙인 설명이나 꼬리표. 없으면 빈 글이다. */
+  title: string;
+  author: string;
+  authorUrl: string;
+  /** 제공처의 사진 페이지. */
+  pageUrl: string;
+  /** 격자에 보일 작은 그림. */
+  thumb: string;
+  /** 넣기 판에 보일 그림. */
+  preview: string;
+  width: number;
+  height: number;
+}
+
+/** 찾는 조건. 검색어가 비면 제공처의 인기 사진이다. */
+export interface PhotoSearch {
+  query: string;
+  kind: PhotoKind;
+  orientation: PhotoOrientation;
+  /** 사용자 언어. 제공처가 검색어를 이 언어로 읽는다. */
+  language: string;
+  page: number;
+}
+
+export interface PhotoPage {
+  items: Photo[];
+  /** 다음 쪽 번호. 끝이면 null. */
+  next: number | null;
+  /** 이 쪽에 답한 제공처. */
+  sources: PhotoSource[];
+}

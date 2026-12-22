@@ -1,4 +1,4 @@
-import { insertSize, svgBox } from "#lib/entities/icon-set/index.js";
+import { svgBox } from "#lib/entities/icon-set/index.js";
 import { setLocale, t } from "#lib/shared/i18n/index.js";
 
 /**
@@ -78,10 +78,10 @@ export class OfficeHost {
   };
 
   /**
-   * 지금 슬라이드의 선택 자리에 PNG(base64, 머리 없이)를 그림으로 넣는다. 크기(pt)는 아이콘과 같은
-   * `insertSize`다. 체험 작업창에서는 넣지 않는다(체험 슬라이드는 SVG만 받는다).
+   * 지금 슬라이드의 선택 자리에 그림(JPEG나 PNG의 base64, 머리 없이)을 정한 크기(pt)로 넣는다. 체험 작업창에서는 넣지
+   * 않는다(체험 슬라이드는 SVG만 받는다).
    */
-  insertPng = async (base64: string, size = insertSize): Promise<void> => {
+  insertImage = async (base64: string, size: { width: number; height: number }): Promise<void> => {
     if (this.state !== "powerpoint") return;
     this.busy = true;
     this.error = null;
@@ -89,7 +89,11 @@ export class OfficeHost {
       await new Promise<void>((resolve, reject) => {
         Office.context.document.setSelectedDataAsync(
           base64,
-          { coercionType: Office.CoercionType.Image, imageWidth: size, imageHeight: size },
+          {
+            coercionType: Office.CoercionType.Image,
+            imageWidth: size.width,
+            imageHeight: size.height,
+          },
           (result) => {
             if (result.status === Office.AsyncResultStatus.Succeeded) resolve();
             else reject(new Error(result.error.message));
@@ -103,8 +107,8 @@ export class OfficeHost {
     }
   };
 
-  /** PNG 그림을 클립보드에 복사한다. 붙여 넣으면 그림으로 들어간다. */
-  copyPng = async (png: Blob): Promise<void> => {
+  /** PNG 그림을 클립보드에 복사한다. 받는 중인 그림도 된다. 붙여 넣으면 그림으로 들어간다. */
+  copyPng = async (png: Promise<Blob>): Promise<void> => {
     this.error = null;
     try {
       await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
@@ -124,9 +128,7 @@ export class OfficeHost {
     this.error = null;
     try {
       await navigator.clipboard.writeText(svg);
-      this.copied = true;
-      clearTimeout(this.#copiedTimer);
-      this.#copiedTimer = setTimeout(() => (this.copied = false), COPIED_MS);
+      this.#copiedNow();
     } catch (error) {
       this.error = t("error.copy", { reason: String(error) });
     }

@@ -1,0 +1,105 @@
+import { describe, expect, it, vi } from "vite-plus/test";
+import { page, userEvent } from "vite-plus/test/browser";
+import { render } from "vitest-browser-svelte";
+import type { ComponentProps } from "svelte";
+import type { Photo } from "#lib/entities/photo/index.js";
+import "../app.css";
+import Photos from "./Photos.view.svelte";
+
+const pixel = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
+const photo = (id: number): Photo => ({
+  source: "pixabay",
+  id: String(id),
+  title: `바다 ${id}`,
+  author: `작가 ${id}`,
+  authorUrl: `https://pixabay.com/users/a-${id}/`,
+  pageUrl: `https://pixabay.com/photos/${id}/`,
+  thumb: pixel,
+  preview: pixel,
+  width: 1600,
+  height: 900,
+});
+
+const props = (change: Partial<ComponentProps<typeof Photos>> = {}) =>
+  ({
+    query: "",
+    kind: "photo",
+    orientation: "any",
+    sources: ["pixabay"],
+    items: [photo(1), photo(2), photo(3), photo(4), photo(5)],
+    busy: false,
+    failure: null,
+    selected: null,
+    scale: 50,
+    canInsert: true,
+    working: false,
+    error: null,
+    copied: false,
+    onQuery: vi.fn(),
+    onKind: vi.fn(),
+    onOrientation: vi.fn(),
+    onSelect: vi.fn(),
+    onPick: vi.fn(),
+    onMore: vi.fn(),
+    onRetry: vi.fn(),
+    onScale: vi.fn(),
+    onInsert: vi.fn(),
+    onCopy: vi.fn(),
+    ...change,
+  }) satisfies ComponentProps<typeof Photos>;
+
+describe("Photos", () => {
+  it("한 번 누르면 고르고 두 번 누르면 바로 넣는다", async () => {
+    const p = props();
+    await render(Photos, p);
+    const first = page.getByRole("button", { name: "바다 1" });
+    await first.click();
+    expect(p.onSelect).toHaveBeenCalledWith("pixabay/1");
+    await first.dblClick();
+    expect(p.onPick).toHaveBeenCalledWith(expect.objectContaining({ id: "1" }));
+  });
+
+  it("화살표로 옮기고 Enter로 넣는다", async () => {
+    const p = props();
+    await render(Photos, p);
+    (page.getByRole("button", { name: "바다 1" }).element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    expect(p.onPick).toHaveBeenCalledWith(expect.objectContaining({ id: "2" }));
+    // 320px에서는 두 칸씩이라 아래는 두 칸 뒤다.
+    (page.getByRole("button", { name: "바다 1" }).element() as HTMLElement).focus();
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    expect(p.onPick).toHaveBeenLastCalledWith(expect.objectContaining({ id: "3" }));
+  });
+
+  it("고른 사진의 작가와 출처를 링크로 보인다", async () => {
+    await render(Photos, props({ selected: photo(2) }));
+    await expect
+      .element(page.getByRole("link", { name: "작가 2" }))
+      .toHaveAttribute("href", "https://pixabay.com/users/a-2/");
+    await expect.element(page.getByText("사진 제공: Pixabay")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeEnabled();
+  });
+
+  it("고르지 않았거나 PowerPoint 밖이면 넣을 수 없다", async () => {
+    const view = await render(Photos, props());
+    await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeDisabled();
+    await view.rerender(props({ selected: photo(1), canInsert: false }));
+    await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeDisabled();
+    await expect.element(page.getByRole("button", { name: "그림 복사" })).toBeEnabled();
+  });
+
+  it("결과를 준 제공처를 모두 링크로 밝힌다", async () => {
+    await render(Photos, props({ sources: ["pixabay", "pexels"] }));
+    await expect.element(page.getByText("사진 제공: Pixabay, Pexels")).toBeVisible();
+    await expect
+      .element(page.getByRole("link", { name: "Pexels" }))
+      .toHaveAttribute("href", "https://www.pexels.com/");
+  });
+
+  it("찾지 못한 까닭과 다시 받기를 둔다", async () => {
+    const p = props({ items: [], failure: "사진 제공처가 답하지 않습니다." });
+    await render(Photos, p);
+    await page.getByRole("button", { name: "다시 받기" }).click();
+    expect(p.onRetry).toHaveBeenCalled();
+  });
+});

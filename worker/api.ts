@@ -9,13 +9,16 @@ import { clientHeader, isClientKey } from "../src/lib/entities/suggestion/lib/su
 import type { Params } from "../src/lib/shared/i18n/lib/format.util.js";
 import { isErrorCode, problem, type ErrorCode } from "../src/lib/shared/i18n/lib/problem.util.js";
 
-export type App = { Bindings: Env };
+/** 스톡 사진 제공처의 열쇠. `wrangler secret put`으로 넣고, 개발에서는 `.dev.vars`에 둔다. 없는 제공처는 쓰지 않는다. */
+type PhotoKeys = { PIXABAY_KEY?: string; PEXELS_KEY?: string; OPENVERSE_KEY?: string };
+
+export type App = { Bindings: Env & PhotoKeys };
 /** 요청과 바인딩. 어느 길의 Context든 넘길 수 있게 쓰는 것만 받는다. */
 export type Ctx = Pick<Context<App>, "req" | "env">;
 
 /** 거절. 작업창은 code로 지금 언어의 문구를 보인다. */
 export function refuse(
-  status: 400 | 403 | 404 | 405 | 413 | 415 | 429 | 500,
+  status: 400 | 403 | 404 | 405 | 413 | 415 | 429 | 500 | 502,
   code: ErrorCode,
   params?: Params,
   headers?: Record<string, string>,

@@ -1,0 +1,213 @@
+// 사진 API를 가짜 제공처로 시험한다. 제공처의 답은 문서에 있는 모양이다.
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
+import type { PhotoPage } from "../src/lib/entities/photo/model/types.js";
+import type { App } from "./api.js";
+import { handleApi } from "./index.js";
+
+const origin = "https://munui.xiyo.dev";
+const hit = {
+  id: 195893,
+  pageURL: "https://pixabay.com/en/blossom-195893/",
+  tags: "꽃, 봄",
+  webformatURL: "https://pixabay.com/get/abc_640.jpg",
+  largeImageURL: "https://pixabay.com/get/abc_1280.jpg",
+  imageWidth: 4000,
+  imageHeight: 2250,
+  user: "Josch13",
+  user_id: 48777,
+};
+const shot = {
+  id: 2014422,
+  width: 3024,
+  height: 4032,
+  url: "https://www.pexels.com/photo/2014422/",
+  photographer: "Joey",
+  photographer_url: "https://www.pexels.com/@joey",
+  alt: "Rocks",
+  src: {
+    medium: "https://images.pexels.com/photos/2014422/m.jpeg",
+    large: "https://images.pexels.com/photos/2014422/l.jpeg",
+    large2x: "https://images.pexels.com/photos/2014422/l2.jpeg",
+  },
+};
+
+const free = {
+  pageid: 77,
+  index: 1,
+  title: "File:Coffee cup.svg",
+  imageinfo: [
+    {
+      thumburl: "https://thumb.wikimedia.org/a/330px-Coffee_cup.svg.png",
+      descriptionurl: "https://commons.wikimedia.org/wiki/File:Coffee_cup.svg",
+      width: 1600,
+      height: 900,
+      extmetadata: { LicenseShortName: { value: "CC0" }, Artist: { value: "<a>gnokii</a>" } },
+    },
+  ],
+};
+const open = {
+  id: "63807d59-9355-4ee8-b10f-7cc9d230597c",
+  title: "Meeting",
+  url: "https://cdn.stocksnap.io/img/960w/a.jpg",
+  thumbnail: "https://api.openverse.org/v1/images/63807d59/thumb/",
+  foreign_landing_url: "https://stocksnap.io/photo/a",
+  creator: "Ann",
+  creator_url: null,
+  width: 1500,
+  height: 1000,
+};
+
+/** 네 제공처가 한 장씩 준다. */
+function everyone(url: URL): Response {
+  if (url.hostname === "pixabay.com") return Response.json({ totalHits: 61, hits: [hit] });
+  if (url.hostname === "api.pexels.com") return Response.json({ photos: [shot] });
+  if (url.pathname.includes("auth_tokens"))
+    return Response.json({ access_token: "token", expires_in: 3600 });
+  if (url.hostname === "api.openverse.org")
+    return Response.json({ page: 1, page_count: 1, results: [open] });
+  return Response.json({ query: { pages: [free] } });
+}
+
+/** 제공처 대신 답하는 fetch. 받은 주소와 머리를 남긴다. */
+function upstream(answer: (url: URL) => Response) {
+  const fake = vi.fn(async (input: URL | string, _init?: RequestInit) => answer(new URL(input)));
+  vi.stubGlobal("fetch", fake);
+  return fake;
+}
+const asked = (fake: ReturnType<typeof upstream>, host: string) =>
+  new URL(fake.mock.calls.find(([url]) => new URL(url).hostname === host)![0]);
+
+function get(path: string, bindings: Partial<App["Bindings"]> = {}, method = "GET") {
+  return handleApi(new Request(`${origin}/api/photos${path}`, { method }), {
+    PHOTO_LIMIT: { limit: async () => ({ success: true }) },
+    PIXABAY_KEY: "pixabay-secret",
+    PEXELS_KEY: "pexels-secret",
+    ...bindings,
+  } as App["Bindings"]);
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
+
+describe("GET /api/photos", () => {
+  it("모든 제공처를 한 번에 찾아 번갈아 놓고 자료실은 뒤에 둔다. 열쇠는 답에 없다", async () => {
+    const fake = upstream(everyone);
+    const response = await get("?q=%20벚꽃%20%20길&lang=ko-KR", { OPENVERSE_KEY: "id:secret" });
+    expect(response.status).toBe(200);
+    const text = await response.text();
+    expect(text).not.toContain("secret");
+    const found = JSON.parse(text) as PhotoPage;
+    expect(found.items.map((item) => item.source)).toEqual([
+      "pixabay",
+      "pexels",
+      "openverse",
+      "wikimedia",
+    ]);
+    expect(found.sources).toEqual(["pixabay", "pexels", "openverse", "wikimedia"]);
+    expect(found.next).toBe(2);
+    expect(found.items[0]).toEqual({
+      source: "pixabay",
+      id: "195893",
+      title: "꽃, 봄",
+      author: "Josch13",
+      authorUrl: "https://pixabay.com/users/Josch13-48777/",
+      pageUrl: hit.pageURL,
+      thumb: "https://pixabay.com/get/abc_340.jpg",
+      preview: hit.webformatURL,
+      width: 4000,
+      height: 2250,
+    });
+    const pixabay = asked(fake, "pixabay.com").searchParams;
+    expect([pixabay.get("q"), pixabay.get("lang")]).toEqual(["벚꽃 길", "ko"]);
+    expect(pixabay.get("safesearch")).toBe("true");
+    expect(asked(fake, "api.pexels.com").searchParams.get("locale")).toBe("ko-KR");
+    expect(asked(fake, "commons.wikimedia.org").searchParams.get("gsrsearch")).toContain(
+      "haslicense:unrestricted",
+    );
+  });
+
+  it("한 곳이 막혀도 나머지를 보이고, 모두 막히면 까닭을 알린다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    upstream((url) =>
+      url.hostname === "pixabay.com" ? new Response("no", { status: 500 }) : everyone(url),
+    );
+    const found = (await (await get("?q=a")).json()) as PhotoPage;
+    expect(found.sources).toEqual(["pexels", "wikimedia"]);
+    upstream(() => new Response("no", { status: 500 }));
+    expect((await get("?q=a")).status).toBe(502);
+    upstream(() => new Response("limit", { status: 429 }));
+    expect((await get("?q=a")).status).toBe(429);
+  });
+
+  it("열쇠를 넣지 않은 제공처에는 묻지 않는다", async () => {
+    const fake = upstream(everyone);
+    await get("?q=a", { PIXABAY_KEY: undefined, PEXELS_KEY: undefined });
+    expect(fake.mock.calls.map(([url]) => new URL(url).hostname)).toEqual([
+      "commons.wikimedia.org",
+    ]);
+  });
+
+  it("방향이 다르거나 저작권이 있는 것은 뺀다", async () => {
+    const kept = structuredClone(free);
+    kept.imageinfo[0].extmetadata.LicenseShortName.value = "CC BY-SA 4.0";
+    upstream((url) =>
+      url.hostname === "commons.wikimedia.org"
+        ? Response.json({ query: { pages: [kept, { ...free, pageid: 78 }] } })
+        : everyone(url),
+    );
+    const wide = (await (await get("?orientation=landscape")).json()) as PhotoPage;
+    expect(wide.items.map((item) => item.id)).toEqual(["195893", "78"]);
+  });
+
+  it("틀린 조건은 기본값으로 읽는다", async () => {
+    const fake = upstream(everyone);
+    await get("?kind=x&orientation=y&page=-3&lang=!");
+    const params = asked(fake, "pixabay.com").searchParams;
+    expect(params.get("image_type")).toBe("photo");
+    expect(params.get("orientation")).toBe("all");
+    expect(params.get("page")).toBe("1");
+    expect(params.get("lang")).toBe("en");
+  });
+
+  it("너무 잦으면 제공처에 묻지 않고 막는다", async () => {
+    const fake = upstream(() => Response.json({}));
+    const response = await get("", { PHOTO_LIMIT: { limit: async () => ({ success: false }) } });
+    expect(response.status).toBe(429);
+    expect(fake).not.toHaveBeenCalled();
+  });
+});
+
+describe("GET /api/photos/:source/:id", () => {
+  it("번호로 큰 파일을 찾아 그대로 준다", async () => {
+    const fake = upstream((url) =>
+      url.pathname === "/api/"
+        ? Response.json({ totalHits: 1, hits: [hit] })
+        : new Response("jpeg", { headers: { "Content-Type": "image/jpeg" } }),
+    );
+    const response = await get("/pixabay/195893");
+    expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(await response.text()).toBe("jpeg");
+    expect(String(fake.mock.calls[1][0])).toBe(hit.largeImageURL);
+  });
+
+  it("없는 제공처나 번호가 아닌 주소는 받지 않는다", async () => {
+    const fake = upstream(() => Response.json({}));
+    expect((await get("/other/1")).status).toBe(404);
+    expect((await get("/pixabay/https%3A%2F%2Fevil.example")).status).toBe(404);
+    expect((await get("/pixabay/1", {}, "POST")).status).toBe(405);
+    expect(fake).not.toHaveBeenCalled();
+  });
+
+  it("내려간 사진은 404, 그림이 아닌 답은 502다", async () => {
+    upstream(() => Response.json({ totalHits: 0, hits: [] }));
+    expect((await get("/pixabay/1")).status).toBe(404);
+    upstream((url) =>
+      url.pathname === "/api/"
+        ? Response.json({ totalHits: 1, hits: [hit] })
+        : new Response("<html>", { headers: { "Content-Type": "text/html" } }),
+    );
+    expect((await get("/pixabay/1")).status).toBe(502);
+  });
+});

@@ -230,7 +230,25 @@ export default {
 
   // 작업창 탭
   "tabs.label": "작업창",
-  "tabs.find": "찾기",
+  "tabs.icons": "아이콘",
+  "tabs.photos": "사진",
+
+  "photo.search": "사진 검색",
+  "photo.kind": "갈래",
+  "photo.kind.photo": "사진",
+  "photo.kind.illustration": "일러스트",
+  "photo.orientation": "방향",
+  "photo.orientation.any": "모든 방향",
+  "photo.orientation.landscape": "가로",
+  "photo.orientation.portrait": "세로",
+  "photo.results": "찾은 사진",
+  "photo.empty": "맞는 사진이 없습니다.",
+  "photo.loading": "받는 중…",
+  "photo.scale": "넣는 크기(슬라이드 대비)",
+  "photo.copy": "그림 복사",
+  "photo.credit": "사진 제공: {source}",
+  "photo.searchFailed": "사진을 찾지 못했습니다.",
+  "photo.fileFailed": "사진을 받지 못했습니다.",
 
   // 건의 페이지
   "suggestions.title": "무늬 건의하기",
@@ -290,21 +308,23 @@ export default {
   // 개인정보처리방침. 법적 문서라 한국어가 원문이고, 다른 언어는 번역본이다(머리에 privacy.translation을 단다).
   "privacy.title": "무늬 개인정보처리방침",
   "privacy.translation": "번역본입니다. 한국어 원문과 다르면 한국어 원문이 우선합니다.",
-  "privacy.effective": "시행일: 2026년 12월 16일",
+  "privacy.effective": "시행일: 2026년 12월 22일",
   "privacy.intro":
-    "무늬(Munui)는 PowerPoint 작업창에서 아이콘을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘을 받는 요청만 보냅니다. 광고와 사용 분석 도구도 쓰지 않습니다.",
+    "무늬(Munui)는 PowerPoint 작업창에서 아이콘과 사진을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘, 사진을 받는 요청만 보냅니다. 광고와 사용 분석 도구도 쓰지 않습니다.",
   "privacy.documents": "문서와 검색어",
   "privacy.documentsBody":
-    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘을 슬라이드에 넣기만 합니다. 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다.",
+    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘과 사진을 슬라이드에 넣기만 합니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Pixabay, Pexels, Openverse, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과만 하루 동안 Cloudflare 캐시에 둡니다.",
   "privacy.suggestions": "건의하기",
   "privacy.suggestionsBody":
     "{link}로 보낸 내용과 적은 이름(선택), 공개 여부, 보낸 시각을 Cloudflare D1에 저장합니다. 공개 건의는 건의 페이지에서 누구나 보고, 비공개 건의는 운영자와 보낸 작업창에서만 봅니다. 보낸 건의를 다시 보게 하려고 작업창(브라우저)에 무작위 열쇠를 하나 만들어 그 안에 기억해 두고, 서버에는 그 열쇠를 되돌릴 수 없게 바꾼 값(SHA-256)만 건의와 함께 저장합니다. 이 열쇠에는 이름이나 기기 정보가 들어 있지 않습니다. 보낼 때의 IP 주소는 너무 잦은 요청을 막는 데만 쓰고 저장하지 않습니다. 보낸 건의를 지우고 싶으면 건의하기로 알려 주세요.",
   "privacy.requests": "외부 서비스에 보내는 요청",
   "privacy.requestsBody":
-    "화면과 아이콘을 받을 때 아래 서비스에 요청이 갑니다. 웹 요청이므로 IP 주소와 브라우저 정보, 요청한 파일의 주소가 전달되며, 각 회사의 방침에 따라 처리됩니다.",
-  "privacy.cloudflare": "Cloudflare: 무늬의 화면 파일과 아이콘 목록, 건의 저장",
+    "화면과 아이콘, 사진을 받을 때 아래 서비스에 요청이 갑니다. 웹 요청이므로 IP 주소와 브라우저 정보, 요청한 파일의 주소가 전달되며, 각 회사의 방침에 따라 처리됩니다.",
+  "privacy.cloudflare": "Cloudflare: 무늬의 화면 파일과 아이콘 목록, 건의 저장, 사진 검색 중계",
   "privacy.google": "Google(fonts.gstatic.com): 화면에 보이는 아이콘과 고른 아이콘의 그림",
   "privacy.microsoft": "Microsoft(appsforoffice.microsoft.com): PowerPoint와 연결하는 Office.js",
+  "privacy.photos":
+    "Pixabay(pixabay.com), Pexels(images.pexels.com), Openverse(api.openverse.org와 원본이 있는 곳), Wikimedia(thumb.wikimedia.org): 사진 탭을 열었을 때 화면에 보이는 사진",
   "privacy.contact": "문의: {link}",
 
   // Worker와 입력 검사가 거절한 까닭. 키 뒤쪽이 오류 코드다(Worker가 { error, code, params }로 준다).
@@ -321,4 +341,7 @@ export default {
   "apiError.name_unreadable": "이름을 읽지 못했습니다.",
   "apiError.name_too_long": "이름은 {max}자까지입니다.",
   "apiError.visibility_invalid": "공개와 비공개 중 하나를 골라 주세요.",
+  "apiError.photo_too_often": "사진 요청이 너무 잦습니다. 잠시 뒤에 다시 해 주세요.",
+  "apiError.photo_unavailable": "사진 제공처가 답하지 않습니다. 잠시 뒤에 다시 해 주세요.",
+  "apiError.photo_missing": "제공처에서 내려간 사진입니다. 다른 사진을 골라 주세요.",
 } satisfies Record<string, string>;

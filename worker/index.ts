@@ -2,6 +2,7 @@
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { refuse, type App } from "./api.js";
+import { photos } from "./photos.js";
 import { suggestions } from "./suggestions.js";
 
 const app = new Hono<App>()
@@ -10,6 +11,7 @@ const app = new Hono<App>()
     if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
   })
   .route("/api/suggestions", suggestions)
+  .route("/api/photos", photos)
   .all("/api/*", () => {
     throw refuse(404, "not_found");
   })

@@ -33,6 +33,7 @@
     <li>{t("privacy.cloudflare")}</li>
     <li>{t("privacy.google")}</li>
     <li>{t("privacy.microsoft")}</li>
+    <li>{t("privacy.photos")}</li>
   </ul>
   <p>
     {contact[0]}<a class={[link]} href={resolve("/support")}>{t("support.title")}</a>{contact[1]}

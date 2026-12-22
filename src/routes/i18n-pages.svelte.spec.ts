@@ -16,11 +16,11 @@ describe("작업창 탭 줄", () => {
   it("일본어로 바꾸면 탭 이름이 일본어다", async () => {
     await setLocale("ja-JP");
     await render(PaneTabs, {
-      tabs: [{ value: "find", label: "tabs.find", glyph: "search" }],
-      tab: "find",
+      tabs: [{ value: "photos", label: "tabs.photos", glyph: "photo" }],
+      tab: "photos",
       onTab: vi.fn(),
     });
-    await expect.element(page.getByRole("tab", { name: "検索" })).toBeVisible();
+    await expect.element(page.getByRole("tab", { name: "写真" })).toBeVisible();
     await expect.element(page.getByRole("tablist", { name: "作業ウィンドウ" })).toBeVisible();
   });
 });

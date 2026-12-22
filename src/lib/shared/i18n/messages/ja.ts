@@ -243,7 +243,25 @@ export default {
   "footer.license": "ライセンス",
 
   "tabs.label": "作業ウィンドウ",
-  "tabs.find": "検索",
+  "tabs.icons": "アイコン",
+  "tabs.photos": "写真",
+
+  "photo.search": "写真を検索",
+  "photo.kind": "種類",
+  "photo.kind.photo": "写真",
+  "photo.kind.illustration": "イラスト",
+  "photo.orientation": "向き",
+  "photo.orientation.any": "すべての向き",
+  "photo.orientation.landscape": "横",
+  "photo.orientation.portrait": "縦",
+  "photo.results": "見つかった写真",
+  "photo.empty": "一致する写真がありません。",
+  "photo.loading": "読み込み中…",
+  "photo.scale": "挿入サイズ（スライド比）",
+  "photo.copy": "画像をコピー",
+  "photo.credit": "写真提供：{source}",
+  "photo.searchFailed": "写真を検索できませんでした。",
+  "photo.fileFailed": "写真を読み込めませんでした。",
 
   "suggestions.title": "munui への要望",
   "suggestions.description":
@@ -300,21 +318,24 @@ export default {
   "privacy.title": "munui プライバシーポリシー",
   "privacy.translation":
     "本書は韓国語の原文を翻訳したものです。内容が異なる場合は韓国語の原文が優先します。",
-  "privacy.effective": "施行日：2026年12月16日",
+  "privacy.effective": "施行日：2026年12月22日",
   "privacy.intro":
-    "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンを探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面とアイコンを読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
+    "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
   "privacy.documents": "文書と検索語",
   "privacy.documentsBody":
-    "munui はプレゼンテーションの内容を読みません。選んだアイコンをスライドに挿入するだけです。検索は利用者の端末で行い、検索語をどこにも送りません。",
+    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Pixabay、Pexels、Openverse、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果だけを1日間 Cloudflare のキャッシュに置きます。",
   "privacy.suggestions": "要望",
   "privacy.suggestionsBody":
     "{link}から送った内容と入力した名前（任意）、公開設定、送信日時を Cloudflare D1 に保存します。公開の要望は要望ページで誰でも見られ、非公開の要望は運営者と送信した作業ウィンドウだけが見られます。送った要望を再び見られるよう、作業ウィンドウ（ブラウザー）にランダムなキーを1つ作って保存し、サーバーにはそのキーを元に戻せない形に変換した値（SHA-256）だけを要望とともに保存します。このキーには名前や端末の情報は含まれません。送信時の IP アドレスは過剰なリクエストを防ぐためだけに使い、保存しません。送った要望を削除したい場合は、要望ページからお知らせください。",
   "privacy.requests": "外部サービスへのリクエスト",
   "privacy.requestsBody":
-    "画面とアイコンを読み込むとき、以下のサービスにリクエストが送られます。Web リクエストのため、IP アドレス、ブラウザーの情報、リクエストしたファイルのアドレスが伝わり、各社のポリシーに従って処理されます。",
-  "privacy.cloudflare": "Cloudflare：munui の画面ファイルとアイコン一覧、要望の保存",
+    "画面、アイコン、写真を読み込むとき、以下のサービスにリクエストが送られます。Web リクエストのため、IP アドレス、ブラウザーの情報、リクエストしたファイルのアドレスが伝わり、各社のポリシーに従って処理されます。",
+  "privacy.cloudflare":
+    "Cloudflare：munui の画面ファイルとアイコン一覧、要望の保存、写真検索の中継",
   "privacy.google": "Google（fonts.gstatic.com）：画面に表示されるアイコンと選んだアイコンの画像",
   "privacy.microsoft": "Microsoft（appsforoffice.microsoft.com）：PowerPoint と連携する Office.js",
+  "privacy.photos":
+    "Pixabay（pixabay.com）、Pexels（images.pexels.com）、Openverse（api.openverse.org と原本の掲載元）、Wikimedia（thumb.wikimedia.org）：「写真」タブを開いたときに画面に表示される写真",
   "privacy.contact": "お問い合わせ：{link}",
 
   "apiError.not_found": "このアドレスはありません。",
@@ -330,4 +351,9 @@ export default {
   "apiError.name_unreadable": "名前を読み取れませんでした。",
   "apiError.name_too_long": "名前は{max}文字までです。",
   "apiError.visibility_invalid": "公開か非公開を選んでください。",
+  "apiError.photo_too_often":
+    "写真のリクエストが多すぎます。しばらくしてからもう一度お試しください。",
+  "apiError.photo_unavailable":
+    "写真の提供元が応答しません。しばらくしてからもう一度お試しください。",
+  "apiError.photo_missing": "提供元で削除された写真です。別の写真を選んでください。",
 } satisfies Messages;
