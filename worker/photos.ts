@@ -72,7 +72,9 @@ export const photos = new Hono<App>()
     const failed = answers.flatMap((answer) =>
       answer.status === "rejected" ? [answer.reason as unknown] : [],
     );
-    if (found.length === 0) sourceFailed(failed[0]);
+    // 찾은 것이 없는데 막힌 곳이 있으면 "없음"이 아니라 까닭을 알려 다시 해 보게 한다.
+    if (failed.length > 0 && found.every((answer) => answer.items.length === 0))
+      sourceFailed(failed[0]);
     for (const error of failed) console.error(String(error));
     const lists = (archive: boolean) =>
       found
@@ -95,8 +97,12 @@ export const photos = new Hono<App>()
     return daily(new URL(`/api/photos/${source}/${id}`, c.req.url), async () => {
       const file = await sources[source].file(key, id).catch(sourceFailed);
       if (!file) throw refuse(404, "photo_missing");
+      // Poly Haven은 앱 이름을 밝히라고 한다.
       const image = await fetch(file, {
-        headers: { Accept: "image/jpeg, image/png", "User-Agent": userAgent },
+        headers: {
+          Accept: "image/jpeg, image/png",
+          "User-Agent": source === "polyhaven" ? "munui/1.0" : userAgent,
+        },
       });
       const type = image.headers.get("Content-Type")?.split(";")[0] ?? "";
       const size = Number(image.headers.get("Content-Length") ?? 0);

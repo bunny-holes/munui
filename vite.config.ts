@@ -96,6 +96,7 @@ export default defineConfig({
     ignorePatterns: [
       "static/sets/**",
       "scripts/sources/*.json",
+      "worker/polyhaven.json",
       "**/__snapshots__/**",
       "worker/worker-configuration.d.ts",
     ],

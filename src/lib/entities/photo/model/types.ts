@@ -4,6 +4,7 @@ export type PhotoSource =
   | "pexels"
   | "openverse"
   | "inaturalist"
+  | "polyhaven"
   | "ambientcg"
   | "nasa"
   | "cleveland"

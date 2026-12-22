@@ -4,6 +4,9 @@ import type { PhotoPage } from "../src/lib/entities/photo/model/types.js";
 import type { App } from "./api.js";
 import { handleApi } from "./index.js";
 
+// 미리 받아 둔 목록이라 가짜 fetch로는 비울 수 없다.
+vi.mock("./polyhaven.json", () => ({ default: [] }));
+
 const origin = "https://munui.xiyo.dev";
 const hit = {
   id: 195893,
@@ -164,13 +167,12 @@ describe("GET /api/photos", () => {
         ? Response.json({ error: { code: "cirrussearch-too-busy-error" } })
         : everyone(url),
     );
-    const search = async () => ((await (await get("?q=a", only)).json()) as PhotoPage).sources;
     const times = () => hosts(fake).filter((host) => host === "commons.wikimedia.org").length;
-    expect(await search()).toEqual(["wikimedia"]);
+    expect((await get("?q=a", only)).status).toBe(200);
     expect(times()).toBe(2);
     vi.spyOn(console, "error").mockImplementation(() => {});
     busy = 2;
-    expect(await search()).toEqual([]);
+    expect((await get("?q=a", only)).status).toBe(502);
     expect(times()).toBe(4);
   });
 

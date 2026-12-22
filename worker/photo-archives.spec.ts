@@ -1,6 +1,14 @@
 // 열쇠 없는 자료실을 가짜 답으로 시험한다. 답은 2026년 12월에 실제로 받은 것을 줄인 모양이다.
 import { afterEach, expect, it, vi } from "vite-plus/test";
-import { ambientcg, cleveland, inaturalist, nasa, phylopic, wellcome } from "./photo-archives.js";
+import {
+  ambientcg,
+  cleveland,
+  inaturalist,
+  nasa,
+  phylopic,
+  polyhaven,
+  wellcome,
+} from "./photo-archives.js";
 import type { Query } from "./photo-source.js";
 
 const query: Query = {
@@ -103,6 +111,20 @@ it("ambientCG: 배경이라는 말을 빼고 색 그림이 있는 질감을 찾�
   expect(calls[0].searchParams.get("q")).toBe("marble");
   expect(found.items.map((item) => item.id)).toEqual(["Marble012"]);
   expect(await ambientcg.file("", "Marble012")).toContain("/Marble012/Marble012_SQ_Color.jpg");
+});
+
+it("Poly Haven: 미리 받아 둔 목록에서 모든 낱말이 맞는 것을 찾는다", async () => {
+  const calls = upstream(() => ({}));
+  const sky = { ...query, english: "sky background" };
+  const found = await polyhaven.search("", sky);
+  expect(found.items).toHaveLength(30);
+  expect(found.items[0]).toMatchObject({ source: "polyhaven", width: 1920, height: 960 });
+  expect(found.next).toBe(2);
+  expect((await polyhaven.search("", { ...sky, orientation: "portrait" })).items).toEqual([]);
+  expect((await polyhaven.search("", { ...sky, english: "fox handshake" })).items).toEqual([]);
+  expect(await polyhaven.file("", found.items[0].id)).toContain("height=960");
+  expect(await polyhaven.file("", "no_such_asset")).toBeNull();
+  expect(calls).toEqual([]);
 });
 
 it("NASA: 저작권을 적은 것을 빼고, 큰 파일은 https로 준다", async () => {

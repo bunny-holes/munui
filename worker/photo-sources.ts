@@ -1,7 +1,15 @@
 // 스톡 사진 제공처. 저마다 다른 답을 무늬의 Photo로 옮긴다. 열쇠는 Worker 비밀 값이고 화면에는 가지 않는다. 열쇠 없이
 // 쓰는 자료실은 photo-archives.ts에 있다.
 import type { PhotoSource } from "../src/lib/entities/photo/model/types.js";
-import { ambientcg, cleveland, inaturalist, nasa, phylopic, wellcome } from "./photo-archives.js";
+import {
+  ambientcg,
+  cleveland,
+  inaturalist,
+  nasa,
+  phylopic,
+  polyhaven,
+  wellcome,
+} from "./photo-archives.js";
 import {
   faces,
   json,
@@ -309,6 +317,7 @@ export const sources: Record<PhotoSource, Source> = {
   pexels,
   openverse,
   inaturalist,
+  polyhaven,
   ambientcg,
   nasa,
   cleveland,

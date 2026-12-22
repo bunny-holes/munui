@@ -1,6 +1,7 @@
 // 열쇠 없이 쓰는 자료실: 자연 사진, 배경 질감, 우주, 명화, 옛 도감, 실루엣. 저작자를 적지 않아도 되는 것(CC0, 퍼블릭
 // 도메인)만 찾는다. iNaturalist 말고는 영어로만 찾으므로, 영어로 옮기지 못한 검색어는 묻지 않는다.
 import { isPhotoId } from "../src/lib/entities/photo/lib/photo.util.js";
+import polyhavenList from "./polyhaven.json" with { type: "json" };
 import {
   faces,
   json,
@@ -13,6 +14,10 @@ import {
 } from "./photo-source.js";
 
 const open = { key: () => "", archive: true } as const;
+
+/** 질감만 모은 곳에서 찾을 말. 모두가 질감이고 배경이라 그 말은 거르는 데 쓰지 않는다. */
+const materialWords = (english: string | null) =>
+  (english ?? "").replace(/\b(background|texture|pattern)s?\b/g, "").trim();
 
 // ---- iNaturalist: https://api.inaturalist.org/v2/docs/ ----
 // 동식물 사진. 검색어와 이름이 똑같은 생물만 찾는다. 비슷한 이름까지 받으면 "ship"에 바퀴벌레가 나온다.
@@ -138,14 +143,12 @@ export const ambientcg: Source = {
   async search(_key, { q, english, orientation, page }) {
     // 크기를 알려 주지 않는 정사각형 그림이라 방향을 고르면 뺀다.
     if ((q && !english) || orientation !== "any") return nothing;
-    // 모두가 질감이고 배경이라 그 말은 거르는 데 쓰지 않는다.
-    const words = (english ?? "").replace(/\b(background|texture|pattern)s?\b/g, "").trim();
     const answer = await json<{ numberOfResults: number; foundAssets: Material[] }>(
       withParams("https://ambientcg.com/api/v2/full_json", {
         type: "Material",
         sort: "popular",
         include: "displayData,imageData",
-        q: words,
+        q: materialWords(english),
         limit: pageSize,
         offset: (page - 1) * pageSize,
       }),
@@ -169,6 +172,57 @@ export const ambientcg: Source = {
     };
   },
   file: async (_key, id) => materialUrl(id),
+};
+
+// ---- Poly Haven: https://polyhaven.com/our-api ----
+// 하늘과 풍경, 실내 파노라마와 배경 질감. 목록은 미리 받아 둔 polyhaven.json에서 찾는다(`vp run polyhaven`).
+
+/** 인기 순. [이름표, 이름, 만든 사람, 찾을 말] */
+type Haven = [id: string, name: string, author: string, words: string];
+
+/** "skies"와 "sky"를 같은 말로 본다. */
+const singular = (word: string) => word.replace(/ies$/, "y").replace(/(?<=\w{2}[^s])s$/, "");
+const wordsOf = (text: string) =>
+  text
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(singular);
+const havens = (polyhavenList as Haven[]).map(([id, name, author, words]) => ({
+  id,
+  name,
+  author,
+  words: new Set(wordsOf(`${name} ${words}`)),
+}));
+
+const havenUrl = (id: string, height: number) =>
+  `https://cdn.polyhaven.com/asset_img/primary/${id}.png?height=${height}&format=jpg`;
+
+export const polyhaven: Source = {
+  ...open,
+  kinds: ["photo"],
+  async search(_key, { q, english, orientation, page }) {
+    // 모두 가로 그림이다.
+    if ((q && !english) || orientation === "portrait") return nothing;
+    const wanted = wordsOf(materialWords(english));
+    const found = havens.filter(({ words }) => wanted.every((word) => words.has(word)));
+    return {
+      items: found.slice((page - 1) * pageSize, page * pageSize).map(({ id, name, author }) => ({
+        source: "polyhaven",
+        id,
+        title: name,
+        author,
+        authorUrl: `https://polyhaven.com/a/${id}`,
+        pageUrl: `https://polyhaven.com/a/${id}`,
+        thumb: havenUrl(id, 240),
+        preview: havenUrl(id, 480),
+        width: 1920,
+        height: 960,
+      })),
+      next: page * pageSize < found.length ? page + 1 : null,
+    };
+  },
+  file: async (_key, id) => (havens.some((haven) => haven.id === id) ? havenUrl(id, 960) : null),
 };
 
 // ---- NASA: https://images.nasa.gov/docs/images.nasa.gov_api_docs.pdf ----
