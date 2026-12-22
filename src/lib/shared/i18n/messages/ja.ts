@@ -259,6 +259,8 @@ export default {
   "photo.loading": "読み込み中…",
   "photo.scale": "挿入サイズ（スライド比）",
   "photo.copy": "画像をコピー",
+  "photo.openverse":
+    "Openverse を利用していますが、Openverse による保証や認定を受けたものではありません。",
   "photo.creditAdded": "写真の中に出典を入れます：{credit}",
   "photo.credit": "写真提供：{source}",
   "photo.searchFailed": "写真を検索できませんでした。",

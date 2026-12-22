@@ -429,6 +429,10 @@
             >
               {photoSourceInfo[source].name}
             </a>{/each}{credit[1]}
+          <!-- Openverse의 이용 조건이 밝히라는 말이다. -->
+          {#if sources.includes("openverse")}<span class={["block"]}>
+              {t("photo.openverse")}
+            </span>{/if}
         </p>
       {/if}
     </section>

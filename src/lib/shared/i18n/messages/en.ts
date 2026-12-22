@@ -259,6 +259,7 @@ export default {
   "photo.loading": "Loading…",
   "photo.scale": "Insert size (of the slide)",
   "photo.copy": "Copy image",
+  "photo.openverse": "Made using Openverse, but not endorsed or certified by Openverse.",
   "photo.creditAdded": "The source is written on the photo: {credit}",
   "photo.credit": "Photos provided by {source}",
   "photo.searchFailed": "Could not search photos.",

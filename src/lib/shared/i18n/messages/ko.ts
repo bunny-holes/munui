@@ -246,6 +246,7 @@ export default {
   "photo.loading": "받는 중…",
   "photo.scale": "넣는 크기(슬라이드 대비)",
   "photo.copy": "그림 복사",
+  "photo.openverse": "Openverse로 찾지만, Openverse가 이 앱을 보증하거나 인증하지는 않습니다.",
   "photo.creditAdded": "사진 안에 출처를 적어 넣습니다: {credit}",
   "photo.credit": "사진 제공: {source}",
   "photo.searchFailed": "사진을 찾지 못했습니다.",
