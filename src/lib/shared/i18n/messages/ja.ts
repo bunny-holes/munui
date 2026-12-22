@@ -334,6 +334,7 @@ export default {
   "deck.minutes": "分",
   "deck.cafeWords": "コーヒー · 椅子 · 本 · 音楽",
   "nav.menu": "メニュー",
+  "background.label": "背景",
   "features.title": "機能",
   "features.search": "意味で探す",
   "features.searchBody":

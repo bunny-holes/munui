@@ -1,6 +1,7 @@
 <script lang="ts">
   import { t } from "#lib/shared/i18n/index.js";
   import IconPicker from "../IconPicker.container.svelte";
+  import Hint from "../Hint.view.svelte";
   import PaneTabs from "../PaneTabs.view.svelte";
   import Photos from "../Photos.container.svelte";
 
@@ -38,3 +39,4 @@
     {/snippet}
   </PaneTabs>
 </div>
+<Hint />

@@ -31,9 +31,25 @@
     "content_cut",
   ];
   const results = $derived([
-    { icon: "trending_up", name: t("samples.growth"), body: t("samples.growthBody") },
-    { icon: "sentiment_satisfied", name: t("samples.happy"), body: t("samples.happyBody") },
-    { icon: "savings", name: t("samples.saving"), body: t("samples.savingBody"), late: true },
+    {
+      icon: "trending_up",
+      name: t("samples.growth"),
+      body: t("samples.growthBody"),
+      figure: "+24%",
+    },
+    {
+      icon: "sentiment_satisfied",
+      name: t("samples.happy"),
+      body: t("samples.happyBody"),
+      figure: "4.8",
+    },
+    {
+      icon: "savings",
+      name: t("samples.saving"),
+      body: t("samples.savingBody"),
+      figure: "−18%",
+      late: true,
+    },
   ]);
 </script>
 
@@ -57,27 +73,43 @@
     <div class={["grid md:grid-cols-[minmax(0,1fr)_16rem]"]}>
       <div class={["dots flex items-center p-4 md:p-10"]}>
         <div class={["slide w-full rounded-md shadow-sm"]}>
-          <p class={["text-[4.6cqi] font-semibold"]}>{t("samples.results")}</p>
-          <div class={["my-auto grid grid-cols-3 gap-[3cqi]"]}>
+          <div class={["flex items-baseline justify-between"]}>
+            <p class={["text-[4.8cqi] leading-tight font-semibold tracking-tight"]}>
+              {t("samples.results")}
+            </p>
+            <p class={["text-slide-note font-medium text-slate-600 tabular-nums"]}>2026</p>
+          </div>
+          <div class={["mt-[4cqi] grid flex-1 grid-cols-3 gap-[2cqi]"]}>
             {#each results as item (item.icon)}
-              <div class={["flex flex-col items-center gap-[1.6cqi] text-center"]}>
-                <span
+              <div
+                class={[
+                  "flex flex-col rounded-[1.4cqi] p-[2.6cqi]",
+                  item.late ? "bg-blue-900 text-white" : "bg-slate-100",
+                ]}
+              >
+                <span class={["relative flex size-[9cqi]", item.late && "seat"]}>
+                  <InkIcon
+                    name={item.icon}
+                    size={`size-full ${item.late ? "arrive" : "text-blue-900"}`}
+                    weight={300}
+                  />
+                </span>
+                <p
                   class={[
-                    "relative flex size-[17cqi] items-center justify-center rounded-full",
-                    item.late && "seat",
+                    "mt-auto text-[7.4cqi] leading-none font-semibold tracking-tight tabular-nums",
                   ]}
                 >
-                  <span
-                    class={[
-                      "flex size-full items-center justify-center rounded-full bg-[#1f3a8a] text-white",
-                      item.late && "arrive",
-                    ]}
-                  >
-                    <InkIcon name={item.icon} size="size-[55%]" />
-                  </span>
-                </span>
-                <p class={["text-[3.6cqi] leading-tight font-semibold"]}>{item.name}</p>
-                <p class={["text-[2.6cqi] leading-snug text-[#475569]"]}>{item.body}</p>
+                  {item.figure}
+                </p>
+                <p class={["pt-[1.6cqi] text-[2.8cqi] leading-tight font-semibold"]}>{item.name}</p>
+                <p
+                  class={[
+                    "pt-[0.6cqi] text-[2.2cqi] leading-snug",
+                    item.late ? "text-blue-100" : "text-slate-600",
+                  ]}
+                >
+                  {item.body}
+                </p>
               </div>
             {/each}
           </div>
@@ -104,7 +136,7 @@
         <div class={["flex h-12 items-center gap-3 px-3 max-md:hidden"]}>
           <InkIcon name="savings" size="size-6" />
           <span class={["flex-1 font-semibold"]}>savings</span>
-          <span class={["size-4 rounded-sm bg-[#1f3a8a]"]}></span>
+          <span class={["size-4 rounded-sm bg-blue-900"]}></span>
         </div>
         <span
           class={[
@@ -138,7 +170,7 @@
     .chosen {
       animation: choose 0.3s 0.9s ease-out backwards;
     }
-    .arrive {
+    .seat :global(.arrive) {
       animation: arrive 0.5s 1.5s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
     }
     .seat::before {
@@ -146,7 +178,7 @@
       position: absolute;
       inset: 0;
       border: 1px dashed #94a3b8;
-      border-radius: 50%;
+      border-radius: 12%;
       animation: leave 0.3s 1.6s forwards;
     }
   }

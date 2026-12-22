@@ -10,6 +10,8 @@
   import { insertSize, insertSizes, svgSize } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
   import { read, write } from "#lib/shared/storage/index.js";
+  import Choices from "./Choices.view.svelte";
+  import { cell, idle, primary } from "./pane-classes.js";
   import Glyph from "./Glyph.view.svelte";
   import StepSlider from "./StepSlider.view.svelte";
 
@@ -130,8 +132,6 @@
         }
       : { glyph: "insert" as const, text: t("insert.label"), label: insertLabel, run: onInsert },
   );
-  const cell =
-    "flex items-center justify-center -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
 {#snippet swatches(list: string[], label: string)}
@@ -148,7 +148,8 @@
         title={`${label} ${color.toUpperCase()}`}
         aria-pressed={color === look.color.toLowerCase()}
         class={[
-          "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "w-full bg-surface-50-950",
+          cell,
           color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
         ]}
         onclick={() => onLook({ color })}
@@ -283,37 +284,26 @@
           {@render swatches(recentColors, t("insert.recentColors"))}
         {/if}
         {#if sized}
-          <div
-            role="radiogroup"
-            aria-label={t("insert.size")}
-            title={t("insert.size")}
-            class={["grid h-9 grid-cols-[2.5rem_repeat(4,1fr)] gap-px bg-line-division"]}
-          >
+          <div class={["grid h-9 grid-cols-[2.5rem_repeat(4,1fr)] gap-px bg-line-division"]}>
             <span class={["flex items-center justify-center bg-surface-50-950"]}>
               <Glyph name="size" />
             </span>
-            {#each insertSizes as step (step.value)}
-              <label
-                title={`${step.label} · ${step.value}pt`}
-                class={[
-                  "relative flex cursor-pointer items-center justify-center text-xs tabular-nums -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-                  size === step.value
-                    ? "bg-accent-low font-semibold text-accent"
-                    : "bg-surface-50-950 text-surface-700-300 hover:bg-accent-hover",
-                ]}
-              >
-                <input
-                  type="radio"
-                  name="insert-size"
-                  aria-label={`${step.label} · ${step.value}pt`}
-                  class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-                  value={step.value}
-                  checked={size === step.value}
-                  onchange={() => onLook({ size: step.value })}
-                />
-                <span aria-hidden="true">{step.value}pt</span>
-              </label>
-            {/each}
+            <Choices
+              label={t("insert.size")}
+              name="insert-size"
+              items={insertSizes.map((step) => ({
+                value: step.value,
+                label: `${step.label} · ${step.value}pt`,
+              }))}
+              value={size}
+              onChoose={(value) => onLook({ size: value })}
+              class="col-span-4 grid grid-cols-subgrid gap-px"
+              cell="bg-surface-50-950 text-xs text-surface-700-300 tabular-nums has-checked:font-semibold"
+            >
+              {#snippet face(item)}
+                <span aria-hidden="true">{item.value}pt</span>
+              {/snippet}
+            </Choices>
           </div>
         {/if}
         {#if settings}
@@ -326,9 +316,7 @@
       type="button"
       aria-label={main.label}
       title={canInsert || onCopyImage ? main.label : t("insert.outside")}
-      class={[
-        "sticky bottom-0 z-10 col-span-2 flex h-11 items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
-      ]}
+      class={["sticky bottom-0 z-10 col-span-2 h-11", primary]}
       disabled={!name || (!canInsert && !onCopyImage) || busy}
       onclick={main.run}
     >
@@ -344,8 +332,9 @@
       class={[
         foldable ? "col-span-1" : "col-span-2",
         "sticky bottom-0 z-10",
-        "bg-surface-50-950 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
+        "w-full bg-surface-50-950",
         cell,
+        idle,
       ]}
       disabled={!name}
       onclick={onCopy}
@@ -361,9 +350,9 @@
         aria-controls={moreId}
         class={[
           "sticky bottom-0 z-10",
-          more
-            ? "flex items-center justify-center bg-accent-low text-accent -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
-            : [cell, "bg-surface-50-950"],
+          cell,
+          "w-full",
+          more ? "bg-accent-low text-accent" : "bg-surface-50-950",
         ]}
         onclick={toggleMore}
       >

@@ -399,9 +399,7 @@ describe("IconPicker.view", () => {
     expect(listed()).toEqual(["Material Symbols"]);
     await dialog.getByRole("button", { name: /Material Symbols/ }).click();
     expect(p.onSetChange).toHaveBeenCalledWith(set.id, expect.objectContaining({ fill: true }));
-    expect(document.querySelector<HTMLDialogElement>('[aria-labelledby="sets-title"]')?.open).toBe(
-      false,
-    );
+    await expect.element(dialog).not.toBeInTheDocument();
   });
 
   it("고른 아이콘에서 바뀌지 않는 설정 값은 빼고, 남는 것이 없으면 설정을 통째로 뺀다", async () => {

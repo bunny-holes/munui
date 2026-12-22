@@ -6,14 +6,14 @@
   let { title, tone, children }: Props = $props();
 
   const tones = {
-    light: "border-[#c9c9c9] bg-white text-[#0d0d0d]",
-    dark: "border-[#4a4a4a] bg-[#1a1a1a] text-[#f2f2f2]",
-    terminal: "border-[#4a4a4a] bg-[#0c0c0c] text-[#e4e4e4]",
+    light: "border-neutral-300 bg-white text-neutral-950",
+    dark: "border-neutral-600 bg-neutral-900 text-neutral-100",
+    terminal: "border-neutral-600 bg-neutral-950 text-neutral-200",
   };
   const bars = {
-    light: "border-[#e3e3e3] bg-[#f3f3f3]",
-    dark: "border-[#333] bg-[#222]",
-    terminal: "border-[#333] bg-[#222]",
+    light: "border-neutral-200 bg-neutral-100",
+    dark: "border-neutral-800 bg-neutral-900",
+    terminal: "border-neutral-800 bg-neutral-900",
   };
 </script>
 

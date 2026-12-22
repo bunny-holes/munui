@@ -3,7 +3,7 @@
 | span "Material Symbols" | #101010 | #fafafa | 18.23 | 통과 |
 | span "search" | #101010 | #fafafa | 18.23 | 통과 |
 | span "400 Regular" | #101010 | #fafafa | 18.23 | 통과 |
-| span "넣기" | #fafafa | #2256bb | 6.46 | 통과 |
+| span "넣기" | #f3f7fe | #2256bb | 6.27 | 통과 |
 | dd "검색 칸으로" | #101010 | #fafafa | 18.23 | 통과 |
 | dd "아이콘 사이 옮기기" | #101010 | #fafafa | 18.23 | 통과 |
 | dd "슬라이드에 넣기" | #101010 | #fafafa | 18.23 | 통과 |

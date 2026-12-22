@@ -2,6 +2,8 @@
 <script lang="ts">
   import { photoSourceInfo, type Photo, type PhotoSource } from "#lib/entities/photo/index.js";
   import { t, type MessageKey } from "#lib/shared/i18n/index.js";
+  import PaneDialog from "./PaneDialog.view.svelte";
+  import { focus } from "./pane-classes.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
 
   type Props = {
@@ -11,8 +13,8 @@
   };
   let { selected, offered }: Props = $props();
 
-  let box = $state<HTMLDialogElement>();
-  export const open = (): void => box?.showModal();
+  let box = $state<ReturnType<typeof PaneDialog>>();
+  export const open = (): void => box?.open();
 
   const shortcuts: readonly { glyph: GlyphName; keys: readonly string[]; label: MessageKey }[] =
     $derived([
@@ -22,39 +24,10 @@
       { glyph: "close", keys: ["Esc"], label: "keys.clear" },
     ]);
 
-  const focus = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   const heading = "px-3 pt-3 pb-1 text-xs text-surface-700-300";
 </script>
 
-<dialog
-  closedby="any"
-  bind:this={box}
-  aria-labelledby="photo-help-title"
-  class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
-  ]}
-  onclick={(event) => {
-    if (event.target === box) box.close();
-  }}
->
-  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
-    <h2 id="photo-help-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      {t("help.title")}
-    </h2>
-    <button
-      type="button"
-      aria-label={t("close")}
-      title={t("close")}
-      class={[
-        "flex w-11 items-center justify-center border-s border-line-division hover:bg-accent-hover",
-        focus,
-      ]}
-      onclick={() => box?.close()}
-    >
-      <Glyph name="close" />
-    </button>
-  </div>
-
+<PaneDialog bind:this={box} title={t("help.title")}>
   {#if selected}
     <section aria-label={t("photo.picked")} class={["border-b border-line-division pb-3"]}>
       <h3 class={[heading]}>{t("photo.picked")}</h3>
@@ -133,4 +106,4 @@
       <p class={["px-3 pt-2 text-xs text-surface-700-300"]}>{t("photo.openverse")}</p>
     {/if}
   </section>
-</dialog>
+</PaneDialog>

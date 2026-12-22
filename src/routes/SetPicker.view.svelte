@@ -8,6 +8,7 @@
   } from "#lib/entities/icon-set/index.js";
   import { defaultValues } from "#lib/entities/icon-set/index.js";
   import { formatNumber, t, tOr, type MessageKey } from "#lib/shared/i18n/index.js";
+  import Choices from "./Choices.view.svelte";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import { favoriteSets } from "./icon-picker.svelte.js";
 
@@ -50,32 +51,17 @@
   }
 </script>
 
-<div
-  role="radiogroup"
-  aria-label={t("sets.design")}
-  class={["grid grid-cols-6 border-b border-line-structure"]}
+<Choices
+  label={t("sets.design")}
+  name="set-look"
+  items={filters.map((item) => ({ ...item, label: t(item.label) }))}
+  value={filter}
+  onChoose={onFilter}
+  class="grid grid-cols-6 border-b border-line-structure"
+  cell="h-9 border-s border-line-division first:border-s-0"
 >
-  {#each filters as choice (choice.value)}
-    <label
-      title={t(choice.label)}
-      class={[
-        "relative flex h-9 cursor-pointer items-center justify-center border-s border-line-division first:border-s-0 -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-        choice.value === filter ? "bg-accent-low text-accent" : "hover:bg-accent-hover",
-      ]}
-    >
-      <input
-        type="radio"
-        name="set-look"
-        aria-label={t(choice.label)}
-        class={["sr-only"]}
-        value={choice.value}
-        checked={choice.value === filter}
-        onchange={() => onFilter(choice.value)}
-      />
-      <Glyph name={choice.glyph} />
-    </label>
-  {/each}
-</div>
+  {#snippet face(item)}<Glyph name={item.glyph} />{/snippet}
+</Choices>
 <ul aria-label={t("sets.list")} class={["divide-y divide-line-hair"]}>
   {#if filter === "all" && favoriteCount !== undefined}
     <li>

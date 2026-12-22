@@ -1,5 +1,6 @@
 <!-- @component 작업창 안 건의: 짧은 폼과 "내 건의" 목록. 비공개 건의도 보낸 이 작업창에서는 답과 함께 다시 보인다. -->
 <script lang="ts">
+  import { cell, focus, primary } from "./pane-classes.js";
   import {
     suggestionLimits,
     type MySuggestion,
@@ -49,7 +50,6 @@
   }
 
   const blank = " ";
-  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
 <form class={["flex flex-col border-b border-line-structure"]} onsubmit={submit} oninput={onEdit}>
@@ -64,7 +64,7 @@
       placeholder={t("suggest.placeholder")}
       class={[
         "field-sizing-content max-h-64 min-h-24 resize-y border-0 bg-transparent px-3 py-2 text-sm placeholder:text-surface-600-400",
-        focusRing,
+        focus,
       ]}
       bind:value={body}></textarea>
   </label>
@@ -100,13 +100,7 @@
     >
       {error ?? (sent ? t(sentMessage[sent]) : blank)}
     </p>
-    <button
-      type="submit"
-      disabled={sending}
-      class={[
-        "btn btn-sm h-10 shrink-0 preset-filled-primary-600-400 px-5 font-semibold outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
-      ]}
-    >
+    <button type="submit" disabled={sending} class={["h-10 shrink-0 px-5", primary]}>
       {sending ? t("suggest.sending") : t("suggest.send")}
     </button>
   </div>
@@ -151,10 +145,7 @@
       <p class={["flex flex-1 items-center px-3 py-2 text-xs text-error-700-300"]}>{failure}</p>
       <button
         type="button"
-        class={[
-          "h-9 shrink-0 border-s border-line-division px-3 text-xs hover:bg-accent-hover",
-          focusRing,
-        ]}
+        class={["h-9 w-auto shrink-0 border-s border-line-division px-3 text-xs", cell]}
         onclick={onRetry}
       >
         {t("retry")}

@@ -163,25 +163,3 @@
     outline-offset: -2px;
   }
 }
-
-/* 대화 상자는 짧게 떠오르고 가라앉는다. 지원하지 않는 브라우저에서는 바로 열린다. */
-@layer base {
-  @media (prefers-reduced-motion: no-preference) {
-    dialog {
-      opacity: 0;
-      translate: 0 0.5rem;
-      transition-property: opacity, translate, display, overlay;
-      transition-duration: 0.15s;
-      transition-timing-function: ease-out;
-      transition-behavior: allow-discrete;
-    }
-    dialog[open] {
-      opacity: 1;
-      translate: 0 0;
-      @starting-style {
-        opacity: 0;
-        translate: 0 0.5rem;
-      }
-    }
-  }
-}

@@ -12,6 +12,8 @@
     type PhotoSource,
   } from "#lib/entities/photo/index.js";
   import { t } from "#lib/shared/i18n/index.js";
+  import Choices from "./Choices.view.svelte";
+  import { cell, focus, idle, primary } from "./pane-classes.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import PhotoHelp from "./PhotoHelp.view.svelte";
   import { Reorder } from "./reorder.svelte.js";
@@ -196,30 +198,7 @@
     "nature",
   ] as const satisfies readonly GlyphName[];
   let help = $state<ReturnType<typeof PhotoHelp>>();
-
-  const focus = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
-  const cell = ["flex items-center justify-center hover:bg-accent-hover", focus];
 </script>
-
-{#snippet choice(name: string, label: string, glyph: GlyphName, on: boolean, choose: () => void)}
-  <label
-    title={label}
-    class={[
-      "relative flex flex-1 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-      on ? "bg-accent-low text-accent" : "text-surface-700-300 hover:bg-accent-hover",
-    ]}
-  >
-    <input
-      type="radio"
-      {name}
-      aria-label={label}
-      class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-      checked={on}
-      onchange={choose}
-    />
-    <Glyph name={glyph} />
-  </label>
-{/snippet}
 
 <svelte:window onkeydown={onWindowKey} />
 
@@ -261,17 +240,17 @@
       </button>
     </div>
     <div class={["flex h-9 items-stretch border-t border-line-division"]}>
-      <div role="radiogroup" aria-label={t("photo.kind")} class={["flex w-27 shrink-0"]}>
-        {#each photoKinds as value (value)}
-          {@render choice(
-            "photo-kind",
-            t(`photo.kind.${value}`),
-            kindGlyphs[value],
-            !favored && kind === value,
-            () => onKind(value),
-          )}
-        {/each}
-      </div>
+      <Choices
+        label={t("photo.kind")}
+        name="photo-kind"
+        items={photoKinds.map((value) => ({ value, label: t(`photo.kind.${value}`) }))}
+        value={favored ? null : kind}
+        onChoose={onKind}
+        class="flex w-27 shrink-0"
+        cell="text-surface-700-300"
+      >
+        {#snippet face(item)}<Glyph name={kindGlyphs[item.value]} />{/snippet}
+      </Choices>
       <div
         role="group"
         aria-label={t("photo.topics")}
@@ -349,7 +328,7 @@
           <button
             type="button"
             class={[
-              "border border-line-structure px-3 py-1.5 text-sm hover:bg-accent-hover",
+              "btn btn-sm preset-outlined-surface-200-800 hover:bg-accent-hover hover:filter-none!",
               focus,
             ]}
             onclick={onRetry}
@@ -505,9 +484,7 @@
           type="button"
           aria-label={outside ? t("photo.copy") : t("insert.button")}
           title={outside ? t("photo.copy") : canInsert ? t("insert.button") : t("insert.outside")}
-          class={[
-            "flex min-w-0 flex-1 items-center justify-center bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
-          ]}
+          class={["h-auto min-w-0 flex-1 gap-0", primary]}
           disabled={!selected || !(canInsert || outside) || working}
           onclick={outside ? onCopy : onInsert}
         >
@@ -518,47 +495,37 @@
         </button>
         {#if !outside}
           <!-- 슬라이드에서 사진이 차지하는 크기를 그림으로 고른다. -->
-          <div
-            role="radiogroup"
-            aria-label={t("photo.scale")}
-            class={["flex shrink-0 border-e border-line-division"]}
+          <Choices
+            label={t("photo.scale")}
+            name="photo-scale"
+            items={photoScales.map((value) => ({
+              value,
+              label: `${value}%`,
+              title: `${t("photo.scale")} ${value}%`,
+            }))}
+            value={scale}
+            onChoose={onScale}
+            class="flex shrink-0 border-e border-line-division"
+            cell="w-9 flex-none text-surface-600-400 @max-[19.5rem]/pane:w-7"
           >
-            {#each photoScales as step (step)}
-              <label
-                title={`${t("photo.scale")} ${step}%`}
-                class={[
-                  "relative flex w-9 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-7",
-                  scale === step
-                    ? "bg-accent-low text-accent"
-                    : "text-surface-600-400 hover:bg-accent-hover",
-                ]}
+            {#snippet face(item)}
+              <span
+                aria-hidden="true"
+                class={["flex h-3.5 w-5.5 items-center justify-center border border-current"]}
               >
-                <input
-                  type="radio"
-                  name="photo-scale"
-                  aria-label={`${step}%`}
-                  class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-                  checked={scale === step}
-                  onchange={() => onScale(step)}
-                />
                 <span
-                  aria-hidden="true"
-                  class={["flex h-3.5 w-5.5 items-center justify-center border border-current"]}
-                >
-                  <span class={["bg-current"]} style:width={`${step}%`} style:height={`${step}%`}
-                  ></span>
-                </span>
-              </label>
-            {/each}
-          </div>
+                  class={["bg-current"]}
+                  style:width={`${item.value}%`}
+                  style:height={`${item.value}%`}
+                ></span>
+              </span>
+            {/snippet}
+          </Choices>
           <button
             type="button"
             aria-label={t("photo.copy")}
             title={t("photo.copy")}
-            class={[
-              "w-11 shrink-0 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
-              cell,
-            ]}
+            class={["w-11 shrink-0", cell, idle]}
             disabled={!selected || working}
             onclick={onCopy}
           >

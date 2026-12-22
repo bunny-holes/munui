@@ -320,6 +320,7 @@ export default {
   "deck.minutes": "분",
   "deck.cafeWords": "커피 · 의자 · 책 · 음악",
   "nav.menu": "메뉴",
+  "background.label": "배경",
   "features.title": "기능",
   "features.search": "뜻으로 찾기",
   "features.searchBody":

@@ -11,18 +11,18 @@
   type Props = { name: FeatureArtName };
   let { name }: Props = $props();
 
-  const navy = "text-[#1f3a8a]";
+  const navy = "text-blue-900";
   /** 슬라이드 종이. 어두운 화면에서도 희다. */
-  const paper = "relative rounded-md border border-line-structure bg-white text-[#0f172a]";
+  const paper = "relative rounded-md border border-line-structure bg-white text-slate-900";
 </script>
 
 {#snippet arrow()}
   <span class={["shrink-0 text-xl text-surface-600-400"]}>→</span>
 {/snippet}
 {#snippet picked()}
-  <span class={["absolute -inset-1.5 border border-[#2256bb]"]}>
+  <span class={["absolute -inset-1.5 border border-blue-700"]}>
     {#each ["-top-1 -left-1", "-top-1 -right-1", "-bottom-1 -left-1", "-bottom-1 -right-1"] as at (at)}
-      <span class={["absolute size-2 rounded-full border border-[#2256bb] bg-white", at]}></span>
+      <span class={["absolute size-2 rounded-full border border-blue-700 bg-white", at]}></span>
     {/each}
   </span>
 {/snippet}
@@ -68,7 +68,7 @@
     <InkIcon name="favorite" size="size-11" weight={200} />
     <InkIcon name="favorite" size="size-11" weight={700} />
     <InkIcon name="favorite" size="size-11" fill />
-    <span class={["flex size-14 items-center justify-center rounded-full bg-[#1f3a8a] text-white"]}>
+    <span class={["flex size-14 items-center justify-center rounded-full bg-blue-900 text-white"]}>
       <InkIcon name="favorite" size="size-8" fill />
     </span>
   {:else if name === "insert"}
@@ -91,7 +91,7 @@
     {#each [false, true] as filled (filled)}
       {#if filled}{@render arrow()}{/if}
       <span class={[paper, "flex h-24 w-28 items-center justify-center"]}>
-        <span class={["relative block h-12 w-20 bg-[#93b4e8]"]}>
+        <span class={["relative block h-12 w-20 bg-blue-300"]}>
           {#if filled}
             <img
               src="/sample-photo.webp"

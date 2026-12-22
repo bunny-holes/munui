@@ -337,6 +337,7 @@ export default {
   "deck.minutes": " min",
   "deck.cafeWords": "coffee · chair · book · music",
   "nav.menu": "Menu",
+  "background.label": "Background",
   "features.title": "Features",
   "features.search": "Search by meaning",
   "features.searchBody":

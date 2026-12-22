@@ -75,10 +75,10 @@
   --corner-shape-container: round;
   --color-root-bg-light: var(--color-surface-50);
   --color-root-bg-dark: var(--color-surface-950);
-  --color-brand-light: var(--color-primary-500);
-  --color-brand-contrast-light: var(--color-primary-contrast-500);
-  --color-brand-dark: var(--color-primary-500);
-  --color-brand-contrast-dark: var(--color-primary-contrast-500);
+  --color-brand-light: var(--color-primary-600);
+  --color-brand-contrast-light: var(--color-primary-contrast-600);
+  --color-brand-dark: var(--color-primary-400);
+  --color-brand-contrast-dark: var(--color-primary-contrast-400);
   --color-primary-50: oklch(0.975 0.01 262);
   --color-primary-100: oklch(0.945 0.025 262);
   --color-primary-200: oklch(0.88 0.055 262);

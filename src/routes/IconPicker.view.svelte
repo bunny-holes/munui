@@ -27,6 +27,9 @@
   import { formatNumber, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
   import { favoriteSets } from "./icon-picker.svelte.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
+  import Choices from "./Choices.view.svelte";
+  import PaneDialog from "./PaneDialog.view.svelte";
+  import { cell, focus, primary, row } from "./pane-classes.js";
   import IconGrid from "./IconGrid.view.svelte";
   import InsertPanel from "./InsertPanel.view.svelte";
   import SetPicker from "./SetPicker.view.svelte";
@@ -240,11 +243,11 @@
   }
 
   /** 세트 고르기 대화 상자와, 그 안에서 거른 디자인. 다시 열어도 거른 디자인이 남는다. */
-  let setsBox: HTMLDialogElement | undefined = $state();
+  let setsBox = $state<ReturnType<typeof PaneDialog>>();
   let setFilter = $state<DesignLook | "all">("all");
   function openSets(): void {
     onSetsOpen?.();
-    setsBox?.showModal();
+    setsBox?.open();
   }
 
   /**
@@ -271,7 +274,7 @@
   /** 세트 이름. 한국어로 붙인 설명(예: "(브랜드 로고)")은 지금 언어로 바꾼다. */
   const titleOf = (target: IconSetDefinition) => tOr(`setTitle.${target.id}`, target.title);
   /** 도움말 대화 상자. 뒤를 어둡게 덮고, X나 Esc나 바깥을 누르면 닫는다. */
-  let help: HTMLDialogElement | undefined = $state();
+  let help = $state<ReturnType<typeof PaneDialog>>();
   /** 도움말의 단축키 표: 심볼, 키, 짧은 뜻. 맥은 Ctrl 대신 ⌘이다. */
   const command =
     typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘" : "Ctrl";
@@ -287,19 +290,19 @@
     { glyph: "swap", keys: ["Alt", "←", "→"], label: "keys.reorder" },
   ]);
   /** 건의 대화 상자. 열려 있는 동안만 안을 그려, 열 때마다 내 건의를 새로 받는다. */
-  let suggestBox: HTMLDialogElement | undefined = $state();
+  let suggestBox = $state<ReturnType<typeof PaneDialog>>();
   let suggesting = $state(false);
   function openSuggest(): void {
     help?.close();
     suggesting = true;
-    suggestBox?.showModal();
+    suggestBox?.open();
   }
 
   /** 기록 대화 상자. 열 때 기록의 그림 조각을 받는다. */
-  let historyBox: HTMLDialogElement | undefined = $state();
+  let historyBox = $state<ReturnType<typeof PaneDialog>>();
   function openHistory(): void {
     if (recent.length > 0) untrack(() => onNeedDrawings?.(recent));
-    historyBox?.showModal();
+    historyBox?.open();
   }
   const recentKeys = $derived(
     recent.map((icon) => ({
@@ -444,28 +447,19 @@
 
 {#snippet lookSettings()}
   <div class={["grid h-9 grid-cols-5 gap-px bg-line-division"]}>
-    {#each backgrounds as background (background.value)}
-      <label
-        title={t(background.label)}
-        class={[
-          "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-          look.background === background.value
-            ? "bg-accent-low text-accent"
-            : "bg-surface-50-950 text-surface-600-400 hover:bg-accent-hover",
-        ]}
-      >
-        <input
-          type="radio"
-          name="background"
-          aria-label={t(background.label)}
-          class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-          value={background.value}
-          checked={look.background === background.value}
-          onchange={() => onLook({ background: background.value })}
-        />
-        <span aria-hidden="true" class={["size-4", background.shape]}></span>
-      </label>
-    {/each}
+    <Choices
+      label={t("background.label")}
+      name="background"
+      items={backgrounds.map((item) => ({ ...item, label: t(item.label) }))}
+      value={look.background}
+      onChoose={(background) => onLook({ background })}
+      class="col-span-4 grid grid-cols-subgrid gap-px"
+      cell="bg-surface-50-950 text-surface-600-400"
+    >
+      {#snippet face(item)}
+        <span aria-hidden="true" class={["size-4", item.shape]}></span>
+      {/snippet}
+    </Choices>
     <label
       class={["flex items-center justify-center bg-surface-50-950"]}
       title={t("background.color")}
@@ -514,7 +508,7 @@
             <input
               type="checkbox"
               class={[
-                "size-4 cursor-pointer appearance-none border border-line-structure outline-offset-2 checked:bg-surface-950-50 focus-visible:outline-2 focus-visible:outline-accent",
+                "checkbox size-4 cursor-pointer rounded-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
               ]}
               checked={shownValue(option.key, option.default) === true}
               onchange={(event) => onOption(option.key, event.currentTarget.checked)}
@@ -568,9 +562,7 @@
         aria-label={t("history.button")}
         title={t("history.tooltip")}
         aria-haspopup="dialog"
-        class={[
-          "flex w-11 shrink-0 @max-[19.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-        ]}
+        class={["w-11 shrink-0 border-s border-line-division @max-[19.5rem]/pane:w-9", cell]}
         onclick={openHistory}
       >
         <Glyph name="history" />
@@ -580,10 +572,8 @@
         aria-label={t("help.button")}
         title={t("help.button")}
         aria-haspopup="dialog"
-        class={[
-          "flex w-11 shrink-0 @max-[19.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-        ]}
-        onclick={() => help?.showModal()}
+        class={["w-11 shrink-0 border-s border-line-division @max-[19.5rem]/pane:w-9", cell]}
+        onclick={() => help?.open()}
       >
         <Glyph name="help" />
       </button>
@@ -597,7 +587,8 @@
         })}
         title={t("sets.title")}
         class={[
-          "flex min-w-0 flex-1 items-center gap-1.5 px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "btn min-w-0 flex-1 justify-start gap-1.5 rounded-none px-3 py-0 text-xs hover:bg-accent-hover hover:filter-none!",
+          focus,
         ]}
         onclick={openSets}
       >
@@ -611,34 +602,26 @@
         </span>
         <span class={["ms-auto text-surface-700-300"]}><Glyph name="chevron" size="size-4" /></span>
       </button>
-      <div role="radiogroup" aria-label={t("columns.label")} class={["flex"]}>
-        {#each columnChoices as choice (choice)}
-          <label
-            title={t("columns.choice", { count: choice })}
-            class={[
-              "relative flex w-8 items-center justify-center @max-[19.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-              choice === columns
-                ? "bg-accent-low text-accent"
-                : "text-surface-600-400 hover:bg-accent-hover",
-            ]}
-          >
-            <input
-              type="radio"
-              name="columns"
-              aria-label={t("columns.choice", { count: choice })}
-              class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
-              value={choice}
-              checked={choice === columns}
-              onchange={() => onColumns(choice)}
-            />
-            <span aria-hidden="true" class={["flex h-3 w-4 gap-px"]}>
-              {#each { length: choice }, bar (bar)}
-                <span class={["flex-1 bg-current"]}></span>
-              {/each}
-            </span>
-          </label>
-        {/each}
-      </div>
+      <Choices
+        label={t("columns.label")}
+        name="columns"
+        items={columnChoices.map((count) => ({
+          value: count,
+          label: t("columns.choice", { count }),
+        }))}
+        value={columns}
+        onChoose={onColumns}
+        class="flex"
+        cell="w-8 flex-none border-s border-line-division text-surface-600-400 @max-[19.5rem]/pane:w-7"
+      >
+        {#snippet face(item)}
+          <span aria-hidden="true" class={["flex h-3 w-4 gap-px"]}>
+            {#each { length: item.value }, bar (bar)}
+              <span class={["flex-1 bg-current"]}></span>
+            {/each}
+          </span>
+        {/snippet}
+      </Choices>
     </div>
   </header>
 
@@ -669,9 +652,7 @@
               <li>
                 <button
                   type="button"
-                  class={[
-                    "flex h-11 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-                  ]}
+                  class={["h-11 font-semibold", row]}
                   onclick={() => onSetChange("*")}
                 >
                   <span>{t("elsewhere.all")}</span>
@@ -688,9 +669,7 @@
                   <li>
                     <button
                       type="button"
-                      class={[
-                        "flex h-11 w-full items-center justify-between px-3 text-sm -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-                      ]}
+                      class={["h-11", row]}
                       onclick={() => onSetChange(target.id)}
                     >
                       <span class={["truncate"]}>{titleOf(target)}</span>
@@ -772,13 +751,7 @@
         <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
           <p class={["font-semibold"]}>{t("failure.catalog")}</p>
           <p class={["text-xs break-all text-surface-700-300"]}>{failure}</p>
-          <button
-            type="button"
-            class={[
-              "mt-2 h-10 bg-accent text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent",
-            ]}
-            onclick={onRetry}
-          >
+          <button type="button" class={["mt-2 h-10", primary]} onclick={onRetry}>
             {t("retry")}
           </button>
         </div>
@@ -818,34 +791,7 @@
   </div>
 </div>
 
-<dialog
-  closedby="any"
-  bind:this={help}
-  aria-labelledby="help-title"
-  class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
-  ]}
-  onclick={(event) => {
-    // closedby를 모르는 Safari(Mac의 PowerPoint)에서도 바깥을 누르면 닫는다.
-    if (event.target === help) help.close();
-  }}
->
-  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
-    <h2 id="help-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      {t("help.title")}
-    </h2>
-    <button
-      type="button"
-      aria-label={t("close")}
-      title={t("close")}
-      class={[
-        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-      ]}
-      onclick={() => help?.close()}
-    >
-      <Glyph name="close" />
-    </button>
-  </div>
+<PaneDialog bind:this={help} title={t("help.title")}>
   <dl
     aria-label={t("keys.title")}
     class={[
@@ -868,13 +814,7 @@
       <dd>{t(shortcut.label)}</dd>
     {/each}
   </dl>
-  <button
-    type="button"
-    class={[
-      "flex h-9 w-full items-center justify-between px-3 text-sm font-semibold -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-    ]}
-    onclick={openSuggest}
-  >
+  <button type="button" class={["h-9 font-semibold", row]} onclick={openSuggest}>
     {t("help.suggest")}
     <span class={["text-xs font-normal text-surface-700-300"]}>{t("help.suggestNote")}</span>
   </button>
@@ -909,54 +849,20 @@
       {t("help.logo")}
     </p>
   {/if}
-</dialog>
+</PaneDialog>
 
-<dialog
-  closedby="any"
-  bind:this={historyBox}
-  aria-labelledby="history-title"
-  class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
-  ]}
-  onclick={(event) => {
-    if (event.target === historyBox) historyBox.close();
-  }}
->
-  <div
-    class={[
-      "sticky top-0 z-10 flex h-11 items-stretch border-b border-line-structure bg-surface-50-950",
-    ]}
-  >
-    <h2
-      id="history-title"
-      title={t("history.tooltip")}
-      class={["flex flex-1 items-center gap-1.5 px-3 text-sm font-semibold"]}
-    >
-      <Glyph name="history" />{t("history.title")}
-    </h2>
+<PaneDialog bind:this={historyBox} title={t("history.title")}>
+  {#snippet tools()}
     {#if recent.length > 0}
       <button
         type="button"
-        class={[
-          "border-s border-line-division px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-        ]}
+        class={["w-auto border-s border-line-division px-3 text-xs", cell]}
         onclick={() => onClearRecent?.()}
       >
         {t("history.clear")}
       </button>
     {/if}
-    <button
-      type="button"
-      aria-label={t("close")}
-      title={t("close")}
-      class={[
-        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-      ]}
-      onclick={() => historyBox?.close()}
-    >
-      <Glyph name="close" />
-    </button>
-  </div>
+  {/snippet}
   {#if recent.length === 0}
     <p
       class={[
@@ -979,38 +885,9 @@
       label={crossLabel}
     />
   {/if}
-</dialog>
+</PaneDialog>
 
-<dialog
-  closedby="any"
-  bind:this={setsBox}
-  aria-labelledby="sets-title"
-  class={[
-    // 거를 때마다 높이가 바뀌어 창이 위아래로 뛰지 않게 높이를 고정한다.
-    "m-auto h-[calc(100dvh-2rem)] max-h-[44rem] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
-  ]}
-  onclick={(event) => {
-    if (event.target === setsBox) setsBox.close();
-  }}
->
-  <div class={["sticky top-0 z-10 bg-surface-50-950"]}>
-    <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
-      <h2 id="sets-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-        {t("sets.title")}
-      </h2>
-      <button
-        type="button"
-        aria-label={t("close")}
-        title={t("close")}
-        class={[
-          "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-        ]}
-        onclick={() => setsBox?.close()}
-      >
-        <Glyph name="close" />
-      </button>
-    </div>
-  </div>
+<PaneDialog bind:this={setsBox} title={t("sets.title")} tall>
   <SetPicker
     {sets}
     current={favored ? favoriteSets : everywhere ? "*" : set.id}
@@ -1023,35 +900,8 @@
       setsBox?.close();
     }}
   />
-</dialog>
+</PaneDialog>
 
-<dialog
-  closedby="any"
-  bind:this={suggestBox}
-  aria-labelledby="suggest-title"
-  class={[
-    "m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-1.5rem)] max-w-sm overflow-y-auto border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-xl backdrop:bg-surface-950/40",
-  ]}
-  onclick={(event) => {
-    if (event.target === suggestBox) suggestBox.close();
-  }}
-  onclose={() => (suggesting = false)}
->
-  <div class={["flex h-11 items-stretch border-b border-line-structure"]}>
-    <h2 id="suggest-title" class={["flex flex-1 items-center px-3 text-sm font-semibold"]}>
-      {t("suggest.title")}
-    </h2>
-    <button
-      type="button"
-      aria-label={t("close")}
-      title={t("close")}
-      class={[
-        "flex w-11 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-      ]}
-      onclick={() => suggestBox?.close()}
-    >
-      <Glyph name="close" />
-    </button>
-  </div>
+<PaneDialog bind:this={suggestBox} title={t("suggest.title")} onclose={() => (suggesting = false)}>
   {#if suggesting}{@render suggest?.()}{/if}
-</dialog>
+</PaneDialog>

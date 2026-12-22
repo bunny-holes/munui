@@ -20,10 +20,10 @@
   const part = "pt-2 text-xl font-semibold";
   const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   /** 그림에서 눌러야 할 곳. */
-  const spot = "ring-4 ring-[#3b82f6]";
+  const spot = "ring-4 ring-blue-500";
   const bubble = "w-fit rounded-2xl rounded-br-sm border border-line-hair bg-plane px-4 py-2.5";
-  const lightField = "rounded-md border border-[#d0d0d0] px-3 py-2";
-  const darkField = "rounded-md border border-[#555] bg-[#262626] px-3 py-2";
+  const lightField = "rounded-md border border-neutral-300 px-3 py-2";
+  const darkField = "rounded-md border border-neutral-600 bg-neutral-800 px-3 py-2";
 
   const deck = $derived([
     { icon: "savings", word: t("connect.word1") },
@@ -88,12 +88,12 @@
 
 {#snippet settings(body: Snippet)}
   <div class={["flex min-h-64"]}>
-    <div class={["hidden w-44 shrink-0 flex-col gap-1 bg-[#f7f7f7] p-3 sm:flex"]}>
+    <div class={["hidden w-44 shrink-0 flex-col gap-1 bg-neutral-50 p-3 sm:flex"]}>
       <span class={["px-2 pb-2 font-semibold"]}>{t("connect.uiSettings")}</span>
       {#each [t("connect.uiGeneral"), t("connect.uiAppearance"), t("connect.uiPersonal"), t("connect.uiPlugins")] as item (item)}
-        <span class={["px-2 py-1.5 text-[#555]"]}>{item}</span>
+        <span class={["px-2 py-1.5 text-neutral-600"]}>{item}</span>
       {/each}
-      <span class={["rounded-md bg-[#e4e4e4] px-2 py-1.5 font-semibold"]}>
+      <span class={["rounded-md bg-neutral-200 px-2 py-1.5 font-semibold"]}>
         {t("connect.uiMcp")}
       </span>
     </div>
@@ -103,12 +103,14 @@
 
 {#snippet mcpHead()}
   <p class={["text-lg font-semibold"]}>{t("connect.uiMcp")}</p>
-  <p class={["pb-5 text-[#666]"]}>{t("connect.uiMcpSub")}</p>
+  <p class={["pb-5 text-neutral-600"]}>{t("connect.uiMcpSub")}</p>
 {/snippet}
 
 {#snippet codexList()}
   {@render mcpHead()}
-  <span class={["inline-block rounded-full border border-[#d0d0d0] px-4 py-2 font-semibold", spot]}>
+  <span
+    class={["inline-block rounded-full border border-neutral-300 px-4 py-2 font-semibold", spot]}
+  >
     + {t("connect.uiAddServer")}
   </span>
 {/snippet}
@@ -122,8 +124,8 @@
     </span>
     <span class={["flex flex-col gap-1"]}>
       {t("connect.uiType")}
-      <span class={["flex w-fit rounded-md bg-[#ececec] p-1"]}>
-        <span class={["px-3 py-1 text-[#666]"]}>STDIO</span>
+      <span class={["flex w-fit rounded-md bg-neutral-200 p-1"]}>
+        <span class={["px-3 py-1 text-neutral-600"]}>STDIO</span>
         <span class={["rounded bg-white px-3 py-1 font-semibold shadow"]}>
           {t("connect.uiHttp")}
         </span>
@@ -134,7 +136,7 @@
       <span class={[lightField, "font-mono text-xs break-all"]}>{address}</span>
     </span>
     <span
-      class={["mt-1 self-end rounded-full bg-[#0d0d0d] px-5 py-2 font-semibold text-white", spot]}
+      class={["mt-1 self-end rounded-full bg-neutral-950 px-5 py-2 font-semibold text-white", spot]}
     >
       {t("connect.uiSaveMcp")}
     </span>
@@ -143,14 +145,17 @@
 
 {#snippet codexSaved()}
   {@render mcpHead()}
-  <div class={["flex items-center justify-between rounded-md border border-[#d0d0d0] px-4 py-3"]}>
+  <div class={["flex items-center justify-between rounded-md border border-neutral-300 px-4 py-3"]}>
     <span class={["font-semibold"]}>munui</span>
-    <span class={["flex h-5 w-9 justify-end rounded-full bg-[#2f7cf6] p-0.5"]}>
+    <span class={["flex h-5 w-9 justify-end rounded-full bg-blue-500 p-0.5"]}>
       <span class={["size-4 rounded-full bg-white"]}></span>
     </span>
   </div>
   <span
-    class={["mt-5 inline-block rounded-full bg-[#0d0d0d] px-5 py-2 font-semibold text-white", spot]}
+    class={[
+      "mt-5 inline-block rounded-full bg-neutral-950 px-5 py-2 font-semibold text-white",
+      spot,
+    ]}
   >
     {t("connect.uiRestart")}
   </span>
@@ -161,10 +166,10 @@
     <div
       class={["flex flex-col gap-1 p-4 font-mono text-xs leading-relaxed break-words sm:text-sm"]}
     >
-      <p><span class={["text-[#6fd08c]"]}>$</span> {command}</p>
-      <p class={["text-[#a5a5a5]"]}>{answer}</p>
-      <p class={["pt-3"]}><span class={["text-[#6fd08c]"]}>$</span> {app}</p>
-      <p class={["my-2 bg-[#2a2a2a] px-3 py-2"]}>&gt; {t("connect.askNames")}</p>
+      <p><span class={["text-green-400"]}>$</span> {command}</p>
+      <p class={["text-neutral-400"]}>{answer}</p>
+      <p class={["pt-3"]}><span class={["text-green-400"]}>$</span> {app}</p>
+      <p class={["my-2 bg-neutral-800 px-3 py-2"]}>&gt; {t("connect.askNames")}</p>
       {#each found as name (name)}
         <p class={["flex items-center gap-3"]}>- {name} <InkIcon {name} size="size-5" /></p>
       {/each}
@@ -212,7 +217,7 @@
       {@render step(4, t("connect.codex4"))}
       <AppWindow title="ChatGPT" tone="light">
         <div class={["flex flex-col gap-4 p-5"]}>
-          <p class={["ms-auto max-w-[80%] rounded-2xl bg-[#efefef] px-4 py-2.5"]}>
+          <p class={["ms-auto max-w-[80%] rounded-2xl bg-neutral-100 px-4 py-2.5"]}>
             {t("connect.askNames")}
           </p>
           <p>{t("connect.answer")}</p>
@@ -223,13 +228,13 @@
           </div>
           <span
             class={[
-              "mt-2 flex h-12 items-center justify-between rounded-full border border-[#d0d0d0] px-4",
+              "mt-2 flex h-12 items-center justify-between rounded-full border border-neutral-300 px-4",
             ]}
           >
             <span class={["text-xl"]}>+</span>
             <span
               class={[
-                "flex size-8 items-center justify-center rounded-full bg-[#0d0d0d] text-white",
+                "flex size-8 items-center justify-center rounded-full bg-neutral-950 text-white",
               ]}
             >
               ↑
@@ -273,11 +278,13 @@
         <div class={["flex min-h-44 flex-wrap items-start justify-between gap-4 p-5"]}>
           <span class={["text-lg font-semibold"]}>{t("connect.uiConnectors")}</span>
           <span class={["flex flex-col items-end gap-3"]}>
-            <span class={["rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]", spot]}>
+            <span
+              class={["rounded-md bg-neutral-100 px-4 py-2 font-semibold text-neutral-900", spot]}
+            >
               {t("connect.uiAdd")}
             </span>
-            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
-              <span class={["block rounded-md bg-[#3d3d3d] px-3 py-2", spot]}>
+            <span class={["rounded-lg border border-neutral-600 bg-neutral-800 p-2 shadow-lg"]}>
+              <span class={["block rounded-md bg-neutral-700 px-3 py-2", spot]}>
                 {t("connect.uiCustom")}
               </span>
             </span>
@@ -288,17 +295,17 @@
     <li>
       {@render step(2, t("connect.claude2"))}
       <AppWindow title="Claude" tone="dark">
-        <div class={["bg-[#111] p-5"]}>
+        <div class={["bg-neutral-950 p-5"]}>
           <div
             class={[
-              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-[#4a4a4a] bg-[#2b2b2b] p-5",
+              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-neutral-600 bg-neutral-800 p-5",
             ]}
           >
             <span class={["text-lg font-semibold"]}>{t("connect.uiCustom")}</span>
             <span class={[darkField, "font-mono text-xs break-all"]}>{address}</span>
             <span
               class={[
-                "self-end rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]",
+                "self-end rounded-md bg-neutral-100 px-4 py-2 font-semibold text-neutral-900",
                 spot,
               ]}
             >
@@ -311,27 +318,27 @@
     <li>
       {@render step(3, t("connect.claude3"))}
       <AppWindow title="Claude" tone="dark">
-        <div class={["bg-[#111] p-5"]}>
+        <div class={["bg-neutral-950 p-5"]}>
           <div
             class={[
-              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-[#4a4a4a] bg-[#2b2b2b] p-5",
+              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-neutral-600 bg-neutral-800 p-5",
             ]}
           >
             <span class={["text-lg font-semibold"]}>{t("connect.uiCustom")}</span>
             <span class={[darkField]}>munui</span>
             <span>{t("connect.uiSignIn")}</span>
             <span class={["flex flex-wrap gap-2"]}>
-              <span class={["rounded-md border border-[#555] px-3 py-1.5"]}>OAuth</span>
-              <span class={["rounded-md border border-[#555] px-3 py-1.5"]}>
+              <span class={["rounded-md border border-neutral-600 px-3 py-1.5"]}>OAuth</span>
+              <span class={["rounded-md border border-neutral-600 px-3 py-1.5"]}>
                 {t("connect.uiApiKey")}
               </span>
-              <span class={["rounded-md bg-[#4a4a4a] px-3 py-1.5 font-semibold", spot]}>
+              <span class={["rounded-md bg-neutral-600 px-3 py-1.5 font-semibold", spot]}>
                 {t("connect.uiNoSignIn")}
               </span>
             </span>
             <span
               class={[
-                "self-end rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]",
+                "self-end rounded-md bg-neutral-100 px-4 py-2 font-semibold text-neutral-900",
                 spot,
               ]}
             >
@@ -346,21 +353,21 @@
       <AppWindow title="Claude" tone="dark">
         <div class={["flex flex-col gap-3 p-5"]}>
           <div class={["flex flex-wrap items-end gap-2"]}>
-            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
-              <span class={["flex items-center gap-8 rounded-md bg-[#3d3d3d] px-3 py-2"]}>
+            <span class={["rounded-lg border border-neutral-600 bg-neutral-800 p-2 shadow-lg"]}>
+              <span class={["flex items-center gap-8 rounded-md bg-neutral-700 px-3 py-2"]}>
                 {t("connect.uiConnectors")}<span>›</span>
               </span>
             </span>
-            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
+            <span class={["rounded-lg border border-neutral-600 bg-neutral-800 p-2 shadow-lg"]}>
               <span class={["flex items-center gap-8 px-3 py-2"]}>
                 munui
-                <span class={["flex h-5 w-9 justify-end rounded-full bg-[#2f7cf6] p-0.5", spot]}>
+                <span class={["flex h-5 w-9 justify-end rounded-full bg-blue-500 p-0.5", spot]}>
                   <span class={["size-4 rounded-full bg-white"]}></span>
                 </span>
               </span>
             </span>
           </div>
-          <div class={["rounded-2xl border border-[#4a4a4a] bg-[#2f2f2f] p-4"]}>
+          <div class={["rounded-2xl border border-neutral-600 bg-neutral-800 p-4"]}>
             <p class={["pb-6"]}>{t("connect.ask1")}</p>
             <span class={["flex size-8 items-center justify-center rounded-md text-xl", spot]}>
               +
@@ -401,7 +408,7 @@
           {:else if index === 1}
             <span
               class={[
-                "flex size-20 items-center justify-center rounded-full bg-[#1f2a5c] text-white",
+                "flex size-20 items-center justify-center rounded-full bg-blue-950 text-white",
               ]}
             >
               <InkIcon name="savings" size="size-12" />
