@@ -1,4 +1,4 @@
-<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 맨 위에 즐겨찾기, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 옆에 별·색, 아래에 굵기, 설정 심볼 뒤에 배경·스타일·채움·크기). 이름표는 심볼이고 뜻은 툴팁에 둔다. 목록이 오기 전에는 격자 자리에 안내만 둔다. 검색어가 있으면 격자 맨 앞(맞는 것이 없으면 크게)에 "AI로 그리기" 칸이 서고, 그린 안은 격자 위 판에 보인다. 키보드: "/"는 검색 칸, Ctrl(⌘)+C는 복사, Esc는 고르기 풀기. 격자 안의 화살표와 Enter는 IconGrid가 받는다. -->
+<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 맨 위에 즐겨찾기, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 옆에 별·색, 아래에 굵기, 설정 심볼 뒤에 배경·스타일·채움·크기). 이름표는 심볼이고 뜻은 툴팁에 둔다. 목록이 오기 전에는 격자 자리에 안내만 둔다. 키보드: "/"는 검색 칸, Ctrl(⌘)+C는 복사, Esc는 고르기 풀기. 격자 안의 화살표와 Enter는 IconGrid가 받는다. -->
 <script lang="ts">
   import { version } from "$app/env";
   import { untrack, type Snippet } from "svelte";
@@ -84,16 +84,6 @@
     onInsert: () => void;
     onCopy: () => void;
     onRetry: () => void;
-    /** "AI로 그리기" 칸. 인자가 true면 넓게(맞는 아이콘이 없을 때) 그린다. 없으면 칸을 두지 않는다(체험 작업창). */
-    aiTile?: Snippet<[big: boolean]>;
-    /** AI로 그린 안의 판. 격자 위에 둔다. */
-    aiPanel?: Snippet;
-    /** AI 그림을 골랐으면 그 이름과 제 색인지. 넣기 판이 세트 설정 없이 그것을 보인다. */
-    aiPicked?: { name: string; fixedColor: boolean } | null;
-    /** 내 AI 아이콘(넣거나 복사한 AI 그림). 기록 대화 상자 위쪽에 보인다. */
-    myAi?: { key: string; name: string; url: string; fixedColor: boolean }[];
-    onRestoreAi?: (key: string) => void;
-    onClearAi?: () => void;
     /** 여러 개 고른 칸들(Shift·Ctrl 누르기). */
     marked?: string[];
     /** 여러 개 고르기. 없으면 격자는 한 개만 고른다. */
@@ -146,12 +136,6 @@
     recent = [],
     onRestore,
     onClearRecent,
-    aiTile,
-    aiPanel,
-    aiPicked = null,
-    myAi = [],
-    onRestoreAi,
-    onClearAi,
     marked = [],
     onMark,
     onClear,
@@ -159,16 +143,6 @@
     onStar,
     recentColors = [],
   }: Props = $props();
-
-  /** 검색어가 있으면 "AI로 그리기" 칸을 둔다. */
-  const askAi = $derived(Boolean(aiTile) && query.trim() !== "");
-  const myAiKeys = $derived(
-    myAi.map((item) => ({ name: item.key, tags: [], category: "", popularity: 0 })),
-  );
-  function restoreAi(key: string): void {
-    onRestoreAi?.(key);
-    historyBox?.close();
-  }
 
   const everywhere = $derived(scope === "all");
   const favored = $derived(scope === "favorites");
@@ -215,7 +189,7 @@
 
   /** 검색 칸. "/"를 누르면 이리로 온다. */
   let searchInput: HTMLInputElement | undefined = $state();
-  /** 작업창 뿌리. 만들기 탭에 가려져 있으면 단축키를 받지 않는다. */
+  /** 작업창 뿌리. 가려져 있으면 단축키를 받지 않는다. */
   let root: HTMLDivElement | undefined = $state();
   /** 글을 치는 칸이면 true. 그 안에서는 "/"와 복사, Esc를 칸에 맡긴다. */
   const typing = (target: EventTarget | null) =>
@@ -232,7 +206,7 @@
       event.preventDefault();
       searchInput?.focus();
       searchInput?.select();
-    } else if (event.key === "Escape" && (selected || aiPicked || marked.length > 0)) {
+    } else if (event.key === "Escape" && (selected || marked.length > 0)) {
       event.preventDefault();
       onClear?.();
     } else if (
@@ -240,7 +214,7 @@
       !event.altKey &&
       !event.shiftKey &&
       event.key.toLowerCase() === "c" &&
-      (selected || aiPicked) &&
+      selected &&
       !window.getSelection()?.toString()
     ) {
       event.preventDefault();
@@ -464,7 +438,7 @@
       />
     </label>
   </div>
-  {#if settingOptions.length > 0 && !aiPicked}
+  {#if settingOptions.length > 0}
     <div
       class={[
         "grid gap-px border-t border-line-division bg-line-division *:bg-surface-50-950",
@@ -629,7 +603,6 @@
   <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
     <!-- 작업창이 낮아도 아이콘 한 줄 넘게 보이게 높이를 남긴다. 모자란 만큼은 넣기 판이 안에서 스크롤한다. -->
     <main class={["min-h-[min(9rem,40%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
-      {@render aiPanel?.()}
       {#if catalog && nothingHere}
         {const [before, after] = $derived(
           tSplit("elsewhere.nothing", "query", { set: titleOf(set) }),
@@ -638,9 +611,6 @@
           <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
             {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
           </p>
-          {#if askAi}
-            <div class={["py-3"]}>{@render aiTile?.(true)}</div>
-          {/if}
           {#if !elsewhere}
             <p class={["px-3 pb-8 text-center text-xs text-surface-700-300"]}>
               {t("elsewhere.searching")}
@@ -713,7 +683,6 @@
             {onMore}
             fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
             label={crossLabel}
-            lead={askAi ? aiLead : undefined}
             {marked}
             {onMark}
           />
@@ -723,11 +692,6 @@
           <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
             {t("loading.index")}
           </p>
-        {:else if results.length === 0 && askAi}
-          <p class={["px-3 pt-8 pb-3 text-center text-sm text-surface-700-300"]}>
-            {t("grid.empty")}
-          </p>
-          {@render aiTile?.(true)}
         {:else}
           <IconGrid
             icons={results.slice(0, limit)}
@@ -740,7 +704,6 @@
             {onMore}
             fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
             label={crossLabel}
-            lead={askAi ? aiLead : undefined}
             {marked}
             {onMark}
             starred={isStarred}
@@ -757,7 +720,6 @@
           {onPick}
           {onMore}
           fixedColor={set.fixedColor ?? false}
-          lead={askAi ? aiLead : undefined}
           {marked}
           {onMark}
           starred={isStarred}
@@ -784,10 +746,10 @@
     </main>
 
     <InsertPanel
-      name={aiPicked ? aiPicked.name : selected && crossed ? panelLabel(selected) : selected}
+      name={selected && crossed ? panelLabel(selected) : selected}
       {preview}
       {look}
-      options={aiPicked ? [] : panelOptions}
+      options={panelOptions}
       {values}
       {onOption}
       {canInsert}
@@ -797,21 +759,16 @@
       {onLook}
       {onInsert}
       {onCopy}
-      fixedColor={aiPicked ? aiPicked.fixedColor : (set.fixedColor ?? false)}
-      settings={aiPicked?.fixedColor ? undefined : lookSettings}
-      copyLabel={aiPicked?.fixedColor ? t("ai.copyPng") : undefined}
+      fixedColor={set.fixedColor ?? false}
+      settings={lookSettings}
       sized
-      count={aiPicked ? 1 : Math.max(1, marked.length)}
-      starred={!aiPicked && selected && onStar ? isStarred(selected) : undefined}
+      count={Math.max(1, marked.length)}
+      starred={selected && onStar ? isStarred(selected) : undefined}
       {onStar}
       {recentColors}
     />
   </div>
 </div>
-
-{#snippet aiLead()}
-  {@render aiTile?.(false)}
-{/snippet}
 
 <dialog
   bind:this={help}
@@ -950,39 +907,6 @@
       <Glyph name="close" />
     </button>
   </div>
-  {#if myAi.length > 0}
-    <section aria-labelledby="my-ai-title" class={["border-b border-line-structure"]}>
-      <div class={["flex h-9 items-stretch border-b border-line-division"]}>
-        <h3
-          id="my-ai-title"
-          class={["flex flex-1 items-center gap-1.5 px-3 text-xs font-semibold"]}
-        >
-          <Glyph name="spark" />{t("myAi.title")}
-        </h3>
-        <button
-          type="button"
-          class={[
-            "border-s border-line-division px-3 text-xs -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-          ]}
-          onclick={() => onClearAi?.()}
-        >
-          {t("history.clear")}
-        </button>
-      </div>
-      <IconGrid
-        icons={myAiKeys}
-        total={myAiKeys.length}
-        selected={null}
-        columns={3}
-        previewUrl={(key) => myAi.find((item) => item.key === key)?.url ?? ""}
-        onSelect={restoreAi}
-        onPick={restoreAi}
-        onMore={() => {}}
-        fixedColor={(key) => myAi.find((item) => item.key === key)?.fixedColor ?? false}
-        label={(key) => myAi.find((item) => item.key === key)?.name ?? key}
-      />
-    </section>
-  {/if}
   {#if recent.length === 0}
     <p
       class={[

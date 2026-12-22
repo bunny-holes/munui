@@ -27,8 +27,6 @@
       {t("page.suggestions")}
     </a>{suggestions[1]}
   </p>
-  <h2 class={["h4"]}>{t("privacy.ai")}</h2>
-  <p>{t("privacy.aiBody")}</p>
   <h2 class={["h4"]}>{t("privacy.requests")}</h2>
   <p>{t("privacy.requestsBody")}</p>
   <ul class={["list-disc pl-6"]}>

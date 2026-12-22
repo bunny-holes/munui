@@ -15,9 +15,7 @@
   "include": [
     "./**/*.ts",
     "../src/lib/entities/suggestion/lib/*.util.ts",
-    "../src/lib/entities/suggestion/model/types.ts",
-    "../src/lib/entities/ai-set/lib/ai-set.util.ts",
-    "../src/lib/entities/ai-set/model/types.ts"
+    "../src/lib/entities/suggestion/model/types.ts"
   ],
   "exclude": ["./worker-configuration.d.ts"]
 }

@@ -1,6 +1,5 @@
 <!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. Shift·Ctrl(⌘)을 누른 채 누르면 여러 개를 고른다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮기고, Shift+화살표로 이어 고르고 Ctrl+Space로 하나씩 더한다. 즐겨찾기 칸은 귀퉁이에 작은 별이 선다. 칸이 크면 이름도 보인다. 더 있으면 끝에 닿기 전에 다음 묶음을 저절로 받는다(무한 스크롤). -->
 <script lang="ts">
-  import type { Snippet } from "svelte";
   import type { IconEntry } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
@@ -22,8 +21,6 @@
     fixedColor?: boolean | ((name: string) => boolean);
     /** 칸에 보이는 이름. 전체 세트에서는 `세트/아이콘` 대신 "아이콘 · 세트"를 보인다. */
     label?: (name: string) => string;
-    /** 격자 맨 앞에 서는 칸(찾기의 "AI로 그리기"). 화살표 옮기기에는 들지 않는다. */
-    lead?: Snippet;
     /** 여러 개 고른 칸들. 둘 이상일 때만 찬다. */
     marked?: string[];
     /**
@@ -46,7 +43,6 @@
     onMore,
     fixedColor = false,
     label = (name) => name,
-    lead,
     marked = [],
     onMark,
     starred = () => false,
@@ -186,9 +182,6 @@
       class={["-me-px grid"]}
       style:grid-template-columns={`repeat(${across}, minmax(0, 1fr))`}
     >
-      {#if lead}
-        <li class={["min-w-0 border-r border-b border-line-hair"]}>{@render lead()}</li>
-      {/if}
       {#each icons as icon, index (icon.name)}
         <li class={["min-w-0 border-r border-b border-line-hair"]}>
           <button

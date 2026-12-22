@@ -1,8 +1,6 @@
-<!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 여러 개 골랐으면 차례로 넣고, 즐겨찾기와 최근 쓴 색을 이 기기에 남긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. 검색어로 "AI로 그리기"(AiSketch)를 하면 그린 안도 세트 아이콘처럼 고르고 넣으며, 넣거나 복사한 것은 내 AI 아이콘(MyAiIcons)에 남는다. -->
+<!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 여러 개 골랐으면 차례로 넣고, 즐겨찾기와 최근 쓴 색을 이 기기에 남긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. -->
 <script lang="ts">
-  import { aiSketchSize, base64Of, pngOfBase64 } from "#lib/entities/ai-set/index.js";
   import {
-    composeSvg,
     defaultValues,
     fetchDrawings,
     fetchIndex,
@@ -13,20 +11,11 @@
     svgDataUrl,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t } from "#lib/shared/i18n/index.js";
-  import AiSketchPanel from "./AiSketchPanel.view.svelte";
-  import AiSketchTile from "./AiSketchTile.view.svelte";
-  import { AiSketch } from "./ai-sketch.svelte.js";
   import IconPicker from "./IconPicker.view.svelte";
   import SuggestBox from "./SuggestBox.container.svelte";
   import { IconPickerState } from "./icon-picker.svelte.js";
   import { OfficeHost } from "./office-host.svelte.js";
-  import { FavoriteIcons, MyAiIcons, RecentColors, RecentIcons } from "./saved-lists.svelte.js";
-
-  type Props = {
-    /** "AI로 그리기"를 둘지. 소개 페이지의 체험 작업창에서는 두지 않는다. */
-    ai?: boolean;
-  };
-  let { ai = true }: Props = $props();
+  import { FavoriteIcons, RecentColors, RecentIcons } from "./saved-lists.svelte.js";
 
   const picker = new IconPickerState(iconSets, defaultValues);
   /** 넣거나 복사한 아이콘의 기록. */
@@ -104,129 +93,13 @@
     office.connect();
   });
 
-  // ---- AI로 그리기 ----
-  const sketch = new AiSketch();
-  const mine = new MyAiIcons();
-  $effect(() => {
-    if (ai) void sketch.refreshQuota();
-  });
-  /** 고른 AI 그림: 찾기의 AI 안이나 내 AI 아이콘. 고르면 세트 아이콘 고르기는 비운다. */
-  let aiPick = $state<{ from: "sketch"; index: number } | { from: "mine"; id: string } | null>(
-    null,
-  );
-
-  /** 컬러 안의 PNG 주소. 안이 바뀌면 놓는다. */
-  const pictureUrls = new Map<Blob, string>();
-  $effect(() => {
-    const live = new Set(
-      sketch.cells.flatMap((cell) => (cell.state === "ready" && cell.png ? [cell.png] : [])),
-    );
-    for (const [png, url] of pictureUrls)
-      if (!live.has(png)) {
-        URL.revokeObjectURL(url);
-        pictureUrls.delete(png);
-      }
-  });
-  function pictureUrl(png: Blob): string {
-    let url = pictureUrls.get(png);
-    if (!url) {
-      url = URL.createObjectURL(png);
-      pictureUrls.set(png, url);
-    }
-    return url;
-  }
-  function sketchUrl(index: number): string {
-    const cell = sketch.cells[index];
-    if (cell?.state !== "ready") return "";
-    return cell.svg ? svgDataUrl(cell.svg) : pictureUrl(cell.png!);
-  }
-
-  /** 고른 AI 그림. 단색은 SVG 글, 컬러는 PNG(Blob과 보일 주소)다. */
-  const aiChosen = $derived.by(() => {
-    const pick = aiPick;
-    if (!pick) return null;
-    if (pick.from === "sketch") {
-      const cell = sketch.cells[pick.index];
-      if (cell?.state !== "ready") return null;
-      return {
-        name: sketch.query,
-        style: sketch.drawnStyle,
-        svg: cell.svg,
-        png: cell.png,
-        url: cell.png ? pictureUrl(cell.png) : null,
-      };
-    }
-    const icon = mine.items.find((item) => item.id === pick.id);
-    if (!icon) return null;
-    return {
-      name: icon.name,
-      style: icon.style,
-      svg: icon.svg,
-      png: icon.png ? pngOfBase64(icon.png.slice(icon.png.indexOf(",") + 1)) : null,
-      url: icon.png,
-    };
-  });
-  /** 고른 단색 AI 그림에 지금 색과 배경을 입힌 SVG. */
-  const aiComposed = $derived(aiChosen?.svg ? composeSvg(aiChosen.svg, picker.look) : null);
-
-  function pickSketch(index: number): void {
-    sketch.select(index);
-    if (sketch.selected !== index) return;
-    aiPick = { from: "sketch", index };
-    picker.selected = null;
-  }
-  /** 검색어로 그린다. 판에서 다시 그리면 판의 검색어와 지금 갈래로 그린다. */
-  function drawAi(query = picker.query): void {
-    if (aiPick?.from === "sketch") aiPick = null;
-    void sketch.draw(query);
-  }
-  function closeAi(): void {
-    if (aiPick?.from === "sketch") aiPick = null;
-    sketch.close();
-  }
-  /** 넣거나 복사한 AI 그림을 내 AI 아이콘에 남긴다. */
-  async function rememberAi(): Promise<void> {
-    const chosen = aiChosen;
-    if (!chosen || office.error) return;
-    const png = chosen.png ? `data:image/png;base64,${await base64Of(chosen.png)}` : null;
-    mine.add({ name: chosen.name, style: chosen.style, svg: chosen.svg, png });
-  }
-  async function insertAi(): Promise<void> {
-    const chosen = aiChosen;
-    if (office.busy || !chosen) return;
-    if (aiComposed) await office.insert(aiComposed);
-    else if (chosen.png) await office.insertPng(await base64Of(chosen.png), picker.look.size);
-    if (aiComposed && !office.error) colors.add(picker.look.color);
-    await rememberAi();
-  }
-  async function copyAi(): Promise<void> {
-    const chosen = aiChosen;
-    if (!chosen) return;
-    if (aiComposed) await office.copy(aiComposed);
-    else if (chosen.png) await office.copyPng(chosen.png);
-    await rememberAi();
-  }
-  /** 두 번 누른 안을 바로 넣는다. PowerPoint 밖이면 복사한다. */
-  async function pickSketchNow(index: number): Promise<void> {
-    pickSketch(index);
-    if (!aiChosen) return;
-    if (office.canInsert) await insertAi();
-    else await copyAi();
-  }
   function selectIcon(name: string): void {
-    aiPick = null;
     picker.select(name);
     if (picker.scope === "favorites") favoriteValues();
   }
   function markIcons(names: string[], primary: string | null): void {
-    aiPick = null;
     picker.mark(names, primary);
     if (picker.scope === "favorites") favoriteValues();
-  }
-  /** Esc: 세트 아이콘과 AI 그림 고르기를 모두 푼다. */
-  function clearPick(): void {
-    aiPick = null;
-    picker.clear();
   }
 
   /**
@@ -246,15 +119,7 @@
       stale = true;
     };
   });
-  const preview = $derived(
-    aiChosen
-      ? aiComposed
-        ? svgDataUrl(aiComposed)
-        : aiChosen.url
-      : shown && shown.name === picker.selected
-        ? svgDataUrl(shown.svg)
-        : null,
-  );
+  const preview = $derived(shown && shown.name === picker.selected ? svgDataUrl(shown.svg) : null);
 
   /** 누르는 순간의 모양으로 SVG를 만든다. 받지 못하면 까닭을 알린다. */
   async function current(): Promise<string | null> {
@@ -264,7 +129,6 @@
   }
 
   async function insert(): Promise<void> {
-    if (aiChosen) return insertAi();
     if (office.busy) return;
     if (picker.marked.length > 1) return insertMany();
     const svg = await current();
@@ -294,7 +158,6 @@
   }
 
   async function copy(): Promise<void> {
-    if (aiChosen) return copyAi();
     const svg = await current();
     if (!svg) return;
     await office.copy(svg);
@@ -319,9 +182,7 @@
     selected: picker.selected,
     limit: picker.limit,
     columns: picker.columns,
-    // 컬러 AI 그림(PNG)은 PowerPoint에서만 넣는다.
-    canInsert:
-      office.canInsert && (!aiChosen || aiComposed !== null || office.state === "powerpoint"),
+    canInsert: office.canInsert,
     busy: office.busy,
     error: office.error,
     copied: office.copied,
@@ -332,7 +193,6 @@
     onNeedDrawings: loadDrawings,
     recent: recent.items,
     onRestore: (icon: { setId: string; name: string; values: typeof picker.values }) => {
-      aiPick = null;
       picker.restore(icon.setId, icon.name, icon.values);
     },
     onClearRecent: recent.clear,
@@ -343,7 +203,7 @@
     onPick: pick,
     marked: picker.marked,
     onMark: markIcons,
-    onClear: clearPick,
+    onClear: picker.clear,
     favorites: favorites.items,
     onStar: star,
     recentColors: colors.items,
@@ -353,61 +213,11 @@
     onInsert: insert,
     onCopy: copy,
     suggest,
-    aiTile: ai ? aiTile : undefined,
-    aiPanel: ai && sketch.open ? aiPanel : undefined,
-    aiPicked: aiChosen ? { name: aiChosen.name, fixedColor: aiChosen.style === "color" } : null,
-    myAi: mine.items.map((item) => ({
-      key: item.id,
-      name: item.name,
-      url: item.svg ? svgDataUrl(item.svg) : (item.png ?? ""),
-      fixedColor: item.style === "color",
-    })),
-    onRestoreAi: (id: string) => {
-      aiPick = { from: "mine", id };
-      picker.selected = null;
-    },
-    onClearAi: () => {
-      if (aiPick?.from === "mine") aiPick = null;
-      mine.clear();
-    },
   });
 </script>
 
 {#snippet suggest()}
   <SuggestBox />
-{/snippet}
-
-{#snippet aiTile(big: boolean)}
-  <AiSketchTile
-    query={picker.query}
-    {big}
-    quota={sketch.quota}
-    cost={sketch.cost}
-    count={aiSketchSize}
-    enabled={sketch.canDraw}
-    onDraw={() => drawAi()}
-  />
-{/snippet}
-
-{#snippet aiPanel()}
-  <AiSketchPanel
-    query={sketch.query}
-    style={sketch.style}
-    drawnStyle={sketch.drawnStyle}
-    cells={sketch.cells}
-    busy={sketch.busy}
-    error={sketch.error}
-    quota={sketch.quota}
-    cost={sketch.cost}
-    canDraw={sketch.canDraw && sketch.query !== ""}
-    selected={aiPick?.from === "sketch" ? aiPick.index : null}
-    cellUrl={sketchUrl}
-    onStyle={(style) => (sketch.style = style)}
-    onDraw={() => drawAi(sketch.query)}
-    onClose={closeAi}
-    onSelect={pickSketch}
-    onPick={pickSketchNow}
-  />
 {/snippet}
 
 <svelte:boundary>

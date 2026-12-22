@@ -35,13 +35,11 @@
     fixedColor?: boolean;
     /** 설정 심볼 뒤에 접어 두는 모양 설정(배경, 스타일, 채움). */
     settings?: Snippet;
-    /** 복사 단추의 이름. AI 컬러 세트는 PNG를 복사한다. */
-    copyLabel?: string;
     /** 넣는 크기 단계를 접힌 설정에 둘지. */
     sized?: boolean;
     /** 한 번에 넣을 아이콘 수. 둘 이상이면 넣기 단추에 수를 적는다. */
     count?: number;
-    /** 고른 아이콘이 즐겨찾기에 들었는지. undefined면 별을 두지 않는다(AI 그림). */
+    /** 고른 아이콘이 즐겨찾기에 들었는지. undefined면 별을 두지 않는다. */
     starred?: boolean;
     onStar?: () => void;
     /** 최근 쓴 색. 새것부터. */
@@ -64,7 +62,6 @@
     onCopy,
     fixedColor = false,
     settings,
-    copyLabel,
     sized = false,
     count = 1,
     starred,
@@ -75,7 +72,7 @@
   const size = $derived(look.size ?? insertSize);
   /** 미리보기 그림 크기(px): 아이콘 56px에 배경 둘레를 더한다. 넣는 크기와 상관없이 같은 크기로 보인다. */
   const previewSize = $derived(
-    preview?.startsWith("data:image/svg")
+    preview
       ? Math.round(
           (56 * svgSize(decodeURIComponent(preview.slice(preview.indexOf(",") + 1)))) / size,
         )
@@ -118,7 +115,7 @@
     write(moreKey, more ? "1" : "0");
   }
   const foldable = $derived(Boolean(settings) || sized);
-  /** 접은 설정의 id. 찾기와 만들기 탭에 넣기 판이 둘이라 겹치지 않게 만든다. */
+  /** 접은 설정의 id. */
   const moreId = $props.id();
   const many = $derived(count > 1);
   const insertLabel = $derived(many ? t("insert.many", { count }) : t("insert.button"));
@@ -288,8 +285,8 @@
     </button>
     <button
       type="button"
-      aria-label={copyLabel ?? t("insert.copy")}
-      title={copyLabel ?? t("insert.copy")}
+      aria-label={t("insert.copy")}
+      title={t("insert.copy")}
       class={[
         foldable ? "col-span-1" : "col-span-2",
         "sticky bottom-0 z-10",

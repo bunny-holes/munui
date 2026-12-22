@@ -8,7 +8,6 @@ import * as v from "valibot";
 import { clientHeader, isClientKey } from "../src/lib/entities/suggestion/lib/suggestion.util.js";
 import type { Params } from "../src/lib/shared/i18n/lib/format.util.js";
 import { isErrorCode, problem, type ErrorCode } from "../src/lib/shared/i18n/lib/problem.util.js";
-import { sha256Hex } from "./ai-quota.js";
 
 export type App = { Bindings: Env };
 /** 요청과 바인딩. 어느 길의 Context든 넘길 수 있게 쓰는 것만 받는다. */
@@ -16,7 +15,7 @@ export type Ctx = Pick<Context<App>, "req" | "env">;
 
 /** 거절. 작업창은 code로 지금 언어의 문구를 보인다. */
 export function refuse(
-  status: 400 | 403 | 404 | 405 | 409 | 410 | 413 | 415 | 422 | 429 | 500 | 503,
+  status: 400 | 403 | 404 | 405 | 413 | 415 | 429 | 500,
   code: ErrorCode,
   params?: Params,
   headers?: Record<string, string>,
@@ -74,6 +73,11 @@ export async function bodyOf<Schema extends v.GenericSchema>(
     isErrorCode(issue.message) ? issue.message : unreadable,
     issue.type === "max_length" ? { max: Number(issue.requirement) } : undefined,
   );
+}
+
+async function sha256Hex(text: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 /** 작업창 열쇠를 저장할 값(SHA-256)으로. 열쇠가 없거나 모양이 틀리면 null. */

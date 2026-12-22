@@ -193,13 +193,13 @@ ISC, Apache-2.0, CC0)만 싣는다. 출처를 적어야 하는 CC BY 세트(Sola
 320px 너비의 작업창을 기준으로 한다. 네 칸 격자를 선으로 나누고, 고른 것과 넣기 단추만 강조색 면으로 채운다. 위에서
 아래로 이렇다.
 
-- 선은 세 단계다: 구조선(탭 띠 아래, 격자와 넣기 판 사이 같은 큰 영역 경계, 가장 진함), 구획선(판 안의 줄 구분, 중간),
+- 선은 세 단계다: 구조선(머리줄 아래, 격자와 넣기 판 사이 같은 큰 영역 경계, 가장 진함), 구획선(판 안의 줄 구분, 중간),
   세선(격자 칸·목록 항목 사이, 아주 연함). 굵기는 모두 1px이고 진하기로 나눈다. 고름과 포커스는 선이 아니라 면과 안쪽 굵은
   테두리다.
 - 색은 먹에 아주 낮은 채도의 색온도를 넣는다(밝은 쪽은 살짝 따뜻한 종이, 어두운 쪽은 살짝 차가운 먹). 강조색은 쪽빛
-  하나를 채도 세 단계로 쓴다: 높음(고른 칸, 넣기 같은 주요 동작, 찾기 탭), 중간(hover, 켠 토글), 낮음(옅은 바탕 강조).
-  AI(반짝이, AI 칸, 만들기 탭)는 자주를 같은 단계로 쓴다. 상태색은 채도를 낮춘 파스텔이다. 값은 `src/meok.theme.css`
-  끝에 있고 작업창(`data-pane`) 안에서만 쓰여 소개·공유 페이지는 그대로다.
+  하나를 채도 세 단계로 쓴다: 높음(고른 칸, 넣기 같은 주요 동작), 중간(hover, 켠 토글), 낮음(옅은 바탕 강조).
+  상태색은 채도를 낮춘 파스텔이다. 값은 `src/meok.theme.css` 끝에 있고 작업창(`data-pane`) 안에서만 쓰여 소개 페이지는
+  그대로다.
 
 - 머리줄: 검색칸, 기록(시계), 도움말(?). 이름과 검색어(한글·영어)로 찾고, 결과는 맞은 정도, 다음으로 많이 쓰이는 순이다.
   입력이 0.2초 멈추면 찾는다(Enter는 바로). 기록은 넣거나 복사한 아이콘(최근 48개)을 그때의 세트·모양과 함께 보인다.
@@ -243,53 +243,6 @@ vpx wrangler d1 execute DB --remote --command "UPDATE suggestions SET visibility
 vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id = 1"
 ```
 
-### AI 아이콘 만들기
-
-Cloudflare Workers AI로 아이콘을 그린다. 가입은 없다. 두 곳에서 쓴다.
-
-- 찾기 탭의 "AI로 그리기": 검색어가 있으면 결과 격자 맨 앞에(맞는 것이 없으면 빈 화면 대신 크게) "AI로 그리기" 칸이
-  선다. 누르면 그 검색어 하나로 안 4개를 seed만 바꿔 동시에 그린다(`POST /api/ai/sketches`). 검색어는 먼저
-  `@cf/meta/llama-guard-3-8b`로 거르고, 같은 때 글 모델(`@cf/google/gemma-4-26b-a4b-it`, 생각 끔·JSON 스키마)이 그릴
-  사물 하나의 영어 묘사로 옮긴다. 답은 NDJSON이라 그림은 끝나는 대로 한 줄씩 오고, 작업창은 전체를 기다리지 않고 칸마다
-  채운다. 판은 머리줄 한 줄(반짝이와 검색어, 남은 장수 숫자, 갈래 심볼 토글, 다시 그리기, 닫기)과 칸 넷이고, 안내 문장
-  없이 뜻은 툴팁에 둔다. 단색이 기본이고 갈래 심볼로 컬러로 바꿔 다시 그린다. 고른 안은 세트 아이콘처럼 색·배경을 입혀 넣거나 복사하고,
-  넣거나 복사한 것은 기록 대화 상자의 "내 AI 아이콘"(이 기기의 저장소, 24개)에 남는다. 이 그림은 서버에 남지 않는다.
-- 만들기 탭의 세트: 주제 하나와 갈래(단색 SVG·컬러 PNG, 심볼 토글)를 고르고 만들기(반짝이와 쓰는 장수)를 한 번 누른다. 글 모델이 한 번에 이름 8개와
-  칸마다 그릴 영어 묘사, 세트의 팔레트(색 셋)를 정하고(안전 검사와 동시에 돈다), 세트를 연 뒤 칸을 넷씩 그린다. 칸은 끝나는
-  대로 보이고 그 전에는 칸마다 진행 심볼(준비 중은 점선 칸, 그리는 중은 도는 고리)이 있다. 그림은 `@cf/black-forest-labs/flux-2-klein-4b`가 512px로 그리고(같은
-  seed, 같은 틀의 프롬프트, 컬러는 같은 팔레트), 원본 PNG는 R2(`AI_ICONS`)의 `sets/<id>/raw/`에 둔다. 글 모델이 SVG를
-  직접 쓰게 하면 그림이 형편없어 쓰지 않는다. 모델을 고른 근거는 `worker/ai-models.ts` 머리에 있다.
-- 만들기 탭 화면: 제목 글 없이 머리줄은 주제 칸, 오늘 남은 장수(숫자), 정보 심볼(개인정보처리방침 링크, 안내는 툴팁)이다.
-  개인정보 안내는 이 기기에서 처음 한 번만 글로 보이고, 닫거나 한 번 만들면 다시 보이지 않는다. 아래는 공유 주소 붙여
-  넣기 칸과 내 AI 세트 목록(갈래 심볼과 주제)이다. 연 세트의 머리줄은 닫기, 주제와 갈래 심볼, 다 된 칸 수, 공유 주소
-  복사(남의 세트면 신고) 심볼이다.
-- 칸 다시 그리기: 만든 작업창은 칸을 골라 그대로 다시 그리거나 이름을 바꿔 다시 그린다
-  (`POST /api/ai/sets/<id>/icons/<n>/redraw`, 몸에 `{ "name": … }`). 이름을 바꾸면 글 모델이 그 이름을 주제 맥락의 영어
-  묘사로 옮긴다. 칸의 seed를 하나 옮겨 그리고, 칸의 판(`tries`)을 올려 그림 주소에 `?v=<판>`을 붙인다.
-- 그림 제공자: 그리기는 `worker/ai-provider.ts`의 `PictureProvider`(프롬프트·seed·크기 → PNG) 뒤에 있다. 지금은 Workers
-  AI 하나이고, 나중에 사용자 자신의 AI(API 키나 로컬 모델)를 붙이면 제공자를 하나 더 만들고 `pictureProviderOf`가 고르게
-  한다.
-- 다듬기는 작업창(브라우저)이 한다. Workers 무료 플랜은 요청마다 CPU 10ms까지인데 512px 그림 하나를 풀어 따는 데만
-  10~35ms가 든다. 단색은 imagetracerjs(Unlicense)로 SVG 패스를 따고(Potrace는 GPL이라 쓰지 않는다), 컬러는 가장자리 색과
-  이어진 바탕을 지운다. 올라온 SVG는 Worker가 `viewBox`와 `<path d>`만 남겨 다시 쓰고, PNG는 머리(정사각형)를 본다.
-- 넣기: 단색은 찾기 탭과 같이 색과 배경을 입혀 SVG로, 컬러는 그림(`CoercionType.Image`)으로 넣는다.
-- 공유: 세트는 `/s/<id>`로 누구나 보고, 작업창 만들기 탭의 "공유 주소 붙여 넣기"로 내 AI 세트에 더한다. 공유 페이지에서
-  신고하면 `ai_reports`에 남고, 그날 다른 IP 3곳이 신고하면 세트를 내린다(`hidden`).
-- 한도는 모두 그림 장수로 센다: 세트 8장, 찾기의 AI로 그리기 4장, 칸 다시 그리기 1장. IP마다 하루(UTC) 40장, 서비스 전체
-  하루 `AI_DAILY_PICTURES`(`wrangler.jsonc`의 `vars`, 280)장이다. 그림 하나가 약 26 neuron이고 글 모델·안전 검사를 더하면
-  장당 약 32 neuron이라 무료 하루 10,000 neuron 안에 들고, 같은 계정을 쓰는 개발·미리 보기 몫을 남긴다(계산은
-  `worker/ai-quota.ts` 머리). 모자라면 한 장도 쓰지 않고 거절한다. D1 `ai_usage.pictures`에 날짜와 함께 해시한 IP로만
-  센다(비밀 값 `IP_HASH_SALT`를 두면 섞는다). 판단은 `worker/ai-quota.ts` 한곳이라 계정별 한도는 거기에 더한다. 만들기·AI로
-  그리기·이름 바꿔 다시 그리기·신고는 IP마다 1분에 20번(`AI_LIMIT`)이다.
-- 개발: `MUNUI_FAKE_AI=1 vp dev`로 띄우면 개발 서버가 Workers AI 대신 가짜(`worker/fake-ai.ts`, 실제 모델과 비슷하게
-  기다리고 seed마다 도형을 그린다)를 써서 계정의 하루 한도를 쓰지 않고 화면 흐름을 본다.
-
-```sh
-# 신고 보기, 세트 내리기·되돌리기
-vpx wrangler d1 execute DB --remote --command "SELECT set_id, reason, created_at FROM ai_reports ORDER BY created_at DESC LIMIT 20"
-vpx wrangler d1 execute DB --remote --command "UPDATE ai_sets SET hidden = 1 WHERE id = '<id>'"
-```
-
 ### 소개 페이지
 
 <https://munui.xiyo.dev>가 소개 페이지다. 먹톤의 격자, 선과 면으로 그리고, 스크롤하면 층마다 다른 빠르기로 움직인다(CSS
@@ -313,9 +266,7 @@ vp run sideload:mac:dev   # 주소를 localhost로 바꾼 manifest를 넣는다.
 
 - 화면과 Worker: `vp run deploy`가 빌드하고, D1에 아직 적용하지 않은 마이그레이션(`migrations/`)을 적용한 뒤
   정적 파일(`build/`)과 Worker(`worker/index.ts`)를 Cloudflare(`wrangler.jsonc`)의 <https://munui.xiyo.dev>에 올린다.
-  Worker는 `/api/*`와 공유 세트(`/s/*`)만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시
-  설치하지 않는다.
-- AI 아이콘 만들기를 처음 올리기 전에 R2 버킷을 한 번 만든다: `vpx wrangler r2 bucket create bunny-holes-munui-ai-icons`.
+  Worker는 `/api/*`만 받고 나머지는 정적 파일이 바로 나간다. 화면만 바뀌면 이것으로 끝나고 다시 설치하지 않는다.
 - 설치: `static/manifest.xml`, `manifest.windows.xml`, `install.sh`, `install.ps1`, `uninstall.ps1`도 같은 곳에서
   내려준다. Mac 설치(`install.sh`)는 `manifest.xml`을 PowerPoint의 `wef` 폴더에 넣는다. Windows 설치(`install.ps1`)는
   `manifest.xml`을 `%LOCALAPPDATA%\Munui`에 받고 그 폴더를 신뢰할 수 있는 공유 폴더 카탈로그
@@ -387,11 +338,8 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
   쓴다), 요청(`api/suggestion.request.ts`).
 - `src/routes/suggestions`: 건의 페이지. `Suggestions.container.svelte`가 `suggestion-board.svelte.ts`의 상태를
   `Suggestions.view.svelte`에 잇는다.
-- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. AI 세트는
-  `ai-sets.ts`(주소), `ai-models.ts`(모델과 프롬프트), `ai-quota.ts`(한도)다. 타입 검사는 `worker/tsconfig.json`이다.
-- `src/lib/entities/ai-set`: AI 세트 타입, 검사와 SVG 다시 쓰기(`lib/ai-set.util.ts`, Worker도 쓴다), 그림 다듬기
-  (`lib/image.util.ts`), 기억하는 세트(`lib/library.util.ts`), 요청(`api/ai-set.request.ts`). 작업창의 만들기 탭은
-  `AiMaker.container.svelte`가 `ai-maker.svelte.ts`의 상태를 `AiMaker.view.svelte`에 잇고, 공유 페이지는 `src/routes/s`다.
+- `worker/`: Cloudflare Worker. `index.ts`가 `/api/*`를 받고 `suggestions.ts`가 D1에 넣고 읽는다. 타입 검사는
+  `worker/tsconfig.json`이다.
 - `migrations/`: D1 표. 바꿀 때는 파일을 고치지 말고 다음 번호로 더한다.
 - `scripts/sets.ts`와 `scripts/sources/`: 세트 목록을 만드는 스크립트와 원본별 파서.
 

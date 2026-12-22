@@ -36,18 +36,15 @@ async function toRequest(req: IncomingMessage, protocol: string): Promise<Reques
   });
 }
 
-/** Worker의 답을 Node 응답으로 옮긴다. 몸은 오는 대로 흘려보낸다(찾기의 AI 그림은 한 줄씩 온다). */
 async function send(res: ServerResponse, response: Response): Promise<void> {
   res.statusCode = response.status;
   response.headers.forEach((value, key) => res.setHeader(key, value));
-  if (response.body) for await (const chunk of response.body) res.write(chunk);
-  res.end();
+  res.end(Buffer.from(await response.arrayBuffer()));
 }
 
 /**
  * 개발 서버에서 /api/*를 Worker 코드(worker/index.ts)로 돌린다. D1과 요청 수 제한은 wrangler의 로컬 대역이고 D1은
- * `.wrangler/state`에 남는다. 처음 부를 때 띄운다. `MUNUI_FAKE_AI=1`이면 Workers AI를 가짜(worker/fake-ai.ts)로 바꿔
- * 계정의 하루 한도를 쓰지 않고 화면 흐름을 본다. 이때는 원격 바인딩을 열지 않는다.
+ * `.wrangler/state`에 남는다. 처음 부를 때 띄운다.
  */
 function workerApi(): Plugin {
   return {
@@ -55,7 +52,6 @@ function workerApi(): Plugin {
     apply: "serve",
     configureServer(server) {
       let platform: Promise<PlatformProxy> | undefined;
-      let fakeRunner: unknown;
       server.httpServer?.once("close", () => {
         void platform?.then((proxy) => proxy.dispose());
       });
@@ -63,18 +59,8 @@ function workerApi(): Plugin {
       server.middlewares.use((req, res, next) => {
         if (!req.url?.startsWith("/api/")) return next();
         void (async () => {
-          const fake = Boolean(process.env.MUNUI_FAKE_AI);
-          platform ??= import("wrangler").then(({ getPlatformProxy }) =>
-            getPlatformProxy(fake ? { remoteBindings: false } : {}),
-          );
-          let { env } = await platform;
-          if (fake) {
-            const { fakeAi } = (await server.ssrLoadModule("/worker/fake-ai.ts")) as {
-              fakeAi: () => unknown;
-            };
-            fakeRunner ??= fakeAi();
-            env = { ...env, AI: fakeRunner };
-          }
+          platform ??= import("wrangler").then(({ getPlatformProxy }) => getPlatformProxy());
+          const { env } = await platform;
           const worker = (await server.ssrLoadModule("/worker/index.ts")) as {
             handleApi: (request: Request, env: unknown) => Promise<Response>;
           };

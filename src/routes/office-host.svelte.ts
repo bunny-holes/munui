@@ -78,8 +78,8 @@ export class OfficeHost {
   };
 
   /**
-   * 지금 슬라이드의 선택 자리에 PNG(base64, 머리 없이)를 그림으로 넣는다. AI 컬러 세트가 쓴다. 크기(pt)는 아이콘과
-   * 같은 `insertSize`다. 체험 작업창에서는 넣지 않는다(체험 슬라이드는 SVG만 받는다).
+   * 지금 슬라이드의 선택 자리에 PNG(base64, 머리 없이)를 그림으로 넣는다. 크기(pt)는 아이콘과 같은
+   * `insertSize`다. 체험 작업창에서는 넣지 않는다(체험 슬라이드는 SVG만 받는다).
    */
   insertPng = async (base64: string, size = insertSize): Promise<void> => {
     if (this.state !== "powerpoint") return;
