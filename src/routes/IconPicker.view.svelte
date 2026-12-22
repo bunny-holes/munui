@@ -572,7 +572,11 @@
         aria-label={t("help.button")}
         title={t("help.button")}
         aria-haspopup="dialog"
-        class={["w-11 shrink-0 border-s border-line-division @max-[19.5rem]/pane:w-9", cell]}
+        class={[
+          "w-11 shrink-0 border-s border-line-division @max-[19.5rem]/pane:w-9",
+          cell,
+          "pe-(--handle-w)",
+        ]}
         onclick={() => help?.open()}
       >
         <Glyph name="help" />
