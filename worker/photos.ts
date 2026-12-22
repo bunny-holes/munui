@@ -3,7 +3,7 @@
 import { Hono } from "hono";
 import * as v from "valibot";
 import type { Photo, PhotoPage, PhotoSource } from "../src/lib/entities/photo/model/types.js";
-import { photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
+import { photoKey, photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
 import { SourceError, userAgent, type Found } from "./photo-source.js";
 import { sources } from "./photo-sources.js";
@@ -43,24 +43,31 @@ async function daily(url: URL, make: () => Promise<Response>, keep = 600): Promi
 }
 
 /**
- * 작은 그림을 무늬 서버가 R2에 두고 내주는 곳. 이 둘은 브라우저가 담아 두지 못하게 답하고 많이 받으면 막으므로, 여러
- * 사람이 같은 것을 찾아도 제공처에는 한 번만 가게 한다. 정한 모양의 주소만 받아 아무 주소나 대신 받아 주지 않는다.
+ * 작은 그림을 무늬 서버가 R2에 두고 내주는 곳. 이 둘은 브라우저가 담아 두지 못하게 답하고 많이 받으면 막으므로, 여러 사람이
+ * 같은 것을 찾아도 제공처에는 한 번만 가게 한다.
  */
-const relayed: Partial<Record<PhotoSource, { base: string; path: RegExp }>> = {
-  pixabay: { base: "https://pixabay.com/get/", path: /^g[0-9a-f]+_340\.(?:jpe?g|png)$/ },
-  wikimedia: {
-    base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/",
-    path: /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/[^/]*\d+px-[^/]+$/,
-  },
-};
-const thumbs = "/api/photos/thumb/";
+const relayed: ReadonlySet<PhotoSource> = new Set(["pixabay", "wikimedia"]);
 
-function relay(photo: Photo): Photo {
-  const from = relayed[photo.source];
-  const [address] = photo.thumb.split("?");
-  if (!from || !address.startsWith(from.base)) return photo;
-  const path = address.slice(from.base.length);
-  return from.path.test(path) ? { ...photo, thumb: `${thumbs}${photo.source}/${path}` } : photo;
+/** 무늬가 만든 주소라는 표시. 이것이 없으면 아무 그림이나 남의 사진 번호로 저장하게 할 수 있다. */
+async function signOf(secret: string, name: string, from: string): Promise<string> {
+  const text = new TextEncoder();
+  const hash = { name: "HMAC", hash: "SHA-256" };
+  const key = await crypto.subtle.importKey("raw", text.encode(secret), hash, false, ["sign"]);
+  const sign = await crypto.subtle.sign("HMAC", key, text.encode(`${name} ${from}`));
+  return Array.from(new Uint8Array(sign, 0, 16), (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
+}
+
+/** 작은 그림의 주소를 무늬 서버의 것으로 바꾼다. Pixabay는 찾을 때마다 주소를 바꾸므로 사진 번호로 부른다. */
+async function relay(photo: Photo, secret: string | undefined): Promise<Photo> {
+  if (!secret || !relayed.has(photo.source)) return photo;
+  const name = photoKey(photo);
+  const asked = new URLSearchParams({
+    from: photo.thumb,
+    sign: await signOf(secret, name, photo.thumb),
+  });
+  return { ...photo, thumb: `/api/photos/thumb/${name}?${asked.toString()}` };
 }
 
 /** 여러 제공처의 사진을 번갈아 하나씩 놓는다. */
@@ -107,41 +114,41 @@ export const photos = new Hono<App>()
     const lists = (archive: boolean) =>
       found
         .filter((answer) => Boolean(sources[answer.source].archive) === archive)
-        .map((answer) => answer.items.map(relay));
+        .map((answer) => answer.items);
     // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다.
     if (found.some((answer) => answer.items.length > 0))
       c.header("Cache-Control", "private, max-age=600");
+    const items = [...interleave(lists(false)), ...interleave(lists(true))];
     return c.json({
-      items: [...interleave(lists(false)), ...interleave(lists(true))],
+      items: await Promise.all(items.map((photo) => relay(photo, c.env.PIXABAY_KEY))),
       next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
       sources: found.filter((answer) => answer.items.length > 0).map((answer) => answer.source),
     } satisfies PhotoPage);
   })
   .all("/", only("GET"))
-  .get("/thumb/:source/*", async (c) => {
-    const { pathname } = new URL(c.req.url);
-    const source = c.req.param("source");
-    const path = pathname.slice(thumbs.length + source.length + 1);
-    const from = relayed[source as PhotoSource];
-    if (!from?.path.test(path)) throw refuse(404, "not_found");
-    const address = from.base + path;
+  .get("/thumb/:source/:id", async (c) => {
+    const wanted = v.safeParse(photoFile, c.req.param());
+    const from = c.req.query("from") ?? "";
+    const secret = c.env.PIXABAY_KEY;
+    if (!wanted.success || !secret) throw refuse(404, "not_found");
+    const name = photoKey(wanted.output);
+    if (c.req.query("sign") !== (await signOf(secret, name, from))) throw refuse(404, "not_found");
     try {
       return await daily(
-        new URL(pathname, c.req.url),
+        new URL(`/api/photos/thumb/${name}`, c.req.url),
         async () => {
-          const key = `${source}/${path}`;
-          const kept = await c.env.THUMBS.get(key);
+          const kept = await c.env.THUMBS.get(name);
           if (kept)
             return new Response(kept.body, {
               headers: { "Content-Type": kept.httpMetadata?.contentType ?? "image/jpeg" },
             });
-          const image = await fetch(address, { headers: { "User-Agent": userAgent } });
+          const image = await fetch(from, { headers: { "User-Agent": userAgent } });
           const contentType = image.headers.get("Content-Type") ?? "";
           if (!image.ok || !/^image\/(?:jpeg|png|webp|gif)/.test(contentType))
-            throw new SourceError(image.status, `${source} thumb`);
+            throw new SourceError(image.status, `${name} thumb`);
           const bytes = await image.arrayBuffer();
           // 두지 못해도 그림은 보인다.
-          await c.env.THUMBS.put(key, bytes, { httpMetadata: { contentType } }).catch(
+          await c.env.THUMBS.put(name, bytes, { httpMetadata: { contentType } }).catch(
             console.error,
           );
           return new Response(bytes, { headers: { "Content-Type": contentType } });
@@ -151,9 +158,10 @@ export const photos = new Hono<App>()
     } catch (error) {
       // 서버가 막히면 그 한 장은 브라우저가 제공처에서 바로 받는다.
       console.error(String(error));
-      return c.redirect(address);
+      return c.redirect(from);
     }
   })
+  .all("/thumb/:source/:id", only("GET"))
   .get("/:source/:id", async (c) => {
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
     const wanted = v.safeParse(photoFile, c.req.param());

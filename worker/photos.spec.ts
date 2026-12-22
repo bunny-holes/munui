@@ -129,7 +129,7 @@ describe("GET /api/photos", () => {
       author: "Josch13",
       authorUrl: "https://pixabay.com/users/Josch13-48777/",
       pageUrl: hit.pageURL,
-      thumb: "https://pixabay.com/get/abc_340.jpg",
+      thumb: expect.stringMatching(/^\/api\/photos\/thumb\/pixabay\/195893\?from=.+&sign=\w{32}$/),
       preview: hit.webformatURL,
       width: 4000,
       height: 2250,
@@ -272,8 +272,7 @@ describe("GET /api/photos", () => {
   });
 });
 
-describe("GET /api/photos/thumb/:source/*", () => {
-  const thumb = "https://pixabay.com/get/gabc123_340.jpg";
+describe("GET /api/photos/thumb/:source/:id", () => {
   const store = () => {
     const kept = new Map<string, ArrayBuffer>();
     return {
@@ -282,37 +281,56 @@ describe("GET /api/photos/thumb/:source/*", () => {
       put: async (key: string, bytes: ArrayBuffer) => void kept.set(key, bytes),
     } as unknown as R2Bucket;
   };
-
-  it("검색 답의 작은 그림을 무늬 주소로 바꾸고, 한 번 받은 것은 다시 묻지 않는다", async () => {
-    const webformatURL = thumb.replace("_340", "_640");
-    const fake = upstream((url) =>
-      url.pathname.startsWith("/get/")
-        ? new Response("jpeg", { headers: { "Content-Type": "image/jpeg" } })
-        : url.hostname === "pixabay.com"
-          ? Response.json({ totalHits: 1, hits: [{ ...hit, webformatURL }] })
-          : everyone(url),
-    );
+  /** 찾을 때마다 그림 주소를 바꾸는 Pixabay. */
+  const changing = (image: () => Response) => {
+    let time = 0;
+    return upstream((url) => {
+      if (url.pathname.startsWith("/get/")) return image();
+      if (url.hostname !== "pixabay.com") return everyone(url);
+      const webformatURL = `https://pixabay.com/get/g${++time}_640.jpg`;
+      return Response.json({ totalHits: 1, hits: [{ ...hit, webformatURL }] });
+    });
+  };
+  const thumbOf = async () => {
     const found = (await (await get("?q=a")).json()) as PhotoPage;
-    expect(found.items[0].thumb).toBe("/api/photos/thumb/pixabay/gabc123_340.jpg");
+    return found.items[0].thumb.replace("/api/photos", "");
+  };
+  const images = (fake: ReturnType<typeof upstream>) =>
+    fake.mock.calls.map(([url]) => String(url)).filter((url) => url.includes("/get/"));
+
+  it("한 번 받은 것은 제공처가 주소를 바꿔도 다시 묻지 않는다", async () => {
+    const jpeg = { headers: { "Content-Type": "image/jpeg" } };
+    const fake = changing(() => new Response("jpeg", jpeg));
     const THUMBS = store();
-    for (let time = 0; time < 2; time++) {
-      const response = await get("/thumb/pixabay/gabc123_340.jpg", { THUMBS });
+    const [first, second] = [await thumbOf(), await thumbOf()];
+    expect(first).toMatch(/^\/thumb\/pixabay\/195893\?/);
+    expect(second).not.toBe(first);
+    for (const thumb of [first, second]) {
+      const response = await get(thumb, { THUMBS });
       expect(await response.text()).toBe("jpeg");
       expect(response.headers.get("Content-Type")).toBe("image/jpeg");
       expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000");
     }
-    expect(fake.mock.calls.filter(([url]) => String(url) === thumb)).toHaveLength(1);
+    expect(images(fake)).toEqual(["https://pixabay.com/get/g1_340.jpg"]);
   });
 
-  it("제공처가 막으면 원래 주소로 보내고, 정한 모양이 아니면 받지 않는다", async () => {
+  it("제공처가 막으면 원래 주소로 보내고, 무늬가 만들지 않은 주소는 받지 않는다", async () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const fake = upstream(() => new Response("", { status: 429 }));
-    const blocked = await get("/thumb/pixabay/gabc123_340.jpg", { THUMBS: store() });
-    expect([blocked.status, blocked.headers.get("Location")]).toEqual([302, thumb]);
-    expect(fake).toHaveBeenCalledTimes(1);
-    for (const path of ["pixabay/../api/?key=1", "pixabay/a.html", "nasa/a.jpg", "wikimedia/a/b"])
-      expect((await get(`/thumb/${path}`, { THUMBS: store() })).status).toBe(404);
-    expect(fake).toHaveBeenCalledTimes(1);
+    const fake = changing(() => new Response("", { status: 429 }));
+    const THUMBS = store();
+    const thumb = await thumbOf();
+    const blocked = await get(thumb, { THUMBS });
+    expect([blocked.status, blocked.headers.get("Location")]).toEqual([
+      302,
+      "https://pixabay.com/get/g1_340.jpg",
+    ]);
+    for (const other of [
+      thumb.replace("195893", "195894"),
+      thumb.replace("g1_340", "g2_340"),
+      thumb.replace(/&sign=.*/, ""),
+    ])
+      expect((await get(other, { THUMBS })).status).toBe(404);
+    expect(images(fake)).toHaveLength(1);
   });
 });
 
