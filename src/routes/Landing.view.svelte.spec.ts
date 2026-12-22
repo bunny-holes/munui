@@ -30,11 +30,19 @@ describe("Landing.view", () => {
   it("첫 화면에 한 줄 소개와 작업창을 쓰는 그림이 있고, 그림은 낭독하지 않는다", async () => {
     const { container } = await render(Landing);
     await expect.element(page.getByRole("heading", { level: 1, name: "무늬" })).toBeVisible();
-    await expect.element(page.getByText(/^아이콘 \d+벌을 엮은 견본첩\.$/)).toBeVisible();
+    await expect
+      .element(page.getByText("PowerPoint 안에서 아이콘과 사진을 찾아 바로 넣습니다."))
+      .toBeVisible();
     await expect
       .element(page.getByText(/^작업창에서 아이콘을 고르고 굵기를 정한 뒤/))
       .toBeVisible();
     expect(scene(container).getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("예시 슬라이드 세 장은 찾은 말을 함께 적는다", async () => {
+    const { container } = await render(Landing);
+    expect(container.querySelectorAll("#samples figure")).toHaveLength(3);
+    await expect.element(page.getByText("성장 · 고객 만족 · 비용 절감")).toBeVisible();
   });
 
   it("견본은 벌마다 같은 뜻 여섯 칸을 두고, 견본을 받으면 그림을 채운다", async () => {
@@ -155,7 +163,7 @@ describe("Landing.view", () => {
     expect(video.paused).toBe(true);
     expect(video.getAttribute("poster")).toBe("/install-windows.jpg");
     expect(video.querySelector("source")!.getAttribute("src")).toBe("/install-windows.mp4");
-    await expect.element(page.getByText("실제 화면 · 33초 · 소리 없음")).toBeVisible();
+    await expect.element(page.getByText(/^실제 화면 · 33초 · 소리 없음/)).toBeVisible();
     await page.getByRole("tab", { name: "Mac" }).click();
     expect(container.querySelector("#install-panel video")).toBeNull();
   });
@@ -225,6 +233,20 @@ describe("Landing.view", () => {
     expect(container.querySelector("#try img")!.getAttribute("src")).toBe(
       `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`,
     );
+    // 사진은 아이콘 뒤에 한 장만 둔다. 스크립트 주소는 받지 않는다.
+    const photo = (src: string) =>
+      window.dispatchEvent(
+        new MessageEvent("message", {
+          origin: location.origin,
+          data: { type: "munui:photo", src, scale: 50 },
+        }),
+      );
+    photo(`${location.origin}/sample-photo.jpg`);
+    photo("javascript:alert(1)");
+    await expect.poll(() => container.querySelectorAll("#try img").length).toBe(2);
+    await expect
+      .element(container.querySelector<HTMLElement>("#try img")!)
+      .toHaveAttribute("src", `${location.origin}/sample-photo.jpg`);
     await page.getByRole("button", { name: "비우기" }).click();
     await expect.poll(() => container.querySelectorAll("#try img").length).toBe(0);
   });

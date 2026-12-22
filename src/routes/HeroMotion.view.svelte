@@ -149,13 +149,7 @@
         height="18"
         class={["fill-surface-950-50 stroke-none"]}
       />
-      <rect
-        x="369"
-        y="90"
-        width="33"
-        height="33"
-        class={["m picked fill-surface-950-50 stroke-none"]}
-      />
+      <rect x="369" y="90" width="33" height="33" class={["m picked fill-accent stroke-none"]} />
       {#each weights as weight (weight)}
         <use
           href={`#${uid}-${weight}`}
@@ -240,7 +234,7 @@
         class={["m thumb fill-surface-950-50 stroke-none"]}
       />
 
-      <rect x="336" y="258" width="65" height="22" class={["fill-surface-950-50 stroke-none"]} />
+      <rect x="336" y="258" width="65" height="22" class={["fill-accent stroke-none"]} />
       <path
         d="M7 5.5H1.5v12h17v-12H13M10 1v11.5M6.5 9l3.5 3.5L13.5 9"
         transform="translate(361.5 262.5) scale(0.7)"

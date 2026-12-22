@@ -36,6 +36,8 @@
 
   async function insert(photo: Photo | null = finder.picked): Promise<void> {
     if (!photo || loading || office.busy) return;
+    // 체험 슬라이드에는 이미 보이는 그림을 얹는다. 제공처의 내려받기 한도를 쓰지 않는다.
+    if (office.showPhoto(new URL(photo.preview, location.href).href, scale)) return;
     loading = true;
     office.error = null;
     try {

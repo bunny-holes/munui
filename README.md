@@ -9,7 +9,7 @@
 
 [![Website](https://img.shields.io/badge/munui.xiyo.dev-101010?style=flat-square&logo=cloudflare&logoColor=white)](https://munui.xiyo.dev)
 [![PowerPoint add-in](https://img.shields.io/badge/PowerPoint-add--in-101010?style=flat-square)](https://munui.xiyo.dev/#install)
-[![Icons](https://img.shields.io/badge/icons-57%2C000%2B-101010?style=flat-square)](https://munui.xiyo.dev/license)
+[![Icons](https://img.shields.io/badge/icons-81%2C000%2B-101010?style=flat-square)](https://munui.xiyo.dev/license)
 [![License](https://img.shields.io/badge/license-MIT%20%2F%20Apache--2.0-101010?style=flat-square)](#license--라이선스)
 
 [English](#english) · [한국어](#한국어) · [Website](https://munui.xiyo.dev) · [Try it](https://munui.xiyo.dev/#try)
@@ -110,20 +110,21 @@ Send ideas or problems at <https://munui.xiyo.dev/suggestions> — no sign-up ne
 
 ## 한국어
 
-**무늬**는 겉에 새겨진 모양이다. 무늬는 아이콘 58벌을 엮은 PowerPoint용 견본첩이다. 작업창에서 벌을 넘겨 보며 발표에 어울리는
-한 벌을 고르고, 굵기·색·배경을 맞춰 지금 슬라이드에 SVG로 놓는다.
+**무늬**는 PowerPoint 작업창에서 아이콘과 사진을 찾아 지금 슬라이드에 바로 넣는 추가 기능이다. 떠오르는 업무 말로 찾고, 굵기·색·배경을
+맞춰 두 번 누르면 들어간다.
 
 ### 하는 일
 
-|                             |                                                                                                            |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------- |
-| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등. |
-| **한글·영어 검색**          | 모든 세트를 한글과 영어로 기기 안에서 찾는다. 전체 세트에서 한꺼번에 찾아 세트끼리 견준다.                 |
-| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                     |
-| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                      |
-| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.                 |
-| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                            |
-| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                               |
+|                             |                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등.  |
+| **뜻으로 찾기**             | 모든 세트를 한글과 영어로 기기 안에서 찾는다. "비용 절감", "리스크" 같은 업무 말도 그 뜻의 그림으로 잇는다. |
+| **사진**                    | Unsplash, Pixabay, 한국관광공사 등 11곳의 사진·일러스트·텍스처를 한 번에 찾아 넣는다.                       |
+| **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                      |
+| **굵기·색·배경**            | 굵기를 단계로 고르고, 색을 정하고, 사각형·둥근 사각형·원 배경을 깐다.                                       |
+| **넣기와 복사**             | 두 번 누르거나 넣기 단추로 지금 모양 그대로 넣는다. SVG로 복사해 다른 곳에 붙일 수도 있다.                  |
+| **기록**                    | 넣거나 복사한 아이콘을 이 기기에 남겨 두고, 그때의 세트와 모양으로 다시 고른다.                             |
+| **늘려도 선명**             | SVG로 들어가 크게 늘려도 선이 깨지지 않는다.                                                                |
 
 ### 설치
 
@@ -246,8 +247,9 @@ vpx wrangler d1 execute DB --remote --command "DELETE FROM suggestions WHERE id 
 ### 소개 페이지
 
 <https://munui.xiyo.dev>가 소개 페이지다. 먹톤의 격자, 선과 면으로 그리고, 스크롤하면 층마다 다른 빠르기로 움직인다(CSS
-스크롤 연동 애니메이션, 움직임 줄이기 설정이면 정적). 작업창을 쓰는 모습을 줄인 움직이는 그림, 숫자 띠와 세트 이름 띠, 하는
-일, 브라우저에서 써 보는 체험하기, Windows와 Mac의 한 줄 설치·삭제 명령, 자주 묻는 것이 있다. 회사 전체 배포 안내는 두지
+스크롤 연동 애니메이션, 움직임 줄이기 설정이면 정적). 작업창을 쓰는 모습을 줄인 움직이는 그림,
+숫자 띠와 세트 이름 띠, 예시 슬라이드 세 장(`SlideSamples`), 기능, 브라우저에서 아이콘과 사진을 넣어 보는 써 보기, 아이콘 세트 견본, Windows와 Mac의 한 줄
+설치·삭제 명령, 자주 묻는 것이 있다. 공유 그림은 `static/og.png`, 검색용 주소 목록은 `static/sitemap.xml`이다. 회사 전체 배포 안내는 두지
 않는다. 각자 한 줄로 설치한다. PowerPoint가 여는 작업창은 <https://munui.xiyo.dev/pane>이다. 예전 `/install`은 소개
 페이지의 설치하기(`/#install`)로 보낸다.
 

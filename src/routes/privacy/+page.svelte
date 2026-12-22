@@ -2,32 +2,31 @@
 <script lang="ts">
   import { resolve } from "$app/paths";
   import { locale, t, tSplit } from "#lib/shared/i18n/index.js";
+  import DocumentPage from "../DocumentPage.view.svelte";
+  import PageHead from "../PageHead.view.svelte";
 
   const link = "text-primary-700-300 underline";
   const suggestions = $derived(tSplit("privacy.suggestionsBody", "link"));
   const contact = $derived(tSplit("privacy.contact", "link"));
 </script>
 
-<svelte:head>
-  <title>{t("privacy.title")}</title>
-</svelte:head>
+<PageHead title={t("privacy.title")} path="/privacy" />
 
-<main class={["mx-auto flex max-w-2xl flex-col gap-4 p-6"]}>
-  <h1 class={["h2"]}>{t("privacy.title")}</h1>
+<DocumentPage title={t("privacy.title")}>
   {#if locale.language !== "ko"}
     <p class={["text-sm text-surface-700-300"]}>{t("privacy.translation")}</p>
   {/if}
   <p>{t("privacy.effective")}</p>
   <p>{t("privacy.intro")}</p>
-  <h2 class={["h4"]}>{t("privacy.documents")}</h2>
+  <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.documents")}</h2>
   <p>{t("privacy.documentsBody")}</p>
-  <h2 class={["h4"]}>{t("privacy.suggestions")}</h2>
+  <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.suggestions")}</h2>
   <p>
     {suggestions[0]}<a class={[link]} href={resolve("/suggestions")}>
       {t("page.suggestions")}
     </a>{suggestions[1]}
   </p>
-  <h2 class={["h4"]}>{t("privacy.requests")}</h2>
+  <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.requests")}</h2>
   <p>{t("privacy.requestsBody")}</p>
   <ul class={["list-disc pl-6"]}>
     <li>{t("privacy.cloudflare")}</li>
@@ -38,4 +37,4 @@
   <p>
     {contact[0]}<a class={[link]} href={resolve("/support")}>{t("support.title")}</a>{contact[1]}
   </p>
-</main>
+</DocumentPage>

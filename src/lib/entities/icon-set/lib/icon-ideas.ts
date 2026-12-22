@@ -2,6 +2,47 @@
 // 왼쪽은 뜻 표(`scripts/sources/meaning/`)가 내는 영어, 오른쪽은 아이콘 이름과 태그에 쓰이는 말이고 잘 맞는 것부터 적는다.
 
 const table = `
+product launch|rocket launch,rocket,new releases,campaign,celebration
+construction site|construction,engineering,helmet,crane,location on
+production work|build,tools,construction,handyman,hammer,factory
+parcel delivery|local shipping,truck,package,delivery,inventory
+person in charge|assignment ind,person,badge,user check,account circle
+access permission|key,lock open,admin panel settings,lock,shield
+job role|badge,assignment ind,person,id card,masks
+reward|redeem,gift,award,trophy,medal
+profit and loss|balance,scale,chart line,calculator,trending up,trending down
+standstill|trending flat,minus,pause circle,pause
+optimization|tune,speed,settings,adjustments,gauge
+quick response|bolt,support agent,shield,flash,notifications active
+complaint|sentiment dissatisfied,mood sad,thumb down,report,feedback
+recommendation|recommend,thumb up,star,thumbs up
+customer loyalty|loyalty,favorite,heart,star,card membership
+release deployment|publish,rocket launch,deployed code,cloud upload,upload
+system integration|link,hub,sync,integration instructions,plug connected,api
+sequence|format list numbered,list numbers,sort,looks one,timeline
+delay|hourglass,schedule,clock,alarm,timer
+on hold|pause circle,pause,hourglass,pending
+cancel|cancel,close,circle x,x
+business acquisition|handshake,merge,add business,call merge
+business merger|merge,call merge,handshake,join,git merge
+contact information|contacts,contact phone,call,mail,address book
+refund|currency exchange,receipt refund,undo,payments,cash back
+settlement|calculate,calculator,receipt long,payments,receipt
+proposal|description,lightbulb,present to all,presentation,file description,edit note
+quotation|request quote,receipt,calculator,description
+seminar|podium,present to all,presentation,groups,school,chalkboard
+mentoring|school,supervisor account,groups,person,handshake
+leaving office|logout,door,exit,work off
+investor|savings,person,trending up,handshake,coin
+loan|account balance,credit score,payments,bank,coin
+standing out|star,diamond,person pin,award,sparkles
+patent certificate|license,verified,workspace premium,certificate,lightbulb,copyright
+trade show|storefront,festival,groups,podium,slideshow
+it support|build,handyman,support agent,tools,settings,wrench
+starting a business|storefront,rocket launch,rocket,lightbulb,flag
+startup|rocket launch,rocket,lightbulb,storefront
+responsibility|assignment ind,shield person,handshake,verified user,balance
+auction|gavel,hammer,sell,bid landscape
 recruitment|person add,user plus,person search,id card,badge,briefcase
 workshop meeting|school,groups,presentation,users group,tools
 business results|chart bar,bar chart,trending up,trophy,analytics,report

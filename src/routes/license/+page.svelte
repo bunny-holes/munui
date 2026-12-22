@@ -3,6 +3,8 @@
   import { resolve } from "$app/paths";
   import { iconSets } from "#lib/entities/icon-set/index.js";
   import { splitAt, t, tOr, tSplit } from "#lib/shared/i18n/index.js";
+  import DocumentPage from "../DocumentPage.view.svelte";
+  import PageHead from "../PageHead.view.svelte";
 
   const link = "text-primary-700-300 underline underline-offset-4";
   /** 코드 라이선스 문장을 두 링크 자리({mit}, {apache}) 앞뒤로 나눈다. */
@@ -12,15 +14,11 @@
   });
 </script>
 
-<svelte:head>
-  <title>{t("license.title")}</title>
-</svelte:head>
+<PageHead title={t("license.title")} path="/license" />
 
-<main class={["mx-auto flex max-w-2xl flex-col gap-6 p-6"]}>
-  <h1 class={["h2"]}>{t("footer.license")}</h1>
-
+<DocumentPage title={t("footer.license")}>
   <section class={["flex flex-col gap-2"]}>
-    <h2 class={["h4"]}>{t("brand")}</h2>
+    <h2 class={["text-xl font-bold"]}>{t("brand")}</h2>
     <p>
       {code[0]}<a
         class={[link]}
@@ -41,7 +39,7 @@
   </section>
 
   <section class={["flex flex-col gap-2"]}>
-    <h2 class={["h4"]}>{t("license.icons")}</h2>
+    <h2 class={["text-xl font-bold"]}>{t("license.icons")}</h2>
     <p>{t("license.iconsBody")}</p>
     <ul class={["list-disc pl-5"]}>
       {#each iconSets as set (set.id)}
@@ -60,4 +58,4 @@
   </section>
 
   <p><a class={[link]} href={resolve("/")}>{t("license.back")}</a></p>
-</main>
+</DocumentPage>

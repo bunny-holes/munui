@@ -8,7 +8,10 @@ import { setLocale, t } from "#lib/shared/i18n/index.js";
 export type HostState = "connecting" | "powerpoint" | "outside" | "trial";
 
 /** 체험 작업창이 소개 페이지에 보내는 메시지. */
-export type TrialInsert = { type: "munui:insert"; svg: string };
+export type TrialInsert =
+  | { type: "munui:insert"; svg: string }
+  /** 사진은 화면에 보이는 그림을 그대로 쓴다. scale은 슬라이드 대비 크기(%)다. */
+  | { type: "munui:photo"; src: string; scale: number };
 
 /** 복사 아이콘을 체크로 바꿔 두는 시간(ms). */
 const COPIED_MS = 1200;
@@ -77,10 +80,17 @@ export class OfficeHost {
     }
   };
 
-  /**
-   * 지금 슬라이드의 선택 자리에 그림(JPEG나 PNG의 base64, 머리 없이)을 정한 크기(pt)로 넣는다. 체험 작업창에서는 넣지
-   * 않는다(체험 슬라이드는 SVG만 받는다).
-   */
+  /** 체험 슬라이드에 사진을 보낸다. 체험 작업창이 아니면 false이고 아무것도 하지 않는다. */
+  showPhoto = (src: string, scale: number): boolean => {
+    if (this.state !== "trial") return false;
+    window.parent.postMessage(
+      { type: "munui:photo", src, scale } satisfies TrialInsert,
+      location.origin,
+    );
+    return true;
+  };
+
+  /** 지금 슬라이드의 선택 자리에 그림(JPEG나 PNG의 base64, 머리 없이)을 정한 크기(pt)로 넣는다. */
   insertImage = async (base64: string, size: { width: number; height: number }): Promise<void> => {
     if (this.state !== "powerpoint") return;
     this.busy = true;

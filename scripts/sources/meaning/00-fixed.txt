@@ -143,3 +143,30 @@ first place|1등,1위|1位,一位
 reservation|예약|予約
 audit|감사 보고,감사보고서,내부감사,회계감사|監査,内部監査
 achievement|업적,성과를 내다|業績
+product launch|출시,런칭,론칭,신제품|発売,リリース,ローンチ,新製品
+construction site|현장,공사 현장,건설 현장|現場,工事現場
+production work|제작,제작하기|制作,製作
+parcel delivery|납품|納品
+person in charge|담당자,책임자|担当者,責任者
+access permission|권한,접근 권한|権限,アクセス権限
+job role|역할,담당 업무|役割
+reward|보상,포상|報酬,褒賞
+profit and loss|손익,손익 계산,손익계산서|損益,損益計算書
+standstill|정체,답보|停滞
+optimization|최적화|最適化
+quick response|대응,대처|対応,対処
+complaint|불만,불만 사항|不満
+recommendation|추천|おすすめ,推薦
+customer loyalty|충성도,고객 충성도,단골|ロイヤルティ
+release deployment|배포|配布,デプロイ
+system integration|연동,시스템 연동|連携,システム連携
+sequence|순서,차례|順序,順番
+delay|지연,늦어짐|遅延,遅れ
+on hold|보류,대기 중|保留
+cancel|취소|キャンセル,取り消し
+business acquisition|인수,기업 인수|買収
+contact information|연락처|連絡先
+refund|환불,환급|返金,払い戻し
+settlement|정산|精算,清算
+proposal|제안,제안서,기획안|提案,提案書,企画書
+quotation|견적,견적서|見積もり,見積書

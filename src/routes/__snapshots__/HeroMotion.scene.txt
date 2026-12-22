@@ -48,7 +48,7 @@ path @ 411.5,135.5 14×9 stroke=#101010
 circle @ 445.5,133.5 12×12 stroke=#101010
 circle @ 450,138 3×3 fill=#101010 stroke=#101010
 use @ 378,99.5 15×13.7 fill=#101010
-rect @ 369,90 33×33 fill=#101010
+rect @ 369,90 33×33 fill=#2256bb
 use @ 377.5,99 16×14.9 fill=#fafafa
 rect @ 336,160 65×36 fill=#fafafa stroke=#b1b1b1
 use @ 360.5,170.5 16×14.9 fill=#101010
@@ -74,7 +74,7 @@ rect @ 342,239 120×2 fill=#6c6c6c
 rect @ 342,239 120×2 fill=#101010
 path @ 342,246 120×4 stroke=#6c6c6c
 rect @ 459,230 6×20 fill=#101010
-rect @ 336,258 65×22 fill=#101010
+rect @ 336,258 65×22 fill=#2256bb
 path @ 362.5,263.2 11.9×11.5 stroke=#fafafa
 rect @ 403,258 65×22 stroke=#b1b1b1
 rect @ 430,265.5 7×8 stroke=#101010

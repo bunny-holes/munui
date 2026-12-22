@@ -1,4 +1,4 @@
-<!-- @component 소개 페이지. 컨셉은 "아이콘 견본첩"이다: 무늬(겉에 새겨진 모양)를 여러 벌 엮어 펼쳐 보고 한 벌을 고른다. 작업창과 같은 먹톤의 선과 면 격자로, 작업창을 쓰는 움직이는 그림, 같은 뜻을 벌마다 견주는 견본, 쓰임, 펼쳐 보기, 설치하기, 자주 묻는 것을 한 장에 둔다. -->
+<!-- @component 소개 페이지. 처음 온 사람이 무엇을 하는 도구인지 첫 문장으로 알고, 만든 슬라이드를 보고, 그 자리에서 써 보고 설치하게 한다. 작업창과 같은 먹톤의 선과 면에 쪽빛은 주 단추에만 쓴다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
   import {
@@ -12,6 +12,7 @@
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
   import HeroMotion from "./HeroMotion.view.svelte";
+  import SlideSamples from "./SlideSamples.view.svelte";
   import StepIcon from "./StepIcon.view.svelte";
   import type { TrialInsert } from "./office-host.svelte.js";
 
@@ -121,14 +122,20 @@
   }[]);
   type Platform = "windows" | "mac";
 
+  /** 지금 작업창에서 고를 수 있는 사진 제공처의 수. 키가 없거나 막힌 곳은 세지 않는다. */
+  const photoSources = 11;
+
   const features = $derived([
     { title: t("features.search"), body: t("features.searchBody", { sets: iconSets.length }) },
+    { title: t("features.photos"), body: t("features.photosBody", { count: photoSources }) },
     { title: t("features.look"), body: t("features.lookBody") },
     { title: t("features.insert"), body: t("features.insertBody") },
-    { title: t("features.history"), body: t("features.historyBody") },
   ]);
 
   const faq = $derived([
+    { q: t("faq.free"), a: t("faq.freeAnswer") },
+    { q: t("faq.company"), a: t("faq.companyAnswer") },
+    { q: t("faq.private"), a: t("faq.privateAnswer") },
     { q: t("faq.internet"), a: t("faq.internetAnswer") },
     { q: t("faq.remove"), a: t("faq.removeAnswer") },
     { q: t("faq.which"), a: t("faq.whichAnswer") },
@@ -190,10 +197,21 @@
   type Placed = { id: number; src: string; scale: number };
   let placed = $state<Placed[]>([]);
   let placedId = 0;
+  /** 체험 슬라이드의 사진. 한 장만 두고, 아이콘은 그 위에 놓인다. */
+  let photo = $state<{ src: string; scale: number } | null>(null);
+  const empty = $derived(placed.length === 0 && !photo);
+  function clear(): void {
+    placed = [];
+    photo = null;
+  }
   $effect(() => {
     const onMessage = (event: MessageEvent<unknown>) => {
       if (event.origin !== location.origin) return;
-      const data = event.data as Partial<TrialInsert> | null;
+      const data = event.data as TrialInsert | null;
+      if (data?.type === "munui:photo" && /^https?:/.test(data.src)) {
+        photo = { src: data.src, scale: data.scale };
+        return;
+      }
       if (data?.type !== "munui:insert" || typeof data.svg !== "string") return;
       const src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(data.svg)}`;
       placed = [...placed, { id: placedId++, src, scale: svgSize(data.svg) / insertSize }].slice(
@@ -216,10 +234,10 @@
 
   /** 숫자 띠. 세트 수는 목록에서 센다. */
   const stats = $derived([
-    { value: String(iconSets.length), label: t("stats.sets") },
     { value: "81,000+", label: t("stats.icons") },
-    { value: "5", label: t("stats.looks") },
-    { value: "SVG", label: t("stats.svg") },
+    { value: String(iconSets.length), label: t("stats.sets") },
+    { value: String(photoSources), label: t("stats.photos") },
+    { value: t("stats.free"), label: t("stats.freeNote") },
   ]);
   /** 세트 이름 띠. 스크롤하면 옆으로 흐른다. 끊김 없이 이어지게 두 번 잇는다. */
   const setNames = $derived(iconSets.map((set) => tOr(`setTitle.${set.id}`, set.title)));
@@ -238,10 +256,13 @@
 {#snippet head(no: string, id: string, title: string)}
   <!-- 구역 머리: 번호와 큰 제목, 그 아래 스크롤에 따라 그어지는 먹선. -->
   <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
-    <span aria-hidden="true" class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>
+    <span
+      aria-hidden="true"
+      class={["shrink-0 pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}
+    >
       {no}
     </span>
-    <h2 {id} class={["text-4xl font-bold tracking-tight md:text-6xl"]}>{title}</h2>
+    <h2 {id} class={["text-3xl font-bold tracking-tight md:text-5xl"]}>{title}</h2>
   </div>
   <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
 {/snippet}
@@ -390,13 +411,13 @@
         class={["ms-auto flex items-stretch text-sm whitespace-nowrap"]}
       >
         <a
-          href="#specimen"
+          href="#samples"
           class={[
             "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
             focusRing,
           ]}
         >
-          {t("specimen.title")}
+          {t("nav.samples")}
         </a>
         <a
           href="#features"
@@ -489,14 +510,17 @@
               ]}
               style:--d="0ms"
             >
-              <span class={["h-px w-8 bg-surface-950-50 max-sm:hidden"]}></span>Icon specimen book ·
-              PowerPoint
+              <span class={["h-px w-8 bg-surface-950-50 max-sm:hidden"]}></span>PowerPoint · Icons +
+              Photos
             </div>
-            <h1 id="intro" class={["ink-title text-7xl font-black tracking-tighter md:text-9xl"]}>
+            <h1 id="intro" class={["ink-title text-6xl font-black tracking-tighter md:text-8xl"]}>
               {t("brand")}
             </h1>
-            <p class={["lift max-w-md text-xl md:text-2xl"]} style:--d="420ms">
-              {t("hero.lead", { sets: iconSets.length })}
+            <p
+              class={["lift max-w-md text-2xl leading-snug font-semibold md:text-3xl"]}
+              style:--d="420ms"
+            >
+              {t("hero.lead")}
             </p>
             <p class={["lift max-w-md text-surface-700-300"]} style:--d="540ms">
               {t("hero.body")}
@@ -506,7 +530,7 @@
             <a
               href="#install"
               class={[
-                "cta group flex h-12 items-center gap-3 border border-surface-950-50 bg-surface-950-50 px-4 font-semibold sm:px-6 text-surface-50-950",
+                "cta group flex h-12 items-center gap-3 border border-accent bg-accent px-4 font-semibold sm:px-6 text-on-tone",
                 focusRing,
               ]}
             >
@@ -577,11 +601,119 @@
       </div>
 
       <section
+        id="samples"
+        aria-labelledby="samples-title"
+        class={["border-b border-surface-950-50"]}
+      >
+        {@render head("01", "samples-title", t("samples.title"))}
+        <p class={["px-6 py-5 text-surface-700-300 md:px-10"]}>{t("samples.note")}</p>
+        <SlideSamples />
+      </section>
+
+      <section
+        id="features"
+        aria-labelledby="features-title"
+        class={["border-b border-surface-950-50"]}
+      >
+        {@render head("02", "features-title", t("features.title"))}
+        <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-4"]}>
+          {#each features as feature, index (feature.title)}
+            <li
+              class={["feature relative isolate flex flex-col gap-3 bg-surface-50-950 p-6 md:p-8"]}
+              style:--i={index}
+            >
+              <div
+                aria-hidden="true"
+                class={["feature-no mb-8 text-6xl font-black tracking-tighter tabular-nums"]}
+              >
+                0{index + 1}
+              </div>
+              <h3 class={["text-xl font-bold"]}>{feature.title}</h3>
+              <p class={["text-surface-700-300"]}>{feature.body}</p>
+            </li>
+          {/each}
+        </ol>
+      </section>
+
+      <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
+        {@render head("03", "try-title", t("try.title"))}
+        <div class={["rise grid gap-px bg-surface-200-800 md:grid-cols-[minmax(0,1fr)_auto]"]}>
+          <div class={["flex flex-col justify-center gap-4 bg-surface-100-900 p-3 md:p-10"]}>
+            <div
+              class={[
+                "relative aspect-video w-full overflow-hidden border border-surface-300-700 bg-surface-50-950",
+              ]}
+            >
+              {#if photo}
+                <img
+                  src={photo.src}
+                  alt=""
+                  class={["absolute top-1/2 left-1/2 -translate-1/2 object-contain"]}
+                  style:width={`${photo.scale}%`}
+                  style:height={`${photo.scale}%`}
+                />
+              {/if}
+              {#each placed as item, index (item.id)}
+                <img
+                  src={item.src}
+                  alt=""
+                  class={["absolute -translate-1/2 object-contain"]}
+                  style:width={`${16 * item.scale}%`}
+                  style:height={`${16 * item.scale}%`}
+                  style:left={`${20 + (index % 4) * 20}%`}
+                  style:top={`${20 + Math.floor((index % 12) / 4) * 28}%`}
+                />
+              {/each}
+              {#if empty}
+                <div
+                  class={[
+                    "absolute inset-0 flex flex-col items-center justify-center gap-3 text-surface-700-300",
+                  ]}
+                >
+                  <StepIcon name="ads_click" />
+                  <p class={["px-4 text-center text-sm"]}>
+                    {t("try.empty")}
+                  </p>
+                </div>
+              {/if}
+            </div>
+            <div
+              class={[
+                "flex flex-wrap items-center justify-between gap-4 text-sm text-surface-700-300",
+              ]}
+            >
+              <p class={["min-w-0 flex-1"]}>{t("try.note")}</p>
+              <button
+                type="button"
+                disabled={empty}
+                class={[
+                  "h-9 shrink-0 border border-surface-950-50 px-4 font-semibold text-surface-950-50 hover:bg-surface-200-800 disabled:opacity-40",
+                  focusRing,
+                ]}
+                onclick={clear}
+              >
+                {t("try.clear")}
+              </button>
+            </div>
+          </div>
+          <div class={["flex justify-center bg-surface-50-950 p-3 md:p-10"]}>
+            <iframe
+              src={`/pane?try&lang=${encodeURIComponent(locale.wanted)}`}
+              title={t("try.frame")}
+              loading="lazy"
+              allow="clipboard-write"
+              class={["h-[500px] w-full border border-surface-950-50 md:h-[640px] md:w-[360px]"]}
+            ></iframe>
+          </div>
+        </div>
+      </section>
+
+      <section
         id="specimen"
         aria-labelledby="specimen-title"
         class={["border-b border-surface-950-50"]}
       >
-        {@render head("01", "specimen-title", t("specimen.title"))}
+        {@render head("04", "specimen-title", t("specimen.title"))}
         <p class={["px-6 py-5 text-surface-700-300 md:px-10"]}>
           {t("specimen.note", { count: specimens.length })}
         </p>
@@ -616,101 +748,11 @@
       </section>
 
       <section
-        id="features"
-        aria-labelledby="features-title"
-        class={["border-b border-surface-950-50"]}
-      >
-        {@render head("02", "features-title", t("features.title"))}
-        <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-4"]}>
-          {#each features as feature, index (feature.title)}
-            <li
-              class={[
-                "feature relative isolate flex min-h-72 flex-col gap-3 bg-surface-50-950 p-6 md:p-8",
-              ]}
-              style:--i={index}
-            >
-              <div
-                aria-hidden="true"
-                class={["feature-no mb-auto text-6xl font-black tracking-tighter tabular-nums"]}
-              >
-                0{index + 1}
-              </div>
-              <h3 class={["text-xl font-bold"]}>{feature.title}</h3>
-              <p class={["text-surface-700-300"]}>{feature.body}</p>
-            </li>
-          {/each}
-        </ol>
-      </section>
-
-      <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
-        {@render head("03", "try-title", t("try.title"))}
-        <div class={["rise grid grid-cols-[minmax(0,1fr)_auto] gap-px bg-surface-200-800"]}>
-          <div class={["flex flex-col justify-center gap-4 bg-surface-100-900 p-3 md:p-10"]}>
-            <div
-              class={[
-                "relative aspect-video w-full overflow-hidden border border-surface-300-700 bg-surface-50-950",
-              ]}
-            >
-              {#each placed as item, index (item.id)}
-                <img
-                  src={item.src}
-                  alt=""
-                  class={["absolute -translate-1/2 object-contain"]}
-                  style:width={`${16 * item.scale}%`}
-                  style:height={`${16 * item.scale}%`}
-                  style:left={`${20 + (index % 4) * 20}%`}
-                  style:top={`${20 + Math.floor((index % 12) / 4) * 28}%`}
-                />
-              {:else}
-                <div
-                  class={[
-                    "absolute inset-0 flex flex-col items-center justify-center gap-3 text-surface-700-300",
-                  ]}
-                >
-                  <StepIcon name="ads_click" />
-                  <p class={["hidden px-4 text-center text-sm md:block"]}>
-                    {t("try.empty")}
-                  </p>
-                </div>
-              {/each}
-            </div>
-            <div
-              class={[
-                "flex flex-wrap items-center justify-between gap-4 text-sm text-surface-700-300",
-              ]}
-            >
-              <p class={["hidden md:block"]}>{t("try.note")}</p>
-              <button
-                type="button"
-                disabled={placed.length === 0}
-                class={[
-                  "h-9 shrink-0 border border-surface-950-50 px-4 font-semibold text-surface-950-50 hover:bg-surface-200-800 disabled:opacity-40",
-                  focusRing,
-                ]}
-                onclick={() => (placed = [])}
-              >
-                {t("try.clear")}
-              </button>
-            </div>
-          </div>
-          <div class={["flex justify-center bg-surface-50-950 p-3 md:p-10"]}>
-            <iframe
-              src={`/pane?try&lang=${encodeURIComponent(locale.wanted)}`}
-              title={t("try.frame")}
-              loading="lazy"
-              allow="clipboard-write"
-              class={["h-[640px] w-[clamp(220px,40vw,360px)] border border-surface-950-50"]}
-            ></iframe>
-          </div>
-        </div>
-      </section>
-
-      <section
         id="install"
         aria-labelledby="install-title"
         class={["border-b border-surface-950-50"]}
       >
-        {@render head("04", "install-title", t("install.title"))}
+        {@render head("05", "install-title", t("install.title"))}
         <div class={["flex flex-col gap-4 p-6 md:p-10"]}>
           <div
             role="tablist"
@@ -777,28 +819,14 @@
         </div>
       </section>
 
-      <section
-        id="remove"
-        aria-labelledby="remove-title"
-        class={["border-b border-surface-950-50"]}
-      >
-        {@render head("05", "remove-title", t("remove.title"))}
-        <div class={["rise flex flex-col gap-6 p-6 md:p-10"]}>
-          {#each platforms as item (item.id)}
-            <div class={["flex flex-col gap-2"]}>
-              <h3 class={["font-semibold"]}>{item.label}</h3>
-              {@render command(item.remove, t("remove.command", { os: item.label }))}
-            </div>
-          {/each}
-          <p class={["text-sm text-surface-700-300"]}>{t("remove.after")}</p>
-        </div>
-      </section>
-
-      <section id="faq" aria-labelledby="faq-title">
+      <section id="faq" aria-labelledby="faq-title" class={["border-b border-surface-950-50"]}>
         {@render head("06", "faq-title", t("faq.title"))}
         <div class={["flex flex-col"]}>
           {#each faq as item (item.q)}
-            <details name="faq" class={["rise group border-b border-surface-200-800"]}>
+            <details
+              name="faq"
+              class={["rise group border-b border-surface-200-800 last:border-b-0"]}
+            >
               <summary
                 class={[
                   "flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold hover:bg-surface-100-900 md:px-10 [&::-webkit-details-marker]:hidden",
@@ -813,6 +841,19 @@
               <p class={["px-6 pb-5 text-surface-700-300 md:px-10"]}>{item.a}</p>
             </details>
           {/each}
+        </div>
+      </section>
+
+      <section id="remove" aria-labelledby="remove-title">
+        {@render head("07", "remove-title", t("remove.title"))}
+        <div class={["rise flex flex-col gap-6 p-6 md:p-10"]}>
+          {#each platforms as item (item.id)}
+            <div class={["flex flex-col gap-2"]}>
+              <h3 class={["font-semibold"]}>{item.label}</h3>
+              {@render command(item.remove, t("remove.command", { os: item.label }))}
+            </div>
+          {/each}
+          <p class={["text-sm text-surface-700-300"]}>{t("remove.after")}</p>
         </div>
       </section>
     </main>
@@ -924,6 +965,7 @@
   .grid-plane {
     --grid-major: var(--line-strong);
     --grid-minor: var(--line);
+    opacity: 0.5;
     mask-image: linear-gradient(to bottom, black 40%, transparent 85%);
   }
   /* 포인터 둘레만 먹선으로 짙어지는 같은 격자. */
