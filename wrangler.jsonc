@@ -3,6 +3,9 @@
 {
   "name": "bunny-holes-munui",
   "main": "worker/index.ts",
+  // 줄여서 올리고, 오류 기록은 원래 줄로 보이게 소스 맵을 같이 올린다.
+  "minify": true,
+  "upload_source_maps": true,
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "preview_urls": false,

@@ -1,6 +1,6 @@
 // 받는 JSON의 모양. 오류 글은 오류 코드(messages의 `apiError.<코드>`)다. 글자 수 한도는 화면의 maxlength, D1의 CHECK와
 // 같은 값을 쓴다.
-import { z } from "zod";
+import * as z from "zod";
 import { aiLimits, aiStyles } from "../src/lib/entities/ai-set/lib/ai-set.util.js";
 import { suggestionLimits } from "../src/lib/entities/suggestion/lib/suggestion.util.js";
 import type { ErrorCode } from "../src/lib/shared/i18n/lib/problem.util.js";
