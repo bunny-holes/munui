@@ -487,9 +487,9 @@
         <div class={["flex items-start border-b border-line-division"]}>
           <p class={["flex-1 py-2 ps-3 text-xs text-surface-700-300"]}>
             {t("ai.notice")}
-            <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer"
-              >{t("footer.privacy")}</a
-            >
+            <a class={["underline"]} href={resolve("/privacy")} target="_blank" rel="noreferrer">
+              {t("footer.privacy")}
+            </a>
           </p>
           <button
             type="button"
@@ -624,9 +624,9 @@
           maxlength={aiLimits.reason}
           bind:value={reportReason}></textarea>
       </label>
-      <button type="submit" class={[button, "bg-surface-950-50 text-surface-50-950"]}
-        >{t("ai.reportSend")}</button
-      >
+      <button type="submit" class={[button, "bg-surface-950-50 text-surface-50-950"]}>
+        {t("ai.reportSend")}
+      </button>
     </form>
   {/if}
 </dialog>

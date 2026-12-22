@@ -236,9 +236,9 @@
               />
             </span>
             {#if named}
-              <span class={["w-full truncate px-2 pb-2 text-center text-xs"]}
-                >{label(icon.name)}</span
-              >
+              <span class={["w-full truncate px-2 pb-2 text-center text-xs"]}>
+                {label(icon.name)}
+              </span>
             {/if}
           </button>
         </li>

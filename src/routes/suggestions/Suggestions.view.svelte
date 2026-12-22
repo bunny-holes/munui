@@ -96,8 +96,9 @@
         </div>
         <form class={["flex flex-col"]} onsubmit={submit} oninput={onEdit}>
           <label class={["flex flex-col border-t border-surface-200-800"]}>
-            <span class={["px-6 pt-3 text-xs font-semibold md:px-10"]}>{t("suggestions.body")}</span
-            >
+            <span class={["px-6 pt-3 text-xs font-semibold md:px-10"]}>
+              {t("suggestions.body")}
+            </span>
             <textarea
               name="body"
               required
@@ -114,8 +115,10 @@
             <span
               class={[
                 "flex w-28 shrink-0 items-center px-6 text-xs font-semibold md:w-32 md:px-10",
-              ]}>{t("suggestions.name")}</span
+              ]}
             >
+              {t("suggestions.name")}
+            </span>
             <input
               name="name"
               autocomplete="nickname"
@@ -148,12 +151,12 @@
                   aria-describedby={`visibility-${choice.value}-hint`}
                   class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
                 />
-                <span id={`visibility-${choice.value}`} class={["font-semibold"]}
-                  >{t(choice.label)}</span
-                >
-                <span id={`visibility-${choice.value}-hint`} class={["text-xs"]}
-                  >{t(choice.hint)}</span
-                >
+                <span id={`visibility-${choice.value}`} class={["font-semibold"]}>
+                  {t(choice.label)}
+                </span>
+                <span id={`visibility-${choice.value}-hint`} class={["text-xs"]}>
+                  {t(choice.hint)}
+                </span>
               </label>
             {/each}
           </fieldset>
@@ -172,8 +175,10 @@
               disabled={sending}
               class={[
                 "h-12 shrink-0 bg-surface-950-50 px-8 font-semibold text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:opacity-50",
-              ]}>{sending ? t("suggest.sending") : t("suggest.send")}</button
+              ]}
             >
+              {sending ? t("suggest.sending") : t("suggest.send")}
+            </button>
           </div>
         </form>
       </section>
@@ -200,8 +205,10 @@
                   <div class={["flex flex-col gap-1 border-l-2 border-surface-950-50 pl-4"]}>
                     <p class={["text-xs font-semibold"]}>
                       {t("suggest.answer")}{item.answeredAt ? " · " : ""}{#if item.answeredAt}<time
-                          datetime={item.answeredAt}>{dayOf(item.answeredAt)}</time
-                        >{/if}
+                          datetime={item.answeredAt}
+                        >
+                          {dayOf(item.answeredAt)}
+                        </time>{/if}
                     </p>
                     <p class={["break-words whitespace-pre-wrap"]}>{item.answer}</p>
                   </div>
@@ -225,8 +232,10 @@
                 "h-12 shrink-0 border-l border-surface-200-800 px-6 hover:bg-surface-100-900",
                 focusRing,
               ]}
-              onclick={items ? onMore : onRetry}>{t("retry")}</button
+              onclick={items ? onMore : onRetry}
             >
+              {t("retry")}
+            </button>
           </div>
         {:else if loading}
           <p class={["px-6 py-10 text-center text-surface-700-300 md:px-10"]}>
@@ -239,8 +248,10 @@
               "flex h-12 w-full items-center justify-center hover:bg-surface-100-900",
               focusRing,
             ]}
-            onclick={onMore}>{t("suggestions.more")}</button
+            onclick={onMore}
           >
+            {t("suggestions.more")}
+          </button>
         {/if}
       </section>
     </main>

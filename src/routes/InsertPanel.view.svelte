@@ -164,9 +164,9 @@
     <p class={["col-span-2 flex items-stretch bg-surface-50-950"]}>
       <span class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-sm font-semibold"]}>
         {#if many}
-          <span class={["shrink-0 bg-accent px-1.5 text-xs leading-5 text-on-tone tabular-nums"]}
-            >{count}</span
-          >
+          <span class={["shrink-0 bg-accent px-1.5 text-xs leading-5 text-on-tone tabular-nums"]}>
+            {count}
+          </span>
         {/if}
         <span class={["truncate"]}>{name ?? ""}</span>
       </span>
@@ -206,8 +206,10 @@
             aria-hidden="true"
             class={[
               "hidden text-xs text-surface-700-300 uppercase tabular-nums @min-[17.5rem]:inline",
-            ]}>{look.color}</span
+            ]}
           >
+            {look.color}
+          </span>
         </label>
         {#if canPick}
           <button
@@ -290,9 +292,9 @@
       onclick={onInsert}
     >
       <Glyph name="insert" />
-      {#if many}<span aria-hidden="true" class={["text-sm font-semibold tabular-nums"]}
-          >{count}</span
-        >{/if}
+      {#if many}<span aria-hidden="true" class={["text-sm font-semibold tabular-nums"]}>
+          {count}
+        </span>{/if}
     </button>
     <button
       type="button"

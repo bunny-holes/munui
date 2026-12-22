@@ -55,9 +55,15 @@
       </g>
 
       <g class={["fill-surface-50-950 stroke-none font-mono"]}>
-        <text x={left} y="58" textLength={promptWidth} lengthAdjust="spacingAndGlyphs" opacity="0.6"
-          >{prompt}</text
+        <text
+          x={left}
+          y="58"
+          textLength={promptWidth}
+          lengthAdjust="spacingAndGlyphs"
+          opacity="0.6"
         >
+          {prompt}
+        </text>
         <!-- 붙여 넣는 자리: 들어오는 순간 잠깐 칠해 붙여 넣었음을 보인다. -->
         <rect
           x={commandX - 2}
@@ -71,23 +77,27 @@
           y="58"
           textLength={commandWidth}
           lengthAdjust="spacingAndGlyphs"
-          class={["t", phase >= 2 && phase < 4 ? "on" : "off"]}>{command}</text
+          class={["t", phase >= 2 && phase < 4 ? "on" : "off"]}
         >
+          {command}
+        </text>
       </g>
 
       <g class={["fill-surface-50-950 stroke-none t", phase === 3 ? "on" : "off"]}>
         <text x={left} y="84">무늬를 설치했습니다.</text>
-        <text x={left} y="102"
-          >PowerPoint를 완전히 끄고 다시 연 뒤 홈 › 추가 기능에서 무늬를 누르세요.</text
-        >
+        <text x={left} y="102">
+          PowerPoint를 완전히 끄고 다시 연 뒤 홈 › 추가 기능에서 무늬를 누르세요.
+        </text>
         <text
           x={left}
           y="128"
           textLength={promptWidth}
           lengthAdjust="spacingAndGlyphs"
           opacity="0.6"
-          class={["font-mono"]}>{prompt}</text
+          class={["font-mono"]}
         >
+          {prompt}
+        </text>
       </g>
 
       <!-- 커서 -->
@@ -110,16 +120,18 @@
       <svg x="302" y="148" width="18" height="18" viewBox="0 -960 960 960">
         <path d={stepPaths.content_copy} class={["fill-surface-950-50 stroke-none"]} />
       </svg>
-      <text x="328" y="161" class={["fill-surface-950-50 stroke-none font-semibold"]}
-        >{t("copy.done")}</text
-      >
+      <text x="328" y="161" class={["fill-surface-950-50 stroke-none font-semibold"]}>
+        {t("copy.done")}
+      </text>
       <text
         x="368"
         y="161"
         class={["fill-surface-700-300 stroke-none font-mono text-[9px]"]}
         textLength="72"
-        lengthAdjust="spacingAndGlyphs">{command.slice(0, 16)}…</text
+        lengthAdjust="spacingAndGlyphs"
       >
+        {command.slice(0, 16)}…
+      </text>
     </g>
 
     <!-- 누르는 키 -->
@@ -135,8 +147,10 @@
               x={x + keyWidth(key) / 2}
               y="158"
               text-anchor="middle"
-              class={["fill-surface-950-50 stroke-none font-semibold"]}>{key}</text
+              class={["fill-surface-950-50 stroke-none font-semibold"]}
             >
+              {key}
+            </text>
           </g>
         {/each}
       </g>
@@ -146,16 +160,18 @@
     <g class={["t", phase === 4 ? "on" : "off"]}>
       <rect x="170" y="60" width="140" height="80" class={["fill-surface-50-950"]} />
       <svg x="226" y="70" width="28" height="28" viewBox="0 -960 960 960">
-        <g class={["spin"]}
-          ><path d={stepPaths.restart_alt} class={["fill-surface-950-50 stroke-none"]} /></g
-        >
+        <g class={["spin"]}>
+          <path d={stepPaths.restart_alt} class={["fill-surface-950-50 stroke-none"]} />
+        </g>
       </svg>
       <text
         x="240"
         y="122"
         text-anchor="middle"
-        class={["fill-surface-950-50 stroke-none font-semibold"]}>{t("terminal.restart")}</text
+        class={["fill-surface-950-50 stroke-none font-semibold"]}
       >
+        {t("terminal.restart")}
+      </text>
     </g>
   </svg>
 </div>

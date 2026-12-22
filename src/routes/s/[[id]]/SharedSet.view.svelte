@@ -81,9 +81,9 @@
                 {/if}
               </div>
               <div class={["flex h-9 items-stretch border-t border-surface-200-800"]}>
-                <span class={["flex min-w-0 flex-1 items-center px-2 text-xs"]}
-                  ><span class={["truncate"]}>{name}</span></span
-                >
+                <span class={["flex min-w-0 flex-1 items-center px-2 text-xs"]}>
+                  <span class={["truncate"]}>{name}</span>
+                </span>
                 {#if set.ready[index]}
                   {#if set.style === "glyph"}
                     <button
@@ -177,9 +177,9 @@
                   maxlength={aiLimits.reason}
                   bind:value={reason}></textarea>
               </label>
-              <button type="submit" class={[button, "border border-surface-950-50"]}
-                >{t("ai.reportSend")}</button
-              >
+              <button type="submit" class={[button, "border border-surface-950-50"]}>
+                {t("ai.reportSend")}
+              </button>
             </form>
           {/if}
         </details>

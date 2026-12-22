@@ -43,17 +43,19 @@
     <span class={["flex size-10 shrink-0 items-center justify-center bg-ai text-on-tone"]}>
       <Glyph name="spark" />
     </span>
-    <span aria-hidden="true" class={["min-w-0 flex-1 truncate text-sm font-semibold"]}
-      >{query.trim()}</span
-    >
+    <span aria-hidden="true" class={["min-w-0 flex-1 truncate text-sm font-semibold"]}>
+      {query.trim()}
+    </span>
     {#if quota}
       <span
         aria-hidden="true"
         class={[
           "shrink-0 text-xs tabular-nums",
           quota.left < cost ? "text-error-700-300" : "text-surface-700-300",
-        ]}>{quota.left}/{quota.limit}</span
+        ]}
       >
+        {quota.left}/{quota.limit}
+      </span>
     {/if}
   </button>
 {:else}

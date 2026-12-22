@@ -188,9 +188,9 @@
             height="16"
             class={["fill-surface-50-950 stroke-none"]}
           />
-          <text x={active.tab.x} y="18" class={["fill-surface-950-50 stroke-none font-semibold"]}
-            >{active.tab.label}</text
-          >
+          <text x={active.tab.x} y="18" class={["fill-surface-950-50 stroke-none font-semibold"]}>
+            {active.tab.label}
+          </text>
           <rect
             x={active.tab.x}
             y="23"
@@ -216,9 +216,9 @@
         <svg x="382" y="35" width="20" height="20" viewBox="0 -960 960 960">
           <path d={stepPaths.extension} class={["fill-surface-50-950 stroke-none"]} />
         </svg>
-        <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}
-          >{t("ribbon.addIns")}</text
-        >
+        <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}>
+          {t("ribbon.addIns")}
+        </text>
       </g>
 
       <!-- 리본: 삽입. 아이콘 단추는 평소 흰 바탕에 먹 글자, 누르면 먹 바탕에 흰 글자. -->
@@ -233,15 +233,15 @@
         </g>
         <rect x="366.5" y="32.5" width="51" height="41" class={["stroke-surface-300-700"]} />
         <image href="/icons/icon.svg" x="382" y="36" width="20" height="20" />
-        <text x="392" y="68" text-anchor="middle" class={["fill-surface-950-50 stroke-none"]}
-          >{t("ribbon.icons")}</text
-        >
+        <text x="392" y="68" text-anchor="middle" class={["fill-surface-950-50 stroke-none"]}>
+          {t("ribbon.icons")}
+        </text>
         <g class={pressed.class} style={pressed.style}>
           <rect x="366" y="32" width="52" height="42" class={["fill-surface-950-50 stroke-none"]} />
           <image href="/icons/icon.svg" x="382" y="36" width="20" height="20" />
-          <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}
-            >{t("ribbon.icons")}</text
-          >
+          <text x="392" y="68" text-anchor="middle" class={["fill-surface-50-950 stroke-none"]}>
+            {t("ribbon.icons")}
+          </text>
         </g>
       </g>
 
@@ -268,8 +268,10 @@
             "caption fill-surface-950-50 stroke-none font-semibold",
             next !== undefined && "mid",
           ]}
-          style={`--at: ${at}s; --until: ${next ?? 99}s`}>{text}</text
+          style={`--at: ${at}s; --until: ${next ?? 99}s`}
         >
+          {text}
+        </text>
       {/each}
 
       <!-- 작업창: 검색, 격자, 미리보기와 넣기 -->
@@ -293,9 +295,9 @@
           <path d={stepPaths.search} class={["fill-surface-950-50 stroke-none"]} />
         </svg>
         <g class={placeholder.class} style={placeholder.style}>
-          <text x="356" y="98" class={["fill-surface-700-300 stroke-none"]}
-            >{t("ribbon.search")}</text
-          >
+          <text x="356" y="98" class={["fill-surface-700-300 stroke-none"]}>
+            {t("ribbon.search")}
+          </text>
         </g>
         {#each query as char, index (index)}
           {@const state = letter(index)}
@@ -303,8 +305,10 @@
             x={356 + index * 6.2}
             y="98"
             class={["fill-surface-950-50 stroke-none font-mono", state.class]}
-            style={state.style}>{char}</text
+            style={state.style}
           >
+            {char}
+          </text>
         {/each}
         <!-- 글자 뒤 커서(|): 친 글자 수만큼 오른쪽에 선다. 칸 별로 그 동안만 보인다. -->
         {#if phase === 2}
@@ -389,8 +393,9 @@
         <rect x="336.5" y="191.5" width="24" height="24" />
         <g class={pick.class} style={pick.style}>
           <polygon points={star(348.5, 203.5, 8)} class={["fill-surface-950-50 stroke-none"]} />
-          <text x="366" y="207" class={["fill-surface-950-50 stroke-none font-semibold"]}>star</text
-          >
+          <text x="366" y="207" class={["fill-surface-950-50 stroke-none font-semibold"]}>
+            star
+          </text>
         </g>
         <rect x="405.5" y="191.5" width="34" height="24" class={["fill-surface-950-50"]} />
         <svg x="415.5" y="196.5" width="14" height="14" viewBox="0 0 20 20">
@@ -417,9 +422,9 @@
       <g class={drop.class} style={drop.style}>
         <g class={dropClose.class} style={dropClose.style}>
           <rect x="330.5" y="76.5" width="130" height="52" class={["fill-surface-50-950"]} />
-          <text x="338" y="91" class={["fill-surface-700-300 stroke-none"]}
-            >{t("ribbon.myAddIns")}</text
-          >
+          <text x="338" y="91" class={["fill-surface-700-300 stroke-none"]}>
+            {t("ribbon.myAddIns")}
+          </text>
           <rect x="334" y="101" width="123" height="24" class={["stroke-surface-300-700"]} />
           <g class={dropHover.class} style={dropHover.style}>
             <rect
@@ -431,9 +436,9 @@
             />
           </g>
           <image href="/icons/icon.svg" x="340" y="105" width="16" height="16" />
-          <text x="362" y="117" class={["fill-surface-950-50 stroke-none font-semibold"]}
-            >{t("brand")}</text
-          >
+          <text x="362" y="117" class={["fill-surface-950-50 stroke-none font-semibold"]}>
+            {t("brand")}
+          </text>
         </g>
       </g>
 

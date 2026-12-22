@@ -487,9 +487,9 @@
               }}
             >
               {#each option.choices as choice (choice.value)}
-                <option value={choice.value}
-                  >{tOr(`choice.${option.key}.${choice.value}`, choice.label)}</option
-                >
+                <option value={choice.value}>
+                  {tOr(`choice.${option.key}.${choice.value}`, choice.label)}
+                </option>
               {/each}
             </select>
           </label>
@@ -543,8 +543,10 @@
           aria-hidden="true"
           class={[
             "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[17.5rem]/pane:hidden",
-          ]}>/</kbd
+          ]}
         >
+          /
+        </kbd>
       </label>
       <button
         type="button"
@@ -585,13 +587,13 @@
         onclick={openSets}
       >
         {#if favored}<Glyph name="starred" size="size-4" />{/if}
-        <span class={["truncate"]}
-          >{favored
+        <span class={["truncate"]}>
+          {favored
             ? t("set.favoritesCount", { count: favorites.length })
             : everywhere
               ? t("set.allCount", { count: sets.length })
-              : titleOf(set)}</span
-        >
+              : titleOf(set)}
+        </span>
         <span class={["ms-auto text-surface-700-300"]}><Glyph name="chevron" size="size-4" /></span>
       </button>
       <div role="radiogroup" aria-label={t("columns.label")} class={["flex"]}>
@@ -660,11 +662,11 @@
                   onclick={() => onSetChange("*")}
                 >
                   <span>{t("elsewhere.all")}</span>
-                  <span class={["shrink-0 text-xs font-normal text-surface-700-300 tabular-nums"]}
-                    >{t("count", {
+                  <span class={["shrink-0 text-xs font-normal text-surface-700-300 tabular-nums"]}>
+                    {t("count", {
                       count: formatNumber(elsewhere.reduce((sum, other) => sum + other.count, 0)),
-                    })}</span
-                  >
+                    })}
+                  </span>
                 </button>
               </li>
               {#each elsewhere.slice(0, 6) as other (other.id)}
@@ -679,9 +681,9 @@
                       onclick={() => onSetChange(target.id)}
                     >
                       <span class={["truncate"]}>{titleOf(target)}</span>
-                      <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}
-                        >{t("elsewhere.view", { count: formatNumber(other.count) })}</span
-                      >
+                      <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}>
+                        {t("elsewhere.view", { count: formatNumber(other.count) })}
+                      </span>
                     </button>
                   </li>
                 {/if}
@@ -768,8 +770,10 @@
             class={[
               "mt-2 h-10 bg-accent text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent",
             ]}
-            onclick={onRetry}>{t("retry")}</button
+            onclick={onRetry}
           >
+            {t("retry")}
+          </button>
         </div>
       {:else}
         <p class={["px-3 py-10 text-center text-sm text-surface-700-300"]}>
@@ -848,8 +852,10 @@
           <kbd
             class={[
               "flex h-5 min-w-5 items-center justify-center border border-surface-400-600 px-1 font-sans text-xs",
-            ]}>{key}</kbd
+            ]}
           >
+            {key}
+          </kbd>
         {/each}
       </dt>
       <dd>{t(shortcut.label)}</dd>
@@ -871,8 +877,10 @@
       class={["flex h-full items-center underline"]}
       href={set.homepage}
       target="_blank"
-      rel="noreferrer">{titleOf(set)}</a
+      rel="noreferrer"
     >
+      {titleOf(set)}
+    </a>
   </p>
   <p class={["flex h-9 border-t border-line-division items-center justify-between px-3 text-xs"]}>
     <span class={["text-surface-700-300"]}>{t("help.license")}</span>
@@ -880,8 +888,10 @@
       class={["flex h-full items-center underline"]}
       href={set.license.url}
       target="_blank"
-      rel="noreferrer">{set.license.name}</a
+      rel="noreferrer"
     >
+      {set.license.name}
+    </a>
   </p>
   <p class={["flex h-9 items-center justify-between border-t border-line-division px-3 text-xs"]}>
     <span class={["text-surface-700-300"]}>{t("help.version")}</span>

@@ -122,9 +122,9 @@
               : ""}
           </span>
         </span>
-        <span class={["text-xs text-surface-700-300"]}
-          >{t("sets.allBody", { count: sets.length })}</span
-        >
+        <span class={["text-xs text-surface-700-300"]}>
+          {t("sets.allBody", { count: sets.length })}
+        </span>
       </button>
     </li>
   {/if}
@@ -142,9 +142,9 @@
         onclick={() => onChoose(set.id, filter === "all" ? {} : values)}
       >
         <span class={["flex w-full items-baseline justify-between gap-2"]}>
-          <span class={["truncate text-sm font-semibold"]}
-            >{tOr(`setTitle.${set.id}`, set.title)}</span
-          >
+          <span class={["truncate text-sm font-semibold"]}>
+            {tOr(`setTitle.${set.id}`, set.title)}
+          </span>
           <span class={["shrink-0 text-xs text-surface-700-300 tabular-nums"]}>
             {#if set.id === current}<span class={["me-1.5"]}>{t("sets.current")}</span>{/if}{sample
               ? t("count", { count: formatNumber(sample.count) })

@@ -26,8 +26,9 @@
     <li>{t("support.update")}</li>
   </ul>
   <p>
-    {contact[0]}<a class={[link]} href={resolve("/suggestions")}>{t("page.suggestions")}</a
-    >{contact[1]}
+    {contact[0]}<a class={[link]} href={resolve("/suggestions")}>
+      {t("page.suggestions")}
+    </a>{contact[1]}
   </p>
   <p>
     <a class={[link]} href={`${resolve("/")}#install`}>{t("support.install")}</a> ·

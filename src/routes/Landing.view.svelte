@@ -262,9 +262,9 @@
 {#snippet head(no: string, id: string, title: string)}
   <!-- 구역 머리: 번호와 큰 제목, 그 아래 스크롤에 따라 그어지는 먹선. -->
   <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
-    <span aria-hidden="true" class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}
-      >{no}</span
-    >
+    <span aria-hidden="true" class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>
+      {no}
+    </span>
     <h2 {id} class={["text-4xl font-bold tracking-tight md:text-6xl"]}>{title}</h2>
   </div>
   <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
@@ -273,15 +273,17 @@
 {#snippet chips(items: readonly string[], kind: "key" | "path")}
   <span class={["flex flex-wrap items-center gap-1 text-xs font-semibold"]}>
     {#each items as item, index (item)}
-      {#if kind === "path" && index > 0}<span aria-hidden="true" class={["text-surface-700-300"]}
-          >›</span
-        >{/if}
+      {#if kind === "path" && index > 0}<span aria-hidden="true" class={["text-surface-700-300"]}>
+          ›
+        </span>{/if}
       {#if kind === "key"}
         <kbd
           class={[
             "inline-flex h-6 min-w-6 items-center justify-center border border-b-2 border-surface-950-50 px-1.5 font-[inherit]",
-          ]}>{item}</kbd
+          ]}
         >
+          {item}
+        </kbd>
       {:else}
         <span class={["inline-flex h-6 items-center bg-surface-200-800 px-1.5"]}>{item}</span>
       {/if}
@@ -307,9 +309,12 @@
             : "bg-surface-50-950",
         ]}
       >
-        <span aria-hidden="true" class={["w-5 text-sm text-surface-700-300 tabular-nums md:w-auto"]}
-          >0{index + 1}</span
+        <span
+          aria-hidden="true"
+          class={["w-5 text-sm text-surface-700-300 tabular-nums md:w-auto"]}
         >
+          0{index + 1}
+        </span>
         <StepIcon name={step.icon} />
         <span class={["flex flex-col gap-2"]}>
           <span class={["font-semibold"]}>{step.label}</span>
@@ -361,8 +366,10 @@
     <code
       class={[
         "min-w-0 flex-1 bg-transparent px-4 py-3 text-sm break-all whitespace-pre-wrap text-surface-50-950",
-      ]}>{text}</code
+      ]}
     >
+      {text}
+    </code>
     <span
       aria-hidden="true"
       class={["flex shrink-0 border-l border-surface-50-950/30 group-hover:bg-surface-800-200"]}
@@ -417,36 +424,46 @@
           class={[
             "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
             focusRing,
-          ]}>{t("specimen.title")}</a
+          ]}
         >
+          {t("specimen.title")}
+        </a>
         <a
           href="#features"
           class={[
             "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 md:flex",
             focusRing,
-          ]}>{t("nav.features")}</a
+          ]}
         >
+          {t("nav.features")}
+        </a>
         <a
           href="#try"
           class={[
             "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
             focusRing,
-          ]}>{t("nav.try")}</a
+          ]}
         >
+          {t("nav.try")}
+        </a>
         <a
           href="#install"
           class={[
             "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
             focusRing,
-          ]}>{t("nav.install")}</a
+          ]}
         >
+          {t("nav.install")}
+        </a>
         <a
           href="#faq"
           class={[
             "hidden sm:flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
             focusRing,
-          ]}>{t("nav.faq")}</a
+          ]}
         >
+          {t("nav.faq")}
+        </a>
         <a
           href={repo}
           aria-label={t("nav.github")}
@@ -521,15 +538,19 @@
               class={[
                 "cta group flex h-12 items-center gap-3 border border-surface-950-50 bg-surface-950-50 px-4 font-semibold sm:px-6 text-surface-50-950",
                 focusRing,
-              ]}>{t("nav.install")}<span aria-hidden="true" class={["arrow"]}>→</span></a
+              ]}
             >
+              {t("nav.install")}<span aria-hidden="true" class={["arrow"]}>→</span>
+            </a>
             <a
               href="#try"
               class={[
                 "wipe flex h-12 items-center border border-l-0 border-surface-950-50 px-4 sm:px-6",
                 focusRing,
-              ]}>{t("nav.try")}</a
+              ]}
             >
+              {t("nav.try")}
+            </a>
           </div>
         </div>
         <div
@@ -577,9 +598,9 @@
         >
           {#each [0, 1] as copy (copy)}
             {#each setNames as name (name)}
-              <span class={["flex items-center gap-10"]}
-                >{name}<span class={["inline-block size-2 bg-surface-50-950"]}></span></span
-              >
+              <span class={["flex items-center gap-10"]}>
+                {name}<span class={["inline-block size-2 bg-surface-50-950"]}></span>
+              </span>
             {/each}
           {/each}
         </div>
@@ -696,8 +717,10 @@
                   "h-9 shrink-0 border border-surface-950-50 px-4 font-semibold text-surface-950-50 hover:bg-surface-200-800 disabled:opacity-40",
                   focusRing,
                 ]}
-                onclick={() => (placed = [])}>{t("try.clear")}</button
+                onclick={() => (placed = [])}
               >
+                {t("try.clear")}
+              </button>
             </div>
           </div>
           <div class={["flex justify-center bg-surface-50-950 p-3 md:p-10"]}>
@@ -720,8 +743,10 @@
         <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
           <span
             aria-hidden="true"
-            class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}>04</span
+            class={["pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}
           >
+            04
+          </span>
           <h2 id="install-title" class={["flex-1 text-4xl font-bold tracking-tight md:text-6xl"]}>
             {t("install.title")}
           </h2>
@@ -734,8 +759,9 @@
               ]}
               aria-label={paused ? t("install.resume") : t("install.pause")}
               onclick={() => (paused = !paused)}
-              >{paused ? t("install.resumeShort") : t("motion.pause")}</button
             >
+              {paused ? t("install.resumeShort") : t("motion.pause")}
+            </button>
           {/if}
         </div>
         <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
@@ -821,9 +847,9 @@
                 ]}
               >
                 {item.q}
-                <span aria-hidden="true" class={["text-xl leading-none group-open:rotate-45"]}
-                  >+</span
-                >
+                <span aria-hidden="true" class={["text-xl leading-none group-open:rotate-45"]}>
+                  +
+                </span>
               </summary>
               <p class={["px-6 pb-5 text-surface-700-300 md:px-10"]}>{item.a}</p>
             </details>
@@ -836,29 +862,36 @@
       <a
         href={resolve("/suggestions")}
         class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}
-        >{t("footer.suggest")}</a
       >
+        {t("footer.suggest")}
+      </a>
       <a
         href={resolve("/support")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>{t("footer.support")}</a
+        ]}
       >
+        {t("footer.support")}
+      </a>
       <a
         href={resolve("/privacy")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>{t("footer.privacy")}</a
+        ]}
       >
+        {t("footer.privacy")}
+      </a>
       <a
         href={resolve("/license")}
         class={[
           "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
           focusRing,
-        ]}>{t("footer.license")}</a
+        ]}
       >
+        {t("footer.license")}
+      </a>
       <a
         href={repo}
         class={[

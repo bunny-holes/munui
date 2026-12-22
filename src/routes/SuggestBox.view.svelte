@@ -105,8 +105,10 @@
       disabled={sending}
       class={[
         "h-10 shrink-0 bg-accent px-5 text-sm font-semibold text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
-      ]}>{sending ? t("suggest.sending") : t("suggest.send")}</button
+      ]}
     >
+      {sending ? t("suggest.sending") : t("suggest.send")}
+    </button>
   </div>
 </form>
 
@@ -132,9 +134,9 @@
           {#if item.answer}
             <div class={["flex flex-col gap-1 border-s-2 border-line-structure ps-3"]}>
               <p class={["text-xs font-semibold"]}>
-                {t("suggest.answer")}{#if item.answeredAt}{" · "}<time datetime={item.answeredAt}
-                    >{dayOf(item.answeredAt)}</time
-                  >{/if}
+                {t("suggest.answer")}{#if item.answeredAt}{" · "}<time datetime={item.answeredAt}>
+                    {dayOf(item.answeredAt)}
+                  </time>{/if}
               </p>
               <p class={["break-words whitespace-pre-wrap"]}>{item.answer}</p>
             </div>
@@ -153,8 +155,10 @@
           "h-9 shrink-0 border-s border-line-division px-3 text-xs hover:bg-accent-hover",
           focusRing,
         ]}
-        onclick={onRetry}>{t("retry")}</button
+        onclick={onRetry}
       >
+        {t("retry")}
+      </button>
     </div>
   {:else if loading}
     <p class={["px-3 py-6 text-center text-xs text-surface-700-300"]}>{t("suggest.loading")}</p>

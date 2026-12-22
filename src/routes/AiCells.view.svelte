@@ -106,8 +106,10 @@
             class={[
               "w-full truncate px-1.5 pb-1.5 text-center text-[11px] leading-tight",
               cell.state !== "ready" && "text-surface-700-300",
-            ]}>{caption(index) || "\u00a0"}</span
+            ]}
           >
+            {caption(index) || "\u00a0"}
+          </span>
         {/if}
       </button>
     </li>

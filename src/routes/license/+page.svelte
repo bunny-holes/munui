@@ -26,13 +26,17 @@
         class={[link]}
         href="https://opensource.org/license/mit"
         target="_blank"
-        rel="noreferrer">MIT</a
-      >{code[1]}<a
+        rel="noreferrer"
+      >
+        MIT
+      </a>{code[1]}<a
         class={[link]}
         href="https://www.apache.org/licenses/LICENSE-2.0"
         target="_blank"
-        rel="noreferrer">Apache-2.0</a
-      >{code[2]}
+        rel="noreferrer"
+      >
+        Apache-2.0
+      </a>{code[2]}
     </p>
   </section>
 
@@ -42,13 +46,13 @@
     <ul class={["list-disc pl-5"]}>
       {#each iconSets as set (set.id)}
         <li>
-          <a class={[link]} href={set.homepage} target="_blank" rel="noreferrer"
-            >{tOr(`setTitle.${set.id}`, set.title)}</a
-          >
+          <a class={[link]} href={set.homepage} target="_blank" rel="noreferrer">
+            {tOr(`setTitle.${set.id}`, set.title)}
+          </a>
           ·
-          <a class={[link]} href={set.license.url} target="_blank" rel="noreferrer"
-            >{set.license.name}</a
-          >
+          <a class={[link]} href={set.license.url} target="_blank" rel="noreferrer">
+            {set.license.name}
+          </a>
         </li>
       {/each}
     </ul>
