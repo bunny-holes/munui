@@ -82,7 +82,7 @@
   <div class={[slide]}>
     <InkIcon name={item.icon} size="w-[34%] aspect-square" />
     <span class={["flex min-w-0 flex-1 flex-col gap-1.5"]}>
-      <span class={["text-xs font-bold"]}>{item.word}</span>
+      <span class={["text-[0.625rem] leading-tight font-bold"]}>{item.word}</span>
       <span class={["h-1 w-full bg-[#cbd5e1]"]}></span>
       <span class={["h-1 w-4/5 bg-[#cbd5e1]"]}></span>
     </span>
@@ -109,7 +109,7 @@
           {#each deck as item (item.icon)}
             <span
               class={[
-                "flex w-full max-w-48 items-center gap-3 border border-surface-300-700 bg-surface-50-950 px-3 py-2 text-sm",
+                "flex w-full max-w-48 items-center gap-2 border border-surface-300-700 bg-surface-50-950 px-2 py-2 text-sm",
               ]}
             >
               <Glyph name="search" />
@@ -125,7 +125,7 @@
       <div>
         <div aria-hidden="true" class={[stage, "h-56 flex-col gap-2"]}>
           {#each deck as item (item.icon)}
-            <div class={["w-28"]}>{@render slideOf(item)}</div>
+            <div class={["w-30"]}>{@render slideOf(item)}</div>
           {/each}
         </div>
         {@render step(3, t("connect.flow3"))}
