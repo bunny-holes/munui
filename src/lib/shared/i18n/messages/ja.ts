@@ -199,8 +199,9 @@ export default {
   "install.command": "{os} のインストールコマンド",
   "install.usage": "PowerPoint で",
   "install.usageSteps": "PowerPoint で使う手順",
-  "install.remove": "アンインストール",
-  "install.removeCommand": "{os} のアンインストールコマンド",
+  "remove.title": "アンインストール",
+  "remove.command": "{os} のアンインストールコマンド",
+  "remove.after": "コマンドを実行したら、PowerPoint を完全に終了して開き直します。",
   "copy.command": "コマンドをコピー",
   "copy.tooltip": "クリックでコピー",
   "copy.click": "クリックでコピー",
@@ -236,7 +237,7 @@ export default {
   "faq.internetAnswer":
     "はい。作業ウィンドウとアイコンの画像は開くときに読み込みます。挿入済みのアイコンはファイル内に保存され、インターネットなしでも表示されます。",
   "faq.remove": "アンインストールするには？",
-  "faq.removeAnswer": "インストールのアンインストールコマンドを実行し、PowerPoint を開き直します。",
+  "faq.removeAnswer": "アンインストールのコマンドを実行し、PowerPoint を開き直します。",
   "faq.which": "どの PowerPoint で使えますか？",
   "faq.whichAnswer":
     "SVG の挿入に対応した最新の Microsoft 365 PowerPoint です。Windows で確認済みで、Mac と Web は検証中です。",

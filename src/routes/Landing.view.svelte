@@ -773,14 +773,29 @@
             {@render command(current.install, t("install.command", { os: current.label }))}
             <h3 class={["pt-4 font-semibold"]}>{t("install.usage")}</h3>
             {@render steps(usage, t("install.usageSteps"))}
-            <h3 class={["pt-4 font-semibold"]}>{t("install.remove")}</h3>
-            {@render command(current.remove, t("install.removeCommand", { os: current.label }))}
           </div>
         </div>
       </section>
 
+      <section
+        id="remove"
+        aria-labelledby="remove-title"
+        class={["border-b border-surface-950-50"]}
+      >
+        {@render head("05", "remove-title", t("remove.title"))}
+        <div class={["rise flex flex-col gap-6 p-6 md:p-10"]}>
+          {#each platforms as item (item.id)}
+            <div class={["flex flex-col gap-2"]}>
+              <h3 class={["font-semibold"]}>{item.label}</h3>
+              {@render command(item.remove, t("remove.command", { os: item.label }))}
+            </div>
+          {/each}
+          <p class={["text-sm text-surface-700-300"]}>{t("remove.after")}</p>
+        </div>
+      </section>
+
       <section id="faq" aria-labelledby="faq-title">
-        {@render head("05", "faq-title", t("faq.title"))}
+        {@render head("06", "faq-title", t("faq.title"))}
         <div class={["flex flex-col"]}>
           {#each faq as item (item.q)}
             <details name="faq" class={["rise group border-b border-surface-200-800"]}>

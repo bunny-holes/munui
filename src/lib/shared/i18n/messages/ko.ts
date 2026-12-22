@@ -185,8 +185,9 @@ export default {
   "install.command": "{os} 설치 명령",
   "install.usage": "PowerPoint에서",
   "install.usageSteps": "PowerPoint에서 쓰는 단계",
-  "install.remove": "지우기",
-  "install.removeCommand": "{os} 지우기 명령",
+  "remove.title": "지우기",
+  "remove.command": "{os} 지우기 명령",
+  "remove.after": "명령을 실행한 뒤 PowerPoint를 완전히 끄고 다시 엽니다.",
   "copy.command": "명령어 복사하기",
   "copy.tooltip": "눌러서 복사",
   "copy.click": "눌러서 복사",
@@ -222,7 +223,7 @@ export default {
   "faq.internetAnswer":
     "네. 작업창과 아이콘 그림을 열 때 받아 옵니다. 이미 넣은 아이콘은 파일 안에 저장되어 인터넷 없이도 보입니다.",
   "faq.remove": "어떻게 지우나요?",
-  "faq.removeAnswer": "설치하기의 지우기 명령을 실행하고 PowerPoint를 다시 엽니다.",
+  "faq.removeAnswer": "지우기의 명령을 실행하고 PowerPoint를 다시 엽니다.",
   "faq.which": "어떤 PowerPoint에서 되나요?",
   "faq.whichAnswer":
     "SVG 넣기를 지원하는 최신 Microsoft 365 PowerPoint입니다. Windows에서 확인했고, Mac과 웹은 시험하는 중입니다.",

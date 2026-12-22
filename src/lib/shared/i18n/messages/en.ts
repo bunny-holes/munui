@@ -199,8 +199,9 @@ export default {
   "install.command": "{os} install command",
   "install.usage": "In PowerPoint",
   "install.usageSteps": "Steps to use it in PowerPoint",
-  "install.remove": "Uninstall",
-  "install.removeCommand": "{os} uninstall command",
+  "remove.title": "Uninstall",
+  "remove.command": "{os} uninstall command",
+  "remove.after": "Run the command, then quit PowerPoint completely and open it again.",
   "copy.command": "Copy the command",
   "copy.tooltip": "Click to copy",
   "copy.click": "Click to copy",
@@ -236,7 +237,7 @@ export default {
   "faq.internetAnswer":
     "Yes. The pane and icon images are downloaded when opened. Icons you already inserted are saved in the file and show without the internet.",
   "faq.remove": "How do I uninstall it?",
-  "faq.removeAnswer": "Run the uninstall command under Install and reopen PowerPoint.",
+  "faq.removeAnswer": "Run the command under Uninstall and reopen PowerPoint.",
   "faq.which": "Which PowerPoint does it work in?",
   "faq.whichAnswer":
     "The latest Microsoft 365 PowerPoint that can insert SVG. Tested on Windows; Mac and the web are being tested.",
