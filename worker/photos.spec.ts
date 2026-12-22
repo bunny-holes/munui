@@ -235,6 +235,13 @@ describe("GET /api/photos", () => {
     expect((await get("?q=벚꽃", keys)).status).toBe(502);
   });
 
+  it("찾은 것이 있는 답만 브라우저에 담아 두게 한다", async () => {
+    upstream(everyone);
+    expect((await get("?q=a")).headers.get("Cache-Control")).toBe("private, max-age=600");
+    upstream(() => Response.json(none));
+    expect((await get("?q=b")).headers.get("Cache-Control")).toBe("no-store");
+  });
+
   it("방향이 다르거나 저작권이 있는 것은 뺀다", async () => {
     const kept = structuredClone(free);
     kept.imageinfo[0].extmetadata.LicenseShortName.value = "CC BY-SA 4.0";

@@ -11,6 +11,8 @@ import { toEnglish, toKorean } from "./photo-words.js";
 import { photoFile, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
+/** 담아 두는 답의 판. 답의 내용을 바꾸면 올려서 앞서 담은 답을 쓰지 않게 한다. */
+const answerForm = "2";
 /** 큰 파일의 크기 한도. 받는 그림은 긴 변이 2,000px 아래라 넉넉하다. */
 const maxBytes = 12 * 1024 * 1024;
 
@@ -62,7 +64,11 @@ export const photos = new Hono<App>()
     const answers = await Promise.allSettled(
       asked.map(async ({ source, key }) => {
         const url = new URL(`/api/photos/${source}`, c.req.url);
-        url.search = new URLSearchParams({ ...query, page: String(query.page) }).toString();
+        url.search = new URLSearchParams({
+          ...query,
+          page: String(query.page),
+          form: answerForm,
+        }).toString();
         const response = await daily(url, async () =>
           Response.json(await sources[source].search(key, { ...query, english, korean })),
         );
@@ -81,8 +87,9 @@ export const photos = new Hono<App>()
       found
         .filter((answer) => Boolean(sources[answer.source].archive) === archive)
         .map((answer) => answer.items);
-    // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다. 빠진 제공처가 있으면 다음에 다시 찾게 둔다.
-    if (failed.length === 0) c.header("Cache-Control", "private, max-age=600");
+    // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다.
+    if (found.some((answer) => answer.items.length > 0))
+      c.header("Cache-Control", "private, max-age=600");
     return c.json({
       items: [...interleave(lists(false)), ...interleave(lists(true))],
       next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,
