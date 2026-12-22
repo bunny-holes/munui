@@ -32,10 +32,12 @@ export interface Source {
   unsteady?: boolean;
   /** 큰 파일을 무늬 서버로 옮기지 않고 제공처에서 바로 받게 하는 곳. */
   direct?: boolean;
+  /** 요청 한도가 빠듯해, 한 번 찾은 목록을 R2에 두고 모두가 같이 쓰는 곳. */
+  scarce?: boolean;
   kinds: readonly PhotoKind[];
   search: (key: string, query: Query) => Promise<Found>;
-  /** 넣을 큰 파일의 주소. 없는 사진이면 null. */
-  file: (key: string, id: string) => Promise<string | null>;
+  /** 넣을 큰 파일의 주소. 없는 사진이면 null. `mark`는 Unsplash가 그림 주소에 붙여 둔 표시(ixid)다. */
+  file: (key: string, id: string, mark?: string) => Promise<string | null>;
 }
 
 /** 제공처가 거절했거나 답하지 못했다. */

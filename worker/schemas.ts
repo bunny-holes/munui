@@ -68,3 +68,9 @@ export const photoFile = v.object({
   source: v.picklist(photoSources),
   id: v.pipe(v.string(), v.check(isPhotoId)),
 });
+
+/** Unsplash가 그림 주소에 붙여 둔 표시. 모양이 다르면 없는 것으로 읽는다. */
+export const photoMark = v.fallback(
+  v.optional(v.pipe(v.string(), v.regex(/^[\w=-]{1,300}$/))),
+  undefined,
+);

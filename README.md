@@ -350,22 +350,23 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 
 `worker/photo-sources.ts`의 `sources`에 이은 제공처를 한꺼번에 찾아 섞어 보인다. 하나가 막혀도 나머지가 보이고, 답은 제공처마다 하루 동안
 Cloudflare 캐시에 둔다. 열쇠가 없는 제공처는 건너뛴다. Pixabay와 Wikimedia의 작은 그림은 한 번 받으면 R2(`THUMBS`)에 두고 다시 묻지 않는다.
+Unsplash는 한도가 빠듯해 찾은 목록을 R2의 `lists/`에 30일(인기 사진은 하루) 두고 모두가 같이 쓴다. 그림은 두지 않고 주소만 둔다.
 
-| 제공처                  | 비밀 값                                        | 한도                                                                        |
-| ----------------------- | ---------------------------------------------- | --------------------------------------------------------------------------- |
-| Unsplash                | `UNSPLASH_KEY`                                 | 처음에는 1시간 50번. 그림을 무늬 서버에 두지 않고, 넣을 때마다 알린다       |
-| Pixabay                 | `PIXABAY_KEY`                                  | 1분 100번                                                                   |
-| Pexels                  | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번                                                      |
-| Openverse               | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번                                                      |
-| 한국관광공사 포토코리아 | `VISITKOREA_KEY`                               | 하루 1,000번. 공공누리 1유형이라 사진 안에 출처를 적어 넣는다               |
-| iNaturalist             | 없음                                           | 동식물 사진. 1분 60번, 하루 1만 번 아래로                                   |
-| Poly Haven              | 없음                                           | 하늘·풍경·실내 파노라마와 텍스처. 목록은 `vp run polyhaven`으로 새로 받는다 |
-| ambientCG               | 없음                                           | 배경 텍스처                                                                 |
-| NASA                    | 없음                                           | 우주와 항공 사진. 사람이 나온 사진은 광고에 쓰지 못할 수 있다               |
-| Cleveland Museum of Art | 없음                                           | 명화                                                                        |
-| Wellcome Collection     | 없음                                           | 옛 도감, 지도, 판화                                                         |
-| PhyloPic                | 없음                                           | 생물 실루엣                                                                 |
-| Wikimedia Commons       | 없음                                           | 붐비면 그때만 건너뛴다                                                      |
+| 제공처                  | 비밀 값                                        | 한도                                                                           |
+| ----------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| Unsplash                | `UNSPLASH_KEY`                                 | 처음에는 1시간 50번. 목록 한 쪽과 넣기 한 장이 한 번씩이다. 그림은 두지 않는다 |
+| Pixabay                 | `PIXABAY_KEY`                                  | 1분 100번                                                                      |
+| Pexels                  | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번                                                         |
+| Openverse               | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번                                                         |
+| 한국관광공사 포토코리아 | `VISITKOREA_KEY`                               | 하루 1,000번. 공공누리 1유형이라 사진 안에 출처를 적어 넣는다                  |
+| iNaturalist             | 없음                                           | 동식물 사진. 1분 60번, 하루 1만 번 아래로                                      |
+| Poly Haven              | 없음                                           | 하늘·풍경·실내 파노라마와 텍스처. 목록은 `vp run polyhaven`으로 새로 받는다    |
+| ambientCG               | 없음                                           | 배경 텍스처                                                                    |
+| NASA                    | 없음                                           | 우주와 항공 사진. 사람이 나온 사진은 광고에 쓰지 못할 수 있다                  |
+| Cleveland Museum of Art | 없음                                           | 명화                                                                           |
+| Wellcome Collection     | 없음                                           | 옛 도감, 지도, 판화                                                            |
+| PhyloPic                | 없음                                           | 생물 실루엣                                                                    |
+| Wikimedia Commons       | 없음                                           | 붐비면 그때만 건너뛴다                                                         |
 
 Openverse와 열쇠 없는 자료실(`worker/photo-archives.ts`)에서는 CC0와 퍼블릭 도메인만 찾는다. 영어로만 찾는 곳에는
 한국어·일본어 검색어를 `worker/photo-words.ts`의 사전으로 옮겨 보낸다. 사전에 없는 말은 그곳에 묻지 않는다. 비밀 값은 `vpx wrangler secret put <이름>`(미리 보기는

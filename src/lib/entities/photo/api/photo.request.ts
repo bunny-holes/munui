@@ -22,7 +22,11 @@ export async function searchPhotos(
 
 /** 슬라이드에 넣을 큰 파일을 받는다. */
 export async function fetchPhoto(photo: Photo, fetcher: typeof fetch = fetch): Promise<Blob> {
-  const response = await fetcher(`${photosUrl}/${photoKey(photo)}`);
+  // Unsplash는 어느 검색에서 받았는지를 그림 주소의 표시로 센다.
+  const mark = photo.source === "unsplash" && new URL(photo.thumb).searchParams.get("ixid");
+  const response = await fetcher(
+    `${photosUrl}/${photoKey(photo)}${mark ? `?ixid=${encodeURIComponent(mark)}` : ""}`,
+  );
   if (!response.ok) throw await apiErrorOf(response, t("photo.fileFailed"));
   return response.blob();
 }

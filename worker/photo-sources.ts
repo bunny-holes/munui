@@ -98,7 +98,7 @@ type UnsplashPhoto = {
   description: string | null;
   alt_description: string | null;
   urls: { regular: string; small: string };
-  links: { html: string; download_location: string };
+  links: { html: string };
   user: { name: string; links: { html: string } };
 };
 
@@ -114,6 +114,7 @@ const unsplash: Source = {
   key: (env) => env.UNSPLASH_KEY,
   kinds: ["photo"],
   direct: true,
+  scarce: true,
   async search(key, { q, english, page }) {
     const url = withParams(`${unsplashUrl}${q ? "search/photos" : "photos"}`, {
       page,
@@ -142,13 +143,20 @@ const unsplash: Source = {
       next: more ? page + 1 : null,
     };
   },
-  async file(key, id) {
-    const headers = unsplashHeaders(key);
-    const photo = await jsonOrNull<UnsplashPhoto>(new URL(`${unsplashUrl}photos/${id}`), headers);
-    if (!photo) return null;
-    // 받은 횟수를 세는 곳에 알린다. 알리지 못해도 사진은 준다.
-    await json(new URL(photo.links.download_location), headers).catch(console.error);
-    return photo.urls.regular;
+  // 받은 횟수를 세는 곳에 알리면 원본의 주소를 답한다. 사진 정보를 따로 묻지 않아 한 장에 한 번만 쓴다.
+  async file(key, id, mark) {
+    const told = withParams(`${unsplashUrl}photos/${id}/download`, mark ? { ixid: mark } : {});
+    const original = await jsonOrNull<{ url: string }>(told, unsplashHeaders(key));
+    if (!original) return null;
+    // 검색 답의 `urls.regular`와 같은 크기로 받는다.
+    return withParams(original.url, {
+      ...(mark && { ixid: mark }),
+      cs: "tinysrgb",
+      fit: "max",
+      fm: "jpg",
+      q: 80,
+      w: 1080,
+    }).href;
   },
 };
 

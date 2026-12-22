@@ -326,6 +326,73 @@ describe("GET /api/photos", () => {
   });
 });
 
+describe("R2에 두는 Unsplash 목록", () => {
+  const day = 24 * 60 * 60 * 1000;
+  const picture = {
+    id: "u1",
+    width: 3000,
+    height: 2000,
+    description: null,
+    alt_description: "meeting",
+    urls: { small: "https://images.unsplash.com/photo-1?ixid=a&w=400" },
+    links: { html: "https://unsplash.com/photos/u1" },
+    user: { name: "Ann", links: { html: "https://unsplash.com/@ann" } },
+  };
+  function setting() {
+    const kept = new Map<string, { text: string; uploaded: Date }>();
+    const THUMBS = {
+      get: async (name: string) => {
+        const list = kept.get(name);
+        return list ? { uploaded: list.uploaded, json: async () => JSON.parse(list.text) } : null;
+      },
+      put: async (name: string, text: string) =>
+        void kept.set(name, { text, uploaded: new Date() }),
+    } as unknown as R2Bucket;
+    const find = async (query: string) => {
+      const response = await get(`?source=unsplash&${query}`, { UNSPLASH_KEY: "key", THUMBS });
+      return { status: response.status, page: (await response.json()) as PhotoPage };
+    };
+    return { kept, find };
+  }
+  const answering = (results: unknown[]) =>
+    upstream(() => Response.json({ total_pages: 9, results }));
+
+  it("한 번 찾은 목록은 다시 묻지 않고, 뜻이 같은 말도 같이 쓴다. 이름에 검색어가 없다", async () => {
+    const { kept, find } = setting();
+    const fake = answering([picture]);
+    const first = await find("q=회의&lang=ko&en=meeting");
+    expect(first.page.items[0].thumb).toBe(picture.urls.small);
+    expect((await find("q=meeting&lang=en&en=meeting")).page).toEqual(first.page);
+    expect(fake).toHaveBeenCalledTimes(1);
+    await find("q=meeting&lang=en&en=meeting&page=2");
+    expect(fake).toHaveBeenCalledTimes(2);
+    expect([...kept.keys()].join()).not.toMatch(/meeting|회의/);
+  });
+
+  it("30일이 지나면 새로 받고, 받지 못하면 오래된 목록을 보인다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const { kept, find } = setting();
+    answering([picture]);
+    await find("q=meeting");
+    for (const list of kept.values()) list.uploaded = new Date(Date.now() - 31 * day);
+    const blocked = upstream(() => new Response("", { status: 403 }));
+    expect((await find("q=meeting")).page.items).toHaveLength(1);
+    expect(blocked).toHaveBeenCalledTimes(1);
+    expect((await find("q=other")).status).not.toBe(200);
+    const fresh = answering([{ ...picture, id: "u2" }]);
+    expect((await find("q=meeting")).page.items[0].id).toBe("u2");
+    await find("q=meeting");
+    expect(fresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("찾은 것이 없는 답은 두지 않는다", async () => {
+    const { kept, find } = setting();
+    answering([]);
+    await find("q=meeting");
+    expect(kept.size).toBe(0);
+  });
+});
+
 describe("GET /api/photos/thumb/:source/:id", () => {
   const store = () => {
     const kept = new Map<string, ArrayBuffer>();
@@ -411,21 +478,22 @@ describe("GET /api/photos/:source/:id", () => {
     expect((await get("/visitkorea/abc", { VISITKOREA_KEY: "key" })).status).toBe(404);
   });
 
-  it("Unsplash는 알린 뒤에 그곳의 그림 주소로 보낸다", async () => {
-    const regular = "https://images.unsplash.com/photo-1?ixid=a&w=1080";
-    const told = "https://api.unsplash.com/photos/-Ab_1/download?ixid=a";
-    const fake = upstream((url) =>
-      Response.json(
-        url.pathname.endsWith("/download")
-          ? { url: regular }
-          : { urls: { regular }, links: { download_location: told } },
-      ),
+  it("Unsplash는 한 번만 물어 알리고, 그곳의 그림 주소로 보낸다", async () => {
+    const fake = upstream(() =>
+      Response.json({ url: "https://images.unsplash.com/photo-1?ixlib=rb&q=85&fm=jpg" }),
     );
-    const response = await get("/unsplash/-Ab_1", { UNSPLASH_KEY: "key" });
-    expect([response.status, response.headers.get("Location")]).toEqual([302, regular]);
+    const locationOf = async (path: string) => {
+      const response = await get(path, { UNSPLASH_KEY: "key" });
+      expect(response.status).toBe(302);
+      return new URL(response.headers.get("Location")!);
+    };
+    const file = await locationOf("/unsplash/-Ab_1?ixid=M3w-a");
+    expect(file.origin + file.pathname).toBe("https://images.unsplash.com/photo-1");
+    expect(Object.fromEntries(file.searchParams)).toMatchObject({ ixid: "M3w-a", w: "1080" });
+    expect((await locationOf("/unsplash/-Ab_1?ixid=a%26b")).searchParams.has("ixid")).toBe(false);
     expect(fake.mock.calls.map(([url]) => String(url))).toEqual([
-      "https://api.unsplash.com/photos/-Ab_1",
-      told,
+      "https://api.unsplash.com/photos/-Ab_1/download?ixid=M3w-a",
+      "https://api.unsplash.com/photos/-Ab_1/download",
     ]);
   });
 

@@ -6,10 +6,10 @@ import type { Photo, PhotoPage, PhotoSource } from "../src/lib/entities/photo/mo
 import { photoKey, photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
 import { toEnglish } from "../src/lib/shared/meaning/lib/meaning.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
-import { SourceError, userAgent, type Found } from "./photo-source.js";
+import { SourceError, userAgent, type Found, type Query } from "./photo-source.js";
 import { sources } from "./photo-sources.js";
 import { toKorean, words } from "./photo-words.js";
-import { photoFile, photoQuery } from "./schemas.js";
+import { photoFile, photoMark, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
 /** 담아 두는 답의 판. 답의 내용을 바꾸면 올려서 앞서 담은 답을 쓰지 않게 한다. */
@@ -41,6 +41,37 @@ async function daily(url: URL, make: () => Promise<Response>, keep = 600): Promi
   made.headers.set("Cache-Control", `public, max-age=${day}`);
   await cache?.put(url, made.clone());
   return send(made);
+}
+
+/** R2에 둔 목록을 새로 받을 때까지의 날수. 검색어가 없는 인기 사진은 날마다 바뀐다. */
+const listDays = (query: Query) => (query.q ? 30 : 1);
+
+/**
+ * 한도가 빠듯한 제공처의 목록. 한 번 찾은 것은 R2에 두고 모든 사람과 지역이 같이 쓴다. 그림은 두지 않고 주소만 둔다. 검색어는
+ * 읽을 수 없게 해시로 바꿔 이름으로 쓴다. 새로 받지 못하면 오래된 목록이라도 보인다.
+ */
+async function listed(
+  bucket: R2Bucket,
+  source: PhotoSource,
+  query: Query,
+  search: () => Promise<Found>,
+): Promise<Found> {
+  const wanted = new TextEncoder().encode(`${query.kind} ${query.english ?? query.q}`);
+  const hash = new Uint8Array(await crypto.subtle.digest("SHA-256", wanted));
+  const words = Array.from(hash, (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const name = `lists/${answerForm}/${source}/${words}/${query.page}.json`;
+  const kept = await bucket.get(name);
+  const old = kept && (await kept.json<Found>());
+  if (old && Date.now() - kept.uploaded.getTime() < listDays(query) * day * 1000) return old;
+  try {
+    const found = await search();
+    if (found.items.length > 0) await bucket.put(name, JSON.stringify(found)).catch(console.error);
+    return found;
+  } catch (error) {
+    if (!old) throw error;
+    console.error(String(error));
+    return old;
+  }
 }
 
 /**
@@ -99,9 +130,15 @@ export const photos = new Hono<App>()
           page: String(query.page),
           form: answerForm,
         }).toString();
-        const response = await daily(url, async () =>
-          Response.json(await sources[source].search(key, { ...query, english, korean })),
-        );
+        const response = await daily(url, async () => {
+          const wanted = { ...query, english, korean };
+          const search = () => sources[source].search(key, wanted);
+          return Response.json(
+            await (sources[source].scarce
+              ? listed(c.env.THUMBS, source, wanted, search)
+              : search()),
+          );
+        });
         return { source, ...((await response.json()) as Found) };
       }),
     );
@@ -184,7 +221,8 @@ export const photos = new Hono<App>()
     const key = sources[source].key(c.env);
     if (key === undefined) throw refuse(404, "photo_missing");
     if (sources[source].direct) {
-      const file = await sources[source].file(key, id).catch(sourceFailed);
+      const mark = v.parse(photoMark, c.req.query("ixid"));
+      const file = await sources[source].file(key, id, mark).catch(sourceFailed);
       if (!file) throw refuse(404, "photo_missing");
       return c.redirect(file);
     }
