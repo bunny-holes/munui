@@ -170,3 +170,6 @@ refund|환불,환급|返金,払い戻し
 settlement|정산|精算,清算
 proposal|제안,제안서,기획안|提案,提案書,企画書
 quotation|견적,견적서|見積もり,見積書
+wind power||風力,風力発電
+package||荷物,小包
+barcode||バーコード
