@@ -73,6 +73,31 @@ describe("PhotoFinder", () => {
     expect(search.mock.calls.map(([asked]) => asked.source)).toEqual(["pixabay", null]);
   });
 
+  it("다음 쪽을 받지 못해도 보던 사진을 두고, 잠시 뒤 다시 받는다", async () => {
+    vi.useFakeTimers();
+    try {
+      const search = vi
+        .fn<(search: PhotoSearch) => Promise<PhotoPage>>()
+        .mockResolvedValueOnce(pageOf([1], 2))
+        .mockRejectedValueOnce(new Error("끊김"))
+        .mockResolvedValueOnce(pageOf([2]));
+      const finder = new PhotoFinder(search);
+      await finder.load();
+      const more = finder.more();
+      expect(finder.renewing).toBe(false);
+      await more;
+      expect(finder.error).toBeNull();
+      expect(finder.items).toHaveLength(1);
+      await finder.more();
+      expect(search).toHaveBeenCalledTimes(2);
+      vi.advanceTimersByTime(5001);
+      await finder.more();
+      expect(finder.items).toHaveLength(2);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("실패하면 까닭을 남기고 다시 받을 수 있다", async () => {
     const search = vi
       .fn<(search: PhotoSearch) => Promise<PhotoPage>>()

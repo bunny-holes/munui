@@ -1,8 +1,9 @@
-<!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. Shift·Ctrl(⌘)을 누른 채 누르면 여러 개를 고른다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮기고, Shift+화살표로 이어 고르고 Ctrl+Space로 하나씩 더한다. 즐겨찾기 칸은 귀퉁이에 작은 별이 선다. 칸이 크면 이름도 보인다. 더 있으면 끝에 닿기 전에 다음 묶음을 저절로 받는다(무한 스크롤). -->
+<!-- @component 검색 결과 아이콘 격자. 칸은 선으로 나누고 고른 칸은 먹으로 채운다. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. Shift·Ctrl(⌘)을 누른 채 누르면 여러 개를 고른다. 키보드로는 Tab 한 번에 격자로 들어와 화살표로 옮기고, Shift+화살표로 이어 고르고 Ctrl+Space로 하나씩 더한다. 즐겨찾기 칸은 귀퉁이에 작은 별이 선다. 칸이 크면 이름도 보인다. 더 있으면 열 화면 앞서 다음 묶음을 저절로 받는다(무한 스크롤). -->
 <script lang="ts">
   import type { IconEntry } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
   import Glyph from "./Glyph.view.svelte";
+  import { ScrollAhead } from "./scroll-ahead.svelte.js";
 
   type Props = {
     icons: IconEntry[];
@@ -58,24 +59,10 @@
   let width = $state(0);
   const across = $derived(Math.max(columns, Math.floor((width * columns) / 440)));
 
-  /**
-   * 무한 스크롤: 격자 끝의 표지가 스크롤 영역 아래 300px 안에 들어오면 다음 묶음을 부른다. 묶음이 늘 때마다 다시
-   * 지켜봐, 받은 뒤에도 표지가 보이면(화면이 커서 한 묶음으로 다 차지 않으면) 이어서 받는다.
-   */
-  let sentinel = $state<HTMLElement>();
-  $effect(() => {
-    void icons.length;
-    const target = sentinel;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) onMore();
-      },
-      { root: target.closest("main"), rootMargin: "0px 0px 300px 0px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  });
+  const ahead = new ScrollAhead(() => ({
+    count: icons.length,
+    more: icons.length < total ? onMore : null,
+  }));
 
   /**
    * Tab이 서는 칸 하나(roving tabindex). 아이콘마다 Tab이 서면 결과를 다 지나야 넣기 판에 닿는다. 처음에는 고른 칸,
@@ -179,6 +166,7 @@
   {:else}
     <ul
       bind:this={list}
+      {@attach ahead.watch}
       class={["-me-px grid"]}
       style:grid-template-columns={`repeat(${across}, minmax(0, 1fr))`}
     >
@@ -217,7 +205,8 @@
               <img
                 src={previewUrl(icon.name)}
                 alt={named ? "" : label(icon.name)}
-                loading="lazy"
+                loading={index < ahead.eager ? "eager" : "lazy"}
+                decoding="async"
                 class={[
                   "aspect-square w-[44%]",
                   colorFixed(icon.name)
@@ -237,8 +226,5 @@
         </li>
       {/each}
     </ul>
-    {#if icons.length < total}
-      <div bind:this={sentinel} aria-hidden="true" class={["h-px"]}></div>
-    {/if}
   {/if}
 </section>

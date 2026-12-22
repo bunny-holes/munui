@@ -108,6 +108,17 @@ describe("Photos", () => {
     expect(p.onSource).toHaveBeenLastCalledWith(null);
   });
 
+  it("열 화면이 차도록 다음 쪽을 미리 부르고, 앞선 그림은 기다리지 않고 받는다", async () => {
+    const p = props();
+    await render(Photos, p);
+    await vi.waitFor(() => expect(p.onMore).toHaveBeenCalled());
+    await vi.waitFor(() =>
+      expect(
+        [...document.querySelectorAll("main img")].map((image) => image.getAttribute("loading")),
+      ).toEqual(Array(5).fill("eager")),
+    );
+  });
+
   it("찾지 못한 까닭과 다시 받기를 둔다", async () => {
     const p = props({ items: [], failure: "사진 제공처가 답하지 않습니다." });
     await render(Photos, p);

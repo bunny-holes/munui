@@ -65,7 +65,7 @@
   offered={finder.offered}
   sources={finder.sources}
   items={finder.items}
-  busy={finder.busy}
+  busy={finder.renewing}
   failure={finder.error}
   selected={finder.picked}
   {scale}

@@ -1,4 +1,4 @@
-<!-- @component 사진 탭: 검색, 갈래와 제공처 고르기, 사진 격자, 고른 사진의 미리보기와 작가·출처, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 끝에 닿기 전에 다음 쪽을 저절로 받는다. 출처는 제공처의 조건이라 늘 글로 보인다. -->
+<!-- @component 사진 탭: 검색, 갈래와 제공처 고르기, 사진 격자, 고른 사진의 미리보기와 작가·출처, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 열 화면 앞서 다음 쪽을 저절로 받는다. 출처는 제공처의 조건이라 늘 글로 보인다. -->
 <script lang="ts">
   import {
     photoKey,
@@ -14,6 +14,7 @@
   import type { ChoiceOption } from "#lib/entities/icon-set/index.js";
   import { t, tSplit } from "#lib/shared/i18n/index.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
+  import { aheadScreens, ScrollAhead } from "./scroll-ahead.svelte.js";
   import StepSlider from "./StepSlider.view.svelte";
 
   type Props = {
@@ -27,6 +28,7 @@
     sources: PhotoSource[];
     /** 첫 답이 오기 전에는 null. */
     items: Photo[] | null;
+    /** 첫 쪽부터 다시 받는 중. 뒤에 붙일 쪽을 받는 동안은 아니다. */
     busy: boolean;
     /** 찾지 못한 까닭. */
     failure: string | null;
@@ -109,21 +111,12 @@
     }
   }
 
-  /** 끝의 표지가 가까워지면 다음 쪽을 부른다. 쪽이 늘 때마다 다시 지켜본다. */
-  let sentinel = $state<HTMLElement>();
-  $effect(() => {
-    void items?.length;
-    const target = sentinel;
-    if (!target) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) onMore();
-      },
-      { root: target.closest("main"), rootMargin: "0px 0px 400px 0px" },
-    );
-    observer.observe(target);
-    return () => observer.disconnect();
-  });
+  /** Unsplash만 고르면 한 쪽이 서른 장이고 모두가 함께 쓰는 요청 수가 적어, 덜 앞서 받는다. */
+  const ahead = new ScrollAhead(() => ({
+    count: items?.length ?? 0,
+    more: onMore,
+    screens: source === "unsplash" ? 3 : aheadScreens,
+  }));
 
   /** Tab이 서는 칸 하나: 고른 사진, 없으면 첫 사진. 화살표로 옮긴다. */
   let list = $state<HTMLUListElement>();
@@ -275,6 +268,7 @@
       {:else}
         <ul
           bind:this={list}
+          {@attach ahead.watch}
           aria-label={t("photo.results")}
           class={[
             "grid grid-cols-[repeat(auto-fill,minmax(8rem,1fr))] gap-px bg-line-hair",
@@ -306,7 +300,7 @@
                 <img
                   src={photo.thumb}
                   alt=""
-                  loading="lazy"
+                  loading={index < ahead.eager ? "eager" : "lazy"}
                   decoding="async"
                   class={["size-full", drawn ? "object-contain" : "object-cover"]}
                 />
@@ -321,7 +315,6 @@
             </li>
           {/each}
         </ul>
-        <div bind:this={sentinel} class={["h-px"]}></div>
       {/if}
     </main>
 

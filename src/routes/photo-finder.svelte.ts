@@ -7,6 +7,9 @@ import {
 } from "#lib/entities/photo/index.js";
 import { locale, tError } from "#lib/shared/i18n/index.js";
 
+/** 다음 쪽을 받지 못했을 때 쉬는 시간(ms). */
+const rest = 5000;
+
 /** 사진 탭의 상태: 찾는 조건과 받은 사진들, 고른 사진. 조건이 바뀌면 첫 쪽부터 다시 받는다. */
 export class PhotoFinder {
   readonly #search: typeof searchPhotos;
@@ -22,6 +25,8 @@ export class PhotoFinder {
   items = $state.raw<Photo[] | null>(null);
   next = $state<number | null>(null);
   busy = $state(false);
+  /** 첫 쪽부터 다시 받는 중. 다음 쪽을 미리 받는 동안에는 화면을 흐리지 않는다. */
+  renewing = $state(false);
   error = $state<string | null>(null);
   selected = $state<string | null>(null);
   readonly picked = $derived(
@@ -29,6 +34,8 @@ export class PhotoFinder {
   );
   /** 가장 늦은 요청의 번호. 앞선 요청의 답은 버린다. */
   #turn = 0;
+  /** 다음 쪽을 받지 못하면 이때까지 다시 묻지 않는다. */
+  #restUntil = 0;
 
   constructor(search: typeof searchPhotos = searchPhotos) {
     this.#search = search;
@@ -39,7 +46,8 @@ export class PhotoFinder {
 
   /** 다음 쪽을 뒤에 붙인다. */
   more = async (): Promise<void> => {
-    if (this.next !== null && !this.busy) await this.#fetch(this.next);
+    if (this.next === null || this.busy || Date.now() < this.#restUntil) return;
+    await this.#fetch(this.next);
   };
 
   search = (query: string): void => {
@@ -68,7 +76,11 @@ export class PhotoFinder {
   async #fetch(page: number): Promise<void> {
     const turn = ++this.#turn;
     this.busy = true;
-    this.error = null;
+    if (page === 1) {
+      this.renewing = true;
+      this.error = null;
+      this.#restUntil = 0;
+    }
     try {
       const found = await this.#search({
         query: this.query,
@@ -88,14 +100,20 @@ export class PhotoFinder {
       if (!this.picked) this.selected = null;
     } catch (error) {
       if (turn !== this.#turn) return;
-      if (page === 1) {
-        this.items = [];
-        this.next = null;
-        this.selected = null;
+      // 미리 받던 다음 쪽이면 보던 사진을 그대로 두고, 잠시 뒤 스크롤할 때 다시 받는다.
+      if (page > 1) {
+        this.#restUntil = Date.now() + rest;
+        return;
       }
+      this.items = [];
+      this.next = null;
+      this.selected = null;
       this.error = tError(error, "photo.searchFailed");
     } finally {
-      if (turn === this.#turn) this.busy = false;
+      if (turn === this.#turn) {
+        this.busy = false;
+        this.renewing = false;
+      }
     }
   }
 }
