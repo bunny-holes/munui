@@ -176,6 +176,24 @@ describe("GET /api/photos", () => {
     expect(times()).toBe(4);
   });
 
+  it("Openverse의 토큰 발급이 막히면 풀릴 때까지 다시 묻지 않는다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.resetModules();
+    const { handleApi: fresh } = await import("./index.js");
+    const fake = upstream((url) =>
+      url.pathname.includes("auth_tokens")
+        ? new Response("", { status: 429, headers: { "Retry-After": "3600" } })
+        : everyone(url),
+    );
+    const env = {
+      PHOTO_LIMIT: { limit: async () => ({ success: true }) },
+      OPENVERSE_KEY: "id:secret",
+    } as unknown as App["Bindings"];
+    for (const q of ["a", "b"])
+      expect((await fresh(new Request(`${origin}/api/photos?q=${q}`), env)).status).toBe(200);
+    expect(hosts(fake).filter((host) => host === "api.openverse.org")).toHaveLength(1);
+  });
+
   it("열쇠를 넣지 않은 제공처에는 묻지 않는다", async () => {
     const fake = upstream(everyone);
     await get("?q=a", { PIXABAY_KEY: undefined, PEXELS_KEY: undefined });

@@ -161,10 +161,13 @@ type OpenverseAnswer = { page: number; page_count: number; results: OpenverseIma
 
 const openverseUrl = "https://api.openverse.org/v1/";
 let openverseToken: { value: string; until: number } | undefined;
+/** 토큰 발급이 막힌 때까지. 발급은 주소마다 하루 1,000번인데 Worker가 나가는 주소는 남들과 같이 써서 다 차 있을 수 있다. */
+let openverseClosed = 0;
 
 /** 열쇠(`<client id>:<secret>`)를 잠깐 쓰는 토큰으로 바꾼다. 살아 있는 동안 다시 쓴다. */
 async function openverseHeaders(key: string): Promise<Record<string, string>> {
   if (!openverseToken || openverseToken.until < Date.now()) {
+    if (Date.now() < openverseClosed) throw new SourceError(429, "openverse token");
     const [id, secret] = key.split(":");
     const response = await fetch(`${openverseUrl}auth_tokens/token/`, {
       method: "POST",
@@ -174,7 +177,9 @@ async function openverseHeaders(key: string): Promise<Record<string, string>> {
         client_secret: secret,
       }),
     });
-    if (!response.ok) throw new SourceError(response.status);
+    if (response.status === 429)
+      openverseClosed = Date.now() + (Number(response.headers.get("Retry-After")) || 60) * 1000;
+    if (!response.ok) throw new SourceError(response.status, "openverse token");
     const token: { access_token: string; expires_in: number } = await response.json();
     openverseToken = {
       value: token.access_token,
