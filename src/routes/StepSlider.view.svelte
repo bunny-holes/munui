@@ -36,10 +36,10 @@
     <!-- 눈금은 손잡이 가운데가 서는 자리에 긋는다: 양 끝에서 손잡이 폭의 절반만큼 들어간다. -->
     <span
       aria-hidden="true"
-      class={["pointer-events-none absolute inset-x-[2.5px] flex justify-between"]}
+      class={["pointer-events-none absolute inset-x-[6.5px] flex justify-between"]}
     >
       {#each choices as choice (choice.value)}
-        <span class={["h-2.5 w-px bg-surface-500 dark:bg-surface-400"]}></span>
+        <span class={["h-1.5 w-px bg-surface-300-700"]}></span>
       {/each}
     </span>
     <input

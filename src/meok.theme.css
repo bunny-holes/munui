@@ -250,22 +250,20 @@
 }
 
 /*
-  작업창의 선 위계와 채도의 높낮이. 작업창(대화 상자 포함)만 쓰고 소개 페이지는 쓰지 않는다.
-  - 선 세 단계: 구조선(큰 영역 경계, 가장 진함), 구획선(판 안의 줄 구분, 중간), 세선(격자 칸·목록 항목 사이, 아주 연함).
-    굵기는 모두 1px이고 진하기로 나눈다. 고름과 포커스는 선이 아니라 면과 안쪽 굵은 테두리다.
-  - 강조색은 쪽빛(oklch 색상 262) 하나를 채도 세 단계로 쓴다: 높음(고른 칸, 주요 동작, 활성 탭), 중간(hover, 켠 토글),
+  선과 면. 작업창과 웹 페이지가 함께 쓴다.
+  - 선은 모두 1px이고 옅다. 세 단계는 진하기만 조금씩 다르다: 구조선(큰 영역 경계, 단추와 입력 칸의 둘레), 구획선(판 안의 줄),
+    세선(격자 칸, 목록 항목, 웹 페이지의 구역). 검은 선은 쓰지 않는다. 위계는 선이 아니라 글자 크기와 여백으로 낸다.
+  - 면(plane)은 그림과 체험 자리 뒤에만 까는 아주 옅은 바탕이다.
+  - 강조색은 쪽빛(oklch 색상 262) 하나를 채도 세 단계로 쓴다: 높음(고른 칸, 주요 동작), 중간(hover, 켠 토글),
     낮음(옅은 바탕 강조).
-  - 글자를 얹는 면은 라이트·다크 모두 글자 대비 4.5:1을 넘긴다(높음 6.4, 중간 8.1 이상).
-  아래 값은 [data-pane] 안에서 다시 계산되어 작업창의 옅은 색온도 먹(아래 surface)을 따른다.
+  - 글자를 얹는 면은 라이트·다크 모두 글자 대비 4.5:1을 넘긴다.
 */
 [data-theme="meok"],
 [data-theme="meok"] [data-pane] {
-  --line-structure: light-dark(var(--color-surface-950), var(--color-surface-200));
-  --line-division: light-dark(var(--color-surface-300), var(--color-surface-700));
-  --line-hair: light-dark(
-    color-mix(in oklab, var(--color-surface-200) 45%, var(--color-surface-50)),
-    color-mix(in oklab, var(--color-surface-800) 50%, var(--color-surface-900))
-  );
+  --line-structure: light-dark(var(--color-surface-200), oklch(0.36 0 0));
+  --line-division: light-dark(oklch(0.9 0 0), var(--color-surface-800));
+  --line-hair: light-dark(oklch(0.925 0 0), oklch(0.27 0 0));
+  --plane: light-dark(oklch(0.968 0 0), oklch(0.205 0 0));
   --on-tone: light-dark(var(--color-surface-50), var(--color-surface-950));
   --accent: light-dark(oklch(0.48 0.17 262), oklch(0.74 0.12 262));
   --accent-mid: light-dark(oklch(0.42 0.08 258), oklch(0.82 0.06 258));
@@ -273,22 +271,8 @@
   --accent-low: light-dark(oklch(0.965 0.015 258), oklch(0.24 0.025 258));
 }
 
-/*
-  작업창의 먹: 아주 낮은 채도의 색온도로 단계마다 깊이를 준다. 밝은 쪽(종이)은 살짝 따뜻하고(색상 75~85), 어두운 쪽(먹)은
-  살짝 차갑다(색상 250~255). 밝기는 무채색 먹과 같아 글자 대비는 그대로다. 상태색(오류·경고·성공)은 채도를 낮춘 파스텔이다.
-*/
+/* 작업창의 상태색(오류·경고·성공)은 채도를 낮춘 파스텔이다. */
 [data-theme="meok"] [data-pane] {
-  --color-surface-50: oklch(0.985 0.004 85);
-  --color-surface-100: oklch(0.945 0.006 85);
-  --color-surface-200: oklch(0.86 0.007 80);
-  --color-surface-300: oklch(0.76 0.008 75);
-  --color-surface-400: oklch(0.64 0.006 250);
-  --color-surface-500: oklch(0.53 0.008 252);
-  --color-surface-600: oklch(0.45 0.01 253);
-  --color-surface-700: oklch(0.38 0.012 255);
-  --color-surface-800: oklch(0.3 0.013 255);
-  --color-surface-900: oklch(0.235 0.014 255);
-  --color-surface-950: oklch(0.175 0.013 255);
   --color-error-50: oklch(0.95 0.025 20);
   --color-error-100: oklch(0.9 0.04 22);
   --color-error-200: oklch(0.85 0.06 24);

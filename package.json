@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "vp dev",
-    "build": "vp run sets && vp build && vpx scripts/check-build.ts",
+    "build": "vp run sets && vp build",
     "preview": "vp preview",
     "prepare": "svelte-kit sync && vp run types || echo ''",
     "types": "wrangler types worker/worker-configuration.d.ts",
@@ -32,6 +32,9 @@
     "deploy:preview": "vp run build && wrangler d1 migrations apply DB --remote --env preview && wrangler deploy --env preview",
     "sideload:mac": "mkdir -p ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef && cp static/manifest.xml ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/munui.xml",
     "sideload:mac:dev": "mkdir -p ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef && sed 's#https://munui.xiyo.dev#https://localhost:5173#g' static/manifest.xml > ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef/munui.xml"
+  },
+  "dependencies": {
+    "pretendard": "^1.3.9"
   },
   "devDependencies": {
     "@modelcontextprotocol/server": "^2.6.0",

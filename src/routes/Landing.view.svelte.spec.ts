@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { cdp, page } from "vite-plus/test/browser";
 import { render } from "vitest-browser-svelte";
 import "../app.css";
-import { contrastTable, formatTable, layoutTree, platform, sceneList } from "./text-snapshot.js";
+import { contrastTable, formatTable, layoutTree, platform } from "./text-snapshot.js";
 
 // 소개 페이지 문서(app.html)와 같은 테마.
 document.documentElement.dataset.theme = "meok";
@@ -15,11 +15,6 @@ async function reduceMotion(on: boolean): Promise<void> {
   });
 }
 
-/** 첫 화면의 움직이는 그림. */
-function scene(container: HTMLElement): SVGSVGElement {
-  return container.querySelector("figure svg")!;
-}
-
 afterEach(async () => {
   vi.restoreAllMocks();
   await reduceMotion(false);
@@ -27,16 +22,33 @@ afterEach(async () => {
 });
 
 describe("Landing.view", () => {
-  it("첫 화면에 한 줄 소개와 작업창을 쓰는 그림이 있고, 그림은 낭독하지 않는다", async () => {
+  it("첫 화면의 제목은 무엇을 하는지 말하고, 그림은 낭독하지 않으며 설명 문장을 둔다", async () => {
     const { container } = await render(Landing);
-    await expect.element(page.getByRole("heading", { level: 1, name: "무늬" })).toBeVisible();
     await expect
-      .element(page.getByText("PowerPoint 안에서 아이콘과 사진을 찾아 바로 넣습니다."))
+      .element(
+        page.getByRole("heading", {
+          level: 1,
+          name: "PowerPoint 안에서 아이콘과 사진을 찾아 바로 넣습니다.",
+        }),
+      )
       .toBeVisible();
-    await expect
-      .element(page.getByText(/^작업창에서 아이콘을 고르고 굵기를 정한 뒤/))
-      .toBeVisible();
-    expect(scene(container).getAttribute("aria-hidden")).toBe("true");
+    const figure = container.querySelector("section figure")!;
+    expect(figure.querySelector("figcaption")!.textContent).toContain("슬라이드에 들어갑니다");
+    expect(figure.querySelector(":scope > div")!.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("그림은 한 번만 움직이고 5초 안에 멈춘다. 움직임 줄이기 설정이면 움직이지 않는다", async () => {
+    const { container, unmount } = await render(Landing);
+    const moves = container.querySelector("section figure")!.getAnimations({ subtree: true });
+    expect(moves.length).toBeGreaterThan(0);
+    for (const move of moves) {
+      expect(move.effect!.getComputedTiming().endTime as number).toBeLessThan(5000);
+    }
+    await unmount();
+    await reduceMotion(true);
+    const still = await render(Landing);
+    const figure = still.container.querySelector("section figure")!;
+    expect(figure.getAnimations({ subtree: true })).toEqual([]);
   });
 
   it("예시 슬라이드 세 장은 찾은 말을 함께 적는다", async () => {
@@ -53,42 +65,6 @@ describe("Landing.view", () => {
     expect(container.querySelectorAll("#specimen img").length).toBe(0);
     await rerender({ samples: { "material-symbols": { count: 6, names } } });
     expect(rows()[0].querySelectorAll("img").length).toBe(6);
-  });
-
-  it("그림은 돌다가 멈추기 단추로 멈추고 이어 보기로 다시 돈다", async () => {
-    const { container } = await render(Landing);
-    const animations = scene(container).getAnimations({ subtree: true });
-    expect(animations.length).toBeGreaterThan(0);
-    expect(new Set(animations.map((item) => item.playState))).toEqual(new Set(["running"]));
-
-    await page.getByRole("button", { name: "멈추기" }).click();
-    await expect.element(page.getByRole("button", { name: "이어 보기" })).toBeVisible();
-    expect(new Set(animations.map((item) => item.playState))).toEqual(new Set(["paused"]));
-
-    await page.getByRole("button", { name: "이어 보기" }).click();
-    await expect.element(page.getByRole("button", { name: "멈추기" })).toBeVisible();
-    expect(new Set(animations.map((item) => item.playState))).toEqual(new Set(["running"]));
-  });
-
-  it("움직임 줄이기 설정이면 돌지 않고 마지막 장면을 보이며 멈추기 단추도 없다", async () => {
-    await reduceMotion(true);
-    const { container } = await render(Landing);
-    const svg = scene(container);
-    expect(svg.getAnimations({ subtree: true })).toEqual([]);
-    // 슬라이드의 하트는 굵은 모양으로 두 배 늘어나 있고, 칸은 골라져 있다.
-    expect(getComputedStyle(svg.querySelector(".placed")!).scale).toBe("2");
-    expect(getComputedStyle(svg.querySelector(".picked")!).opacity).toBe("1");
-    expect(container.querySelector("figure button")!.checkVisibility()).toBe(false);
-  });
-
-  it("그림의 마지막 장면이 지금 작업창 배치를 그린다", async () => {
-    // 움직임 줄이기 설정이면 마지막 장면(넣고 늘린 뒤)에 멈춘다.
-    await reduceMotion(true);
-    await page.viewport(1280, 900);
-    const { container } = await render(Landing);
-    await expect(sceneList(scene(container))).toMatchFileSnapshot(
-      "__snapshots__/HeroMotion.scene.txt",
-    );
   });
 
   it("운영체제 탭을 바꾸면 그 설치 명령이 보이고, 화살표로도 옮긴다", async () => {
@@ -277,7 +253,9 @@ describe("Landing.view", () => {
       await page.viewport(width, height);
       const { container } = await render(Landing);
       await page.getByRole("tab", { name: "Windows" }).click();
-      await expect.element(page.getByRole("heading", { level: 1, name: "무늬" })).toBeVisible();
+      await expect.element(page.getByRole("heading", { level: 1 })).toBeVisible();
+      // 글꼴이 늦게 오면 줄바꿈이 달라진다.
+      await document.fonts.ready;
 
       window.scrollTo(0, 0);
       // 자주 묻는 것의 질문(summary)은 펼치는 단추로 읽힌다.

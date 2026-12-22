@@ -7,7 +7,7 @@
 
   const link = "text-primary-700-300 underline underline-offset-4";
   const contact = $derived(tSplit("support.contact", "link"));
-  const heading = "pt-4 text-xl font-bold";
+  const heading = "pt-4 text-xl font-semibold";
   const steps = $derived([t("support.step1"), t("support.step2"), t("support.step3")]);
 </script>
 
@@ -16,10 +16,10 @@
 <DocumentPage title={t("support.title")}>
   <p>{t("support.lead")}</p>
   <h2 class={[heading]}>{t("support.howTo")}</h2>
-  <ol class={["flex flex-col divide-y divide-surface-200-800 border-y border-surface-200-800"]}>
+  <ol class={["flex flex-col divide-y divide-line-hair border-y border-line-hair"]}>
     {#each steps as step, index (step)}
       <li class={["flex gap-4 py-3"]}>
-        <span aria-hidden="true" class={["font-semibold text-surface-700-300 tabular-nums"]}>
+        <span aria-hidden="true" class={["font-semibold text-surface-600-400 tabular-nums"]}>
           {index + 1}
         </span>
         {step}
@@ -39,7 +39,7 @@
       {t("page.suggestions")}
     </a>{contact[1]}
   </p>
-  <p class={["flex flex-wrap gap-x-4 border-t border-surface-200-800 pt-5 text-sm"]}>
+  <p class={["flex flex-wrap gap-x-4 border-t border-line-hair pt-5 text-sm"]}>
     <a class={[link]} href={`${resolve("/")}#install`}>{t("support.install")}</a>
     <a class={[link]} href={`${resolve("/")}#faq`}>{t("faq.title")}</a>
     <a class={[link]} href={resolve("/privacy")}>{t("footer.privacy")}</a>

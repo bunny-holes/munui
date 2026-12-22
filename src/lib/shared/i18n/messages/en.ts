@@ -153,10 +153,6 @@ export default {
   "hero.lead": "Find icons and photos inside PowerPoint and insert them right away.",
   "hero.body":
     "Search with the words you have in mind, like “cost reduction” or “meeting”, then double-click to put it on the slide. Free, no account.",
-  "hero.motion":
-    "Pick an icon in the pane, set the weight, and double-click to put it on the slide. It stays sharp however large you make it.",
-  "motion.pause": "Pause",
-  "motion.resume": "Play",
   "stats.label": "munui in numbers",
   "stats.sets": "Icon sets",
   "stats.icons": "Icons",
@@ -301,6 +297,7 @@ export default {
     "On munui's web pages (home, connection guide, feedback and so on) we count visits only from people who allow it. We use this to decide what to improve, and count with Cloudflare Web Analytics. We see the page address, the address you came from, country, browser, operating system and device type, and how long the page took to load. It uses no cookies, collects no names or contact details, and is not used for advertising. Statistics can be viewed for the past six months. The PowerPoint task pane is never counted, even if you allow it. Your choice is remembered only in this browser, and you can change it below at any time.",
   "privacy.cloudflareInsights":
     "Cloudflare Web Analytics (static.cloudflareinsights.com, cloudflareinsights.com): only if you allow visit statistics",
+  "hero.figure": "Search “Saving money” in the pane, pick an icon, and it goes on the slide.",
   "features.title": "Features",
   "features.search": "Search by meaning",
   "features.searchBody":
@@ -463,6 +460,8 @@ export default {
   "license.icons": "Icons and logos",
   "license.iconsBody":
     "Inserted icons follow the license of each set below, and you can use them freely in presentations.",
+  "license.font":
+    "The web pages use the Pretendard typeface. © 2021 Kil Hyung-jin, SIL Open Font License 1.1.",
   "license.logos":
     "Logos are trademarks of their companies. Apart from the image license, use each trademark according to that company's guidelines. munui is not affiliated with those companies.",
   "license.back": "Back to the munui home page",

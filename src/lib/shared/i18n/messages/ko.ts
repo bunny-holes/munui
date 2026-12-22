@@ -139,10 +139,6 @@ export default {
   "hero.lead": "PowerPoint 안에서 아이콘과 사진을 찾아 바로 넣습니다.",
   "hero.body":
     "“비용 절감”, “회의”처럼 떠오르는 말로 찾고, 두 번 누르면 슬라이드에 들어갑니다. 가입 없이 무료로 씁니다.",
-  "hero.motion":
-    "작업창에서 아이콘을 고르고 굵기를 정한 뒤 두 번 누르면 슬라이드에 들어갑니다. 크게 늘려도 선이 깨지지 않습니다.",
-  "motion.pause": "멈추기",
-  "motion.resume": "이어 보기",
   "stats.label": "숫자로 보는 무늬",
   "stats.sets": "아이콘 세트",
   "stats.icons": "아이콘",
@@ -283,6 +279,7 @@ export default {
     "무늬 웹 페이지(소개, 연결 안내, 건의 등)에서는 허용한 사람의 방문만 셉니다. 무엇을 고칠지 정하는 데 쓰며, Cloudflare Web Analytics로 셉니다. 보는 것은 페이지 주소, 들어온 곳의 주소, 나라, 브라우저와 운영체제와 기기 종류, 페이지가 뜨는 데 걸린 시간입니다. 쿠키를 쓰지 않고, 이름이나 연락처를 받지 않으며, 광고에 쓰지 않습니다. 통계는 최근 여섯 달 것까지 볼 수 있습니다. PowerPoint 작업창에서는 허용했더라도 세지 않습니다. 고른 것은 이 브라우저에만 기억하며, 언제든 아래에서 바꿀 수 있습니다.",
   "privacy.cloudflareInsights":
     "Cloudflare Web Analytics(static.cloudflareinsights.com, cloudflareinsights.com): 방문 통계를 허용한 경우에만",
+  "hero.figure": "작업창에서 “비용 절감”을 찾아 고르면 그 아이콘이 슬라이드에 들어갑니다.",
   "features.title": "기능",
   "features.search": "뜻으로 찾기",
   "features.searchBody":
@@ -446,6 +443,8 @@ export default {
   "license.icons": "아이콘과 로고",
   "license.iconsBody":
     "넣은 아이콘은 세트마다 아래 라이선스를 따르며, 발표 자료에 자유롭게 쓸 수 있습니다.",
+  "license.font":
+    "웹 페이지의 글꼴은 Pretendard입니다. © 2021 길형진(Kil Hyung-jin), SIL Open Font License 1.1.",
   "license.logos":
     "로고는 각 회사의 상표입니다. 그림의 라이선스와 별개로, 상표는 그 회사의 사용 지침을 따라 써야 합니다. 무늬는 그 회사들과 관계가 없습니다.",
   "license.back": "무늬 소개로 돌아가기",

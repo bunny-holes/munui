@@ -206,7 +206,7 @@
     title={label}
     class={[
       "relative flex flex-1 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
-      on ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300 hover:bg-accent-hover",
+      on ? "bg-accent-low text-accent" : "text-surface-700-300 hover:bg-accent-hover",
     ]}
   >
     <input
@@ -289,9 +289,7 @@
                 "min-w-0 flex-1",
                 cell,
                 index > 3 && "@max-[19.5rem]/pane:hidden",
-                !favored && query === word
-                  ? "bg-surface-200-800 text-surface-950-50"
-                  : "text-surface-700-300",
+                !favored && query === word ? "bg-accent-low text-accent" : "text-surface-700-300",
               ]}
               onclick={() => onTopic(!favored && query === word ? "" : word)}
             >
@@ -309,7 +307,7 @@
           class={[
             "w-9 shrink-0 border-s border-line-division",
             cell,
-            favored ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300",
+            favored ? "bg-accent-low text-accent" : "text-surface-700-300",
           ]}
           onclick={onFavored}
         >
@@ -320,9 +318,7 @@
       <div
         class={[
           "relative flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-9",
-          source
-            ? "bg-surface-200-800 text-surface-950-50"
-            : "text-surface-700-300 hover:bg-accent-hover",
+          source ? "bg-accent-low text-accent" : "text-surface-700-300 hover:bg-accent-hover",
         ]}
       >
         <Glyph name="layers" />
@@ -533,7 +529,7 @@
                 class={[
                   "relative flex w-9 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-7",
                   scale === step
-                    ? "bg-surface-200-800 text-surface-950-50"
+                    ? "bg-accent-low text-accent"
                     : "text-surface-600-400 hover:bg-accent-hover",
                 ]}
               >

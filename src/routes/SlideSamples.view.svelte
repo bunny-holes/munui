@@ -33,20 +33,20 @@
 {/snippet}
 
 {#snippet caption(found: string)}
-  <span class={["text-surface-700-300"]}>{t("samples.words")}</span>
+  <span class={["text-surface-600-400"]}>{t("samples.words")}</span>
   <span class={["font-semibold"]}>{found}</span>
 {/snippet}
 
-<div class={["grid gap-px bg-surface-200-800 lg:grid-cols-3"]}>
-  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6"]}>
+<div class={["grid gap-px border-t border-line-hair bg-line-hair lg:grid-cols-3"]}>
+  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6 md:pb-8"]}>
     <div class={["slide"]}>
       <div class={["absolute inset-0 flex flex-col justify-between p-[6cqi]"]}>
-        <p class={["text-[6cqi] font-bold"]}>{t("samples.results")}</p>
+        <p class={["text-[6cqi] font-semibold"]}>{t("samples.results")}</p>
         <div class={["grid grid-cols-3 gap-[3cqi]"]}>
           {#each results as item (item.icon)}
             <div class={["flex flex-col items-center gap-[2cqi] text-center"]}>
               {@render badge(item.icon, "size-[15cqi]")}
-              <p class={["text-[4.4cqi] leading-tight font-bold"]}>{item.name}</p>
+              <p class={["text-[4.4cqi] leading-tight font-semibold"]}>{item.name}</p>
               <p class={["text-[3.1cqi] leading-snug text-[#475569]"]}>{item.body}</p>
             </div>
           {/each}
@@ -58,7 +58,7 @@
     </figcaption>
   </figure>
 
-  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6"]}>
+  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6 md:pb-8"]}>
     <div class={["slide"]}>
       <img
         src="/sample-photo.webp"
@@ -73,12 +73,12 @@
           "absolute inset-y-0 right-0 left-[42%] flex flex-col justify-center gap-[3.2cqi] px-[5cqi]",
         ]}
       >
-        <p class={["text-[5.2cqi] leading-tight font-bold"]}>{t("samples.site")}</p>
+        <p class={["text-[5.2cqi] leading-tight font-semibold"]}>{t("samples.site")}</p>
         {#each site as item (item.icon)}
           <div class={["flex items-center gap-[2.5cqi]"]}>
             {@render badge(item.icon, "size-[8.5cqi]")}
             <div>
-              <p class={["text-[3.6cqi] leading-tight font-bold"]}>{item.name}</p>
+              <p class={["text-[3.6cqi] leading-tight font-semibold"]}>{item.name}</p>
               <p class={["text-[3cqi] leading-snug text-[#475569]"]}>{item.body}</p>
             </div>
           </div>
@@ -88,7 +88,7 @@
     <figcaption class={["flex flex-wrap gap-x-2 pt-3 text-sm"]}>
       {@render caption(words(site))}
 
-      <p class={["w-full pt-1 text-xs text-surface-700-300"]}>
+      <p class={["w-full pt-1 text-xs text-surface-600-400"]}>
         {t("samples.photoBy")}:
         <a
           class={["underline"]}
@@ -102,10 +102,10 @@
     </figcaption>
   </figure>
 
-  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6"]}>
+  <figure class={["flex flex-col bg-surface-50-950 p-4 md:p-6 md:pb-8"]}>
     <div class={["slide"]}>
       <div class={["absolute inset-0 flex flex-col justify-between p-[6cqi]"]}>
-        <p class={["text-[6cqi] font-bold"]}>{t("samples.flow")}</p>
+        <p class={["text-[6cqi] font-semibold"]}>{t("samples.flow")}</p>
         <ol class={["relative mb-[4cqi] grid grid-cols-4"]}>
           <li
             aria-hidden="true"
@@ -115,7 +115,7 @@
             <li class={["relative flex flex-col items-center gap-[2cqi] text-center"]}>
               {@render badge(item.icon, "size-[14cqi]")}
               <p class={["text-[3.2cqi] text-[#475569] tabular-nums"]}>{index + 1}</p>
-              <p class={["text-[4.2cqi] leading-tight font-bold"]}>{item.name}</p>
+              <p class={["text-[4.2cqi] leading-tight font-semibold"]}>{item.name}</p>
             </li>
           {/each}
         </ol>
@@ -134,7 +134,8 @@
     container-type: inline-size;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    border: 1px solid var(--color-surface-300);
+    border: 1px solid light-dark(#e5e5e5, transparent);
+    border-radius: 8px;
     background: #fff;
     color: #0f172a;
   }

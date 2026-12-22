@@ -1,5 +1,6 @@
 <!-- @component 건의 페이지: 가입 없이 건의를 보내는 폼과 공개 건의 목록. 공개 여부는 보낼 때 고르고, 비공개 건의는 목록에 나오지 않는다. -->
 <script lang="ts">
+  import "../../web.css";
   import { resolve } from "$app/paths";
   import {
     suggestionLimits,
@@ -72,30 +73,33 @@
   /** 알릴 것이 없을 때도 알림 줄의 높이를 지킨다. 보통 공백은 줄이 접힌다. */
   const blank = "\u00a0";
 
-  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
-<div class={["min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
-  <div class={["mx-auto max-w-3xl border-x border-surface-200-800"]}>
-    <header class={["flex h-14 items-stretch border-b border-surface-950-50"]}>
-      <a href={resolve("/")} class={["flex items-center gap-2 px-4 font-semibold", focusRing]}>
+<div class={["web min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
+  <div class={["mx-auto min-h-dvh max-w-3xl border-line-hair md:border-x"]}>
+    <header class={["joint flex h-14 items-center border-b border-line-hair px-6 md:px-10"]}>
+      <a
+        href={resolve("/")}
+        class={["flex items-center gap-2 rounded-md font-semibold", focusRing]}
+      >
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
         {t("brand")}
       </a>
     </header>
 
     <main>
-      <section aria-labelledby="send-title" class={["border-b border-surface-950-50"]}>
+      <section aria-labelledby="send-title" class={["joint border-b border-line-hair"]}>
         <div class={["flex flex-col gap-2 px-6 pt-8 pb-6 md:px-10"]}>
-          <h1 id="send-title" class={["text-3xl font-bold tracking-tight"]}>
+          <h1 id="send-title" class={["text-3xl font-semibold tracking-tight"]}>
             {t("suggest.title")}
           </h1>
-          <p class={["text-surface-700-300"]}>
+          <p class={["text-surface-600-400"]}>
             {t("suggestions.lead")}
           </p>
         </div>
         <form class={["flex flex-col"]} onsubmit={submit} oninput={onEdit}>
-          <label class={["flex flex-col border-t border-surface-200-800"]}>
+          <label class={["flex flex-col border-t border-line-hair"]}>
             <span class={["px-6 pt-3 text-xs font-semibold md:px-10"]}>
               {t("suggestions.body")}
             </span>
@@ -111,7 +115,7 @@
               ]}
               bind:value={body}></textarea>
           </label>
-          <label class={["flex h-12 items-stretch border-t border-surface-200-800"]}>
+          <label class={["flex h-12 items-stretch border-t border-line-hair"]}>
             <span
               class={[
                 "flex w-28 shrink-0 items-center px-6 text-xs font-semibold md:w-32 md:px-10",
@@ -130,16 +134,12 @@
               ]}
             />
           </label>
-          <fieldset
-            class={[
-              "grid gap-px border-t border-surface-200-800 bg-surface-200-800 sm:grid-cols-2",
-            ]}
-          >
+          <fieldset class={["grid gap-px border-t border-line-hair bg-line-hair sm:grid-cols-2"]}>
             <legend class={["sr-only"]}>{t("suggest.visibility")}</legend>
             {#each choices as choice (choice.value)}
               <label
                 class={[
-                  "relative flex cursor-pointer flex-col gap-1 bg-surface-50-950 px-6 py-3 has-checked:bg-surface-950-50 has-checked:text-surface-50-950 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-surface-500 md:px-10",
+                  "relative flex cursor-pointer flex-col gap-1 bg-surface-50-950 px-6 py-3 has-checked:bg-accent-low has-checked:text-accent has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent md:px-10",
                 ]}
               >
                 <input
@@ -160,12 +160,12 @@
               </label>
             {/each}
           </fieldset>
-          <div class={["flex items-stretch border-t border-surface-950-50"]}>
+          <div class={["flex items-center gap-4 border-t border-line-hair px-6 py-4 md:px-10"]}>
             <p
               aria-live="polite"
               class={[
-                "flex min-w-0 flex-1 items-center px-6 py-3 text-sm md:px-10",
-                error ? "text-error-700-300" : "text-surface-700-300",
+                "min-w-0 flex-1 text-sm",
+                error ? "text-error-700-300" : "text-surface-600-400",
               ]}
             >
               {error ?? (sent ? t(sentMessage[sent]) : blank)}
@@ -174,7 +174,7 @@
               type="submit"
               disabled={sending}
               class={[
-                "h-12 shrink-0 bg-surface-950-50 px-8 font-semibold text-surface-50-950 outline-offset-2 hover:bg-surface-800-200 focus-visible:outline-2 focus-visible:outline-surface-500 disabled:opacity-50",
+                "h-11 shrink-0 rounded-lg bg-accent px-6 font-semibold text-on-tone outline-offset-2 hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50",
               ]}
             >
               {sending ? t("suggest.sending") : t("suggest.send")}
@@ -186,23 +186,21 @@
       <section aria-labelledby="list-title">
         <h2
           id="list-title"
-          class={["border-b border-surface-200-800 px-6 py-3 text-sm font-semibold md:px-10"]}
+          class={["border-b border-line-hair px-6 py-3 text-sm font-semibold md:px-10"]}
         >
           {t("suggestions.list")}
         </h2>
         {#if items && items.length > 0}
           <ol>
             {#each items as item (item.id)}
-              <li
-                class={["flex flex-col gap-3 border-b border-surface-200-800 px-6 py-5 md:px-10"]}
-              >
+              <li class={["flex flex-col gap-3 border-b border-line-hair px-6 py-5 md:px-10"]}>
                 <p class={["break-words whitespace-pre-wrap"]}>{item.body}</p>
-                <p class={["text-xs text-surface-700-300"]}>
+                <p class={["text-xs text-surface-600-400"]}>
                   {item.name ?? t("suggestions.anonymous")} ·
                   <time datetime={item.createdAt}>{dayOf(item.createdAt)}</time>
                 </p>
                 {#if item.answer}
-                  <div class={["flex flex-col gap-1 border-l-2 border-surface-950-50 pl-4"]}>
+                  <div class={["flex flex-col gap-1 border-l-2 border-accent pl-4"]}>
                     <p class={["text-xs font-semibold"]}>
                       {t("suggest.answer")}{item.answeredAt ? " · " : ""}{#if item.answeredAt}<time
                           datetime={item.answeredAt}
@@ -217,19 +215,19 @@
             {/each}
           </ol>
         {:else if items}
-          <p class={["px-6 py-10 text-center text-surface-700-300 md:px-10"]}>
+          <p class={["px-6 py-10 text-center text-surface-600-400 md:px-10"]}>
             {t("suggestions.empty")}
           </p>
         {/if}
         {#if failure}
-          <div role="alert" class={["flex items-stretch border-b border-surface-200-800"]}>
+          <div role="alert" class={["flex items-stretch border-b border-line-hair"]}>
             <p class={["flex flex-1 items-center px-6 py-3 text-sm text-error-700-300 md:px-10"]}>
               {failure}
             </p>
             <button
               type="button"
               class={[
-                "h-12 shrink-0 border-l border-surface-200-800 px-6 hover:bg-surface-100-900",
+                "h-12 shrink-0 border-l border-line-hair px-6 hover:bg-surface-100-900",
                 focusRing,
               ]}
               onclick={items ? onMore : onRetry}
@@ -238,7 +236,7 @@
             </button>
           </div>
         {:else if loading}
-          <p class={["px-6 py-10 text-center text-surface-700-300 md:px-10"]}>
+          <p class={["px-6 py-10 text-center text-surface-600-400 md:px-10"]}>
             {t("suggestions.loading")}
           </p>
         {:else if next !== null}

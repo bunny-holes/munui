@@ -13,11 +13,11 @@
 
   const navy = "text-[#1f3a8a]";
   /** 슬라이드 종이. 어두운 화면에서도 희다. */
-  const paper = "relative border border-surface-300-700 bg-white text-[#0f172a]";
+  const paper = "relative rounded-md border border-line-structure bg-white text-[#0f172a]";
 </script>
 
 {#snippet arrow()}
-  <span class={["shrink-0 text-xl"]}>→</span>
+  <span class={["shrink-0 text-xl text-surface-600-400"]}>→</span>
 {/snippet}
 {#snippet picked()}
   <span class={["absolute -inset-1.5 border border-[#2256bb]"]}>
@@ -30,19 +30,19 @@
 <div
   aria-hidden="true"
   class={[
-    "mb-4 flex h-40 items-center justify-center gap-4 overflow-hidden border border-surface-200-800 bg-surface-100-900 px-4 text-surface-950-50",
+    "mb-4 flex h-40 items-center justify-center gap-4 overflow-hidden rounded-lg dots px-4 text-surface-950-50",
   ]}
 >
   {#if name === "search"}
     <div class={["flex flex-col items-center gap-3"]}>
       <span
         class={[
-          "flex h-9 items-center gap-2 border border-surface-950-50 bg-surface-50-950 px-3 text-sm font-semibold",
+          "flex h-9 items-center gap-2 rounded-md border border-line-structure bg-surface-50-950 px-3 text-sm font-semibold",
         ]}
       >
         <Glyph name="search" />{t("samples.saving")}
       </span>
-      <span class={["text-xl leading-none"]}>↓</span>
+      <span class={["text-xl leading-none text-surface-600-400"]}>↓</span>
       <span class={["flex gap-4"]}>
         {#each ["savings", "money_off", "trending_down", "energy_savings_leaf"] as icon (icon)}
           <InkIcon name={icon} size="size-9" />
@@ -50,7 +50,7 @@
       </span>
     </div>
   {:else if name === "photos"}
-    <div class={["grid h-28 w-52 grid-cols-3 grid-rows-2 gap-1"]}>
+    <div class={["grid h-28 w-52 grid-cols-3 grid-rows-2 gap-1 overflow-hidden rounded-md"]}>
       <img
         src="/sample-photo.webp"
         alt=""
@@ -60,7 +60,7 @@
       <span class={["flex items-center justify-center bg-surface-950-50 text-surface-50-950"]}>
         <InkIcon name="landscape" />
       </span>
-      <span class={["flex items-center justify-center border border-surface-950-50"]}>
+      <span class={["flex items-center justify-center bg-surface-50-950"]}>
         <InkIcon name="palette" />
       </span>
     </div>

@@ -16,13 +16,12 @@
   const found = ["money_off", "savings", "trending_down", "energy_savings_leaf"];
 
   const link = "text-primary-700-300 underline underline-offset-4";
-  const heading = "border-t border-surface-950-50 pt-6 text-3xl font-bold tracking-tight";
-  const part = "pt-2 text-xl font-bold";
-  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const heading = "border-t border-line-hair pt-10 mt-4 text-2xl font-semibold tracking-tight";
+  const part = "pt-2 text-xl font-semibold";
+  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   /** 그림에서 눌러야 할 곳. */
   const spot = "ring-4 ring-[#3b82f6]";
-  const bubble =
-    "w-fit rounded-2xl rounded-br-none bg-surface-950-50 px-4 py-2.5 text-surface-50-950";
+  const bubble = "w-fit rounded-2xl rounded-br-sm border border-line-hair bg-plane px-4 py-2.5";
   const lightField = "rounded-md border border-[#d0d0d0] px-3 py-2";
   const darkField = "rounded-md border border-[#555] bg-[#262626] px-3 py-2";
 
@@ -49,14 +48,14 @@
     aria-label={label}
     title={label}
     class={[
-      "flex w-full cursor-copy items-stretch border border-surface-950-50 text-left",
+      "flex w-full cursor-copy items-stretch gap-2 rounded-lg border border-line-hair bg-plane p-1.5 text-left hover:border-line-structure",
       focusRing,
     ]}
     onclick={() => copy(text)}
   >
     <code
       class={[
-        "min-w-0 flex-1 bg-transparent px-4 py-3 text-sm break-all whitespace-pre-wrap text-surface-950-50",
+        "min-w-0 flex-1 bg-transparent px-3 py-2 text-sm break-all whitespace-pre-wrap text-surface-950-50",
       ]}
     >
       {text}
@@ -64,7 +63,7 @@
     <span
       aria-hidden="true"
       class={[
-        "flex shrink-0 items-center gap-1.5 bg-surface-950-50 px-4 text-sm font-semibold text-surface-50-950",
+        "flex shrink-0 items-center gap-1.5 rounded-md border border-line-structure bg-surface-50-950 px-3 text-sm font-semibold",
       ]}
     >
       <Glyph name={copied === text ? "check" : "copy"} />
@@ -78,7 +77,7 @@
     <span
       aria-hidden="true"
       class={[
-        "flex size-7 shrink-0 items-center justify-center self-start bg-surface-950-50 text-base text-surface-50-950 tabular-nums",
+        "flex size-7 shrink-0 items-center justify-center self-start rounded-full bg-accent-low text-sm text-accent tabular-nums",
       ]}
     >
       {index}
@@ -186,15 +185,15 @@
         alt={t("connect.slideAlt", { word: item.word })}
         width="960"
         height="540"
-        class={["h-auto w-full border border-surface-300-700"]}
+        class={["h-auto w-full rounded-md border border-line-structure"]}
       />
     {/each}
   </div>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.real")}</p>
+  <p class={["text-sm text-surface-600-400"]}>{t("connect.real")}</p>
 
   <h2 class={[heading]}>Codex</h2>
   <h3 class={[part]}>{t("connect.desktop")}</h3>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.codexNote")} {t("connect.sketch")}</p>
+  <p class={["text-sm text-surface-600-400"]}>{t("connect.codexNote")} {t("connect.sketch")}</p>
   {@render line(address, t("connect.copy"))}
   <ol class={["flex flex-col gap-8 pt-2"]}>
     <li>
@@ -265,7 +264,7 @@
       {t("connect.openConnectors")}
     </a>
   </h3>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.claudeNote")} {t("connect.sketch")}</p>
+  <p class={["text-sm text-surface-600-400"]}>{t("connect.claudeNote")} {t("connect.sketch")}</p>
   {@render line(address, t("connect.copy"))}
   <ol class={["flex flex-col gap-8 pt-2"]}>
     <li>
@@ -392,7 +391,7 @@
   <h2 class={[heading]}>{t("connect.ask")}</h2>
   <ul class={["grid gap-4 sm:grid-cols-2"]}>
     {#each [t("connect.ask1"), t("connect.ask2"), t("connect.ask3"), t("connect.ask4")] as ask, index (ask)}
-      <li class={["flex flex-col gap-4 border border-surface-200-800 p-4"]}>
+      <li class={["flex flex-col gap-4 rounded-xl border border-line-hair p-5"]}>
         <p class={[bubble, "ms-auto text-sm"]}>{ask}</p>
         <div aria-hidden="true" class={["flex h-24 items-center gap-5"]}>
           {#if index === 0}
@@ -427,12 +426,12 @@
       </li>
     {/each}
   </ul>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.tip")}</p>
+  <p class={["text-sm text-surface-600-400"]}>{t("connect.tip")}</p>
 
   <h3 class={[part]}>{t("connect.others")}</h3>
   <p>{t("connect.othersBody")}</p>
 
-  <p class={["flex flex-wrap gap-x-4 border-t border-surface-200-800 pt-5 text-sm"]}>
+  <p class={["flex flex-wrap gap-x-4 border-t border-line-hair pt-5 text-sm"]}>
     <a class={[link]} href={resolve("/privacy")}>{t("footer.privacy")}</a>
     <a class={[link]} href={resolve("/license")}>{t("footer.license")}</a>
     <a class={[link]} href={resolve("/suggestions")}>{t("page.suggestions")}</a>

@@ -298,7 +298,7 @@
                 class={[
                   "relative flex cursor-pointer items-center justify-center text-xs tabular-nums -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
                   size === step.value
-                    ? "bg-surface-200-800 font-semibold text-surface-950-50"
+                    ? "bg-accent-low font-semibold text-accent"
                     : "bg-surface-50-950 text-surface-700-300 hover:bg-accent-hover",
                 ]}
               >
@@ -362,7 +362,7 @@
         class={[
           "sticky bottom-0 z-10",
           more
-            ? "flex items-center justify-center bg-surface-200-800 text-surface-950-50 -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
+            ? "flex items-center justify-center bg-accent-low text-accent -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent"
             : [cell, "bg-surface-50-950"],
         ]}
         onclick={toggleMore}

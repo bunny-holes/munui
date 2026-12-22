@@ -18,7 +18,7 @@
 
 <DocumentPage title={t("footer.license")}>
   <section class={["flex flex-col gap-2"]}>
-    <h2 class={["text-xl font-bold"]}>{t("brand")}</h2>
+    <h2 class={["text-xl font-semibold"]}>{t("brand")}</h2>
     <p>
       {code[0]}<a
         class={[link]}
@@ -39,7 +39,7 @@
   </section>
 
   <section class={["flex flex-col gap-2"]}>
-    <h2 class={["text-xl font-bold"]}>{t("license.icons")}</h2>
+    <h2 class={["text-xl font-semibold"]}>{t("license.icons")}</h2>
     <p>{t("license.iconsBody")}</p>
     <ul class={["list-disc pl-5"]}>
       {#each iconSets as set (set.id)}
@@ -56,6 +56,8 @@
     </ul>
     <p>{t("license.logos")}</p>
   </section>
+
+  <p>{t("license.font")}</p>
 
   <p><a class={[link]} href={resolve("/")}>{t("license.back")}</a></p>
 </DocumentPage>

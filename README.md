@@ -17,12 +17,12 @@
 <br />
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero.dark.svg" />
-  <img src="docs/readme/hero.light.svg" width="720" alt="PowerPoint 창. 오른쪽 무늬 작업창에서 하트 아이콘을 찾아 고르고 굵기를 올린 뒤 두 번 누르면, 하트가 슬라이드에 들어가고 크게 늘어난다. / A PowerPoint window: in the munui pane on the right, a heart icon is searched, picked, made bolder, then double-clicked into the slide and scaled up." />
+  <source media="(prefers-color-scheme: dark)" srcset="docs/readme/hero.dark.webp" />
+  <img src="docs/readme/hero.light.webp" width="720" alt="PowerPoint 창. 오른쪽 무늬 작업창에서 “비용 절감”을 찾아 고른 돼지 저금통 아이콘이 슬라이드에 들어가 있다. / A PowerPoint window: “Saving money” is searched in the munui pane on the right, and the picked piggy bank icon is on the slide." />
 </picture>
 
-<sub><b>Search → pick → set the weight → double-click → it's on the slide, as SVG.</b><br />
-찾고 → 고르고 → 굵기를 정하고 → 두 번 누르면 → 슬라이드에 SVG로 들어갑니다.</sub>
+<sub><b>Search → pick → double-click → it's on the slide, as SVG.</b><br />
+찾고 → 고르고 → 두 번 누르면 → 슬라이드에 SVG로 들어갑니다.</sub>
 
 <br /><br />
 
@@ -202,13 +202,12 @@ ISC, Apache-2.0, CC0)만 싣는다. 출처를 적어야 하는 CC BY 세트(Sola
 320px 너비의 작업창을 기준으로 한다. 네 칸 격자를 선으로 나누고, 고른 것과 넣기 단추만 강조색 면으로 채운다. 위에서
 아래로 이렇다.
 
-- 선은 세 단계다: 구조선(머리줄 아래, 격자와 넣기 판 사이 같은 큰 영역 경계, 가장 진함), 구획선(판 안의 줄 구분, 중간),
-  세선(격자 칸·목록 항목 사이, 아주 연함). 굵기는 모두 1px이고 진하기로 나눈다. 고름과 포커스는 선이 아니라 면과 안쪽 굵은
-  테두리다.
-- 색은 먹에 아주 낮은 채도의 색온도를 넣는다(밝은 쪽은 살짝 따뜻한 종이, 어두운 쪽은 살짝 차가운 먹). 강조색은 쪽빛
-  하나를 채도 세 단계로 쓴다: 높음(고른 칸, 넣기 같은 주요 동작), 중간(hover, 켠 토글), 낮음(옅은 바탕 강조).
-  상태색은 채도를 낮춘 파스텔이다. 값은 `src/meok.theme.css` 끝에 있고 작업창(`data-pane`) 안에서만 쓰여 소개 페이지는
-  그대로다.
+- 선은 모두 1px이고 옅다. 구조선(큰 영역 경계, 단추 둘레), 구획선(판 안의 줄), 세선(격자 칸·목록 항목·웹 페이지의 구역)은 진하기만
+  조금씩 다르다. 검은 선은 쓰지 않고, 위계는 글자 크기와 여백으로 낸다. 고름과 포커스는 선이 아니라 면과 안쪽 굵은 테두리다.
+- 바탕은 무채색이고 강조색은 쪽빛 하나를 채도 세 단계로 쓴다: 높음(고른 칸, 넣기 같은 주요 동작), 중간(hover), 낮음(켠 토글, 옅은
+  바탕 강조). 상태색은 채도를 낮춘 파스텔이다. 값은 `src/meok.theme.css` 끝에 있고 작업창과 웹 페이지가 함께 쓴다.
+- 웹 페이지는 글꼴 Pretendard(일본어는 시스템 글꼴)와 구역 모서리의 작은 네모를 더 쓴다(`src/web.css`). 그림 뒤에는 옅은 점 바탕(`dots`)을
+  깔고, 단추와 카드는 6~12px 둥글다.
 
 - 머리줄: 아이콘·사진 탭, 검색칸, 기록(시계), 도움말(?)을 한 줄에 둔다. 이름과 검색어(한글·영어)로 찾고, 결과는 맞은 정도, 다음으로 많이 쓰이는 순이다.
   입력이 0.2초 멈추면 찾는다(Enter는 바로). 기록은 넣거나 복사한 아이콘(최근 48개)을 그때의 세트·모양과 함께 보인다.
@@ -326,11 +325,8 @@ Vite+(`vp`)로 개발, 검사, 시험, 빌드를 한다. Node 판은 `package.js
 
 - `*.layout.<운영체제>.txt`: 역할, 이름, 상태, 박스(x,y 너비×높이)의 트리. 기본 글꼴에 따라 1px씩 달라져 운영체제마다 둔다.
 - `*.contrast.md`: 글자마다 글자색, 배경색, 대비. AA(4.5) 미달이면 시험이 실패한다.
-- `HeroMotion.scene.txt`: 소개 페이지 첫 화면 그림의 마지막 장면에서 보이는 도형마다 그림 좌표의
-  박스와 칠·선 색. 작업창 배치가 바뀌면 그림도 맞춰 고친다.
 
-README 머리의 그림은 `docs/readme/`에 있다. 사용 장면(`hero.light.svg`, `hero.dark.svg`)은 `readme-art.svelte.spec.ts`가
-소개 페이지 첫 화면 그림을 움직임과 색까지 담아 떼어 낸 것이라, 그림이 바뀌면 시험이 알리고 `vp test run -u`로 같이 고친다.
+README 머리의 그림은 `docs/readme/`에 있다. 사용 장면(`hero.light.webp`, `hero.dark.webp`)은 소개 페이지 첫 화면 그림을 찍은 것이다.
 세트 견본(`sets.light.svg`, `sets.dark.svg`)은 `vp run sets` 뒤에 `vp run readme-art`로 다시 만든다.
 
 작업창(`IconPicker.*`)은 320×720, 소개 페이지(`Landing.*`)와 건의 페이지(`Suggestions.*`)는 1280px과 390px에서 남긴다. Worker
@@ -343,7 +339,7 @@ SvelteKit 3(정적 어댑터, SSR 끔)과 Svelte 5, Tailwind 4와 Skeleton(먹 �
 
 - `src/lib/entities/icon-set`: 세트 정의(`lib/*.util.ts`), 검색, SVG 합성, 목록·SVG 요청(`api/icon-set.request.ts`),
   타입(`model/types.ts`).
-- `src/routes`: 소개 페이지(`Landing.view.svelte`, 첫 화면 그림 `HeroMotion.view.svelte`)와 작업창.
+- `src/routes`: 소개 페이지(`Landing.view.svelte`, 첫 화면 그림 `HeroFigure.view.svelte`)와 작업창.
   작업창은 `IconPicker.container.svelte`가 목록과 SVG를 받아 `IconPicker.view.svelte`에 잇는다. 상태는
   `icon-picker.svelte.ts`, 기록은 `saved-lists.svelte.ts`, PowerPoint 연결은 `office-host.svelte.ts`.
 - `src/lib/entities/suggestion`: 건의 타입(`model/types.ts`), 검사와 글자 수 한도(`lib/suggestion.util.ts`, Worker도

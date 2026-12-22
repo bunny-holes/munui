@@ -73,7 +73,7 @@
     {#each choices as choice (choice.value)}
       <label
         class={[
-          "relative flex h-9 cursor-pointer items-center justify-center bg-surface-50-950 text-sm has-checked:bg-surface-200-800 has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent",
+          "relative flex h-9 cursor-pointer items-center justify-center bg-surface-50-950 text-sm has-checked:bg-accent-low has-checked:text-accent has-checked:font-semibold has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-accent",
         ]}
       >
         <input

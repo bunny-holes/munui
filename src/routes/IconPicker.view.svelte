@@ -450,7 +450,7 @@
         class={[
           "relative flex items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
           look.background === background.value
-            ? "bg-surface-200-800 text-surface-950-50"
+            ? "bg-accent-low text-accent"
             : "bg-surface-50-950 text-surface-600-400 hover:bg-accent-hover",
         ]}
       >
@@ -618,7 +618,7 @@
             class={[
               "relative flex w-8 items-center justify-center @max-[19.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
               choice === columns
-                ? "bg-surface-200-800 text-surface-950-50"
+                ? "bg-accent-low text-accent"
                 : "text-surface-600-400 hover:bg-accent-hover",
             ]}
           >

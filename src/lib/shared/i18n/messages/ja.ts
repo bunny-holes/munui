@@ -153,10 +153,6 @@ export default {
   "hero.lead": "PowerPoint の中でアイコンと写真を探し、そのまま挿入できます。",
   "hero.body":
     "「コスト削減」「会議」のように思いついた言葉で探し、ダブルクリックでスライドに入ります。登録不要、無料です。",
-  "hero.motion":
-    "作業ウィンドウでアイコンを選び、太さを決めてダブルクリックするとスライドに入ります。大きく伸ばしても線がくずれません。",
-  "motion.pause": "停止",
-  "motion.resume": "再生",
   "stats.label": "数字で見る munui",
   "stats.sets": "アイコンセット",
   "stats.icons": "アイコン",
@@ -297,6 +293,7 @@ export default {
     "munui のウェブページ（紹介、接続の案内、要望など）では、許可した方の訪問だけを数えます。何を改善するかを決めるために使い、Cloudflare Web Analytics で数えます。見るのは、ページのアドレス、訪問元のアドレス、国、ブラウザーと OS と端末の種類、ページの表示にかかった時間です。Cookie は使わず、名前や連絡先は受け取らず、広告にも使いません。統計は過去6か月分まで見られます。PowerPoint の作業ウィンドウでは、許可していても数えません。選んだ内容はこのブラウザーだけに記憶し、いつでも下で変更できます。",
   "privacy.cloudflareInsights":
     "Cloudflare Web Analytics（static.cloudflareinsights.com、cloudflareinsights.com）：訪問の統計を許可した場合のみ",
+  "hero.figure": "作業ウィンドウで「コスト削減」を探して選ぶと、そのアイコンがスライドに入ります。",
   "features.title": "機能",
   "features.search": "意味で探す",
   "features.searchBody":
@@ -459,6 +456,8 @@ export default {
   "license.icons": "アイコンとロゴ",
   "license.iconsBody":
     "挿入したアイコンはセットごとに下のライセンスに従い、発表資料に自由に使えます。",
+  "license.font":
+    "ウェブページの書体は Pretendard です。© 2021 Kil Hyung-jin、SIL Open Font License 1.1。",
   "license.logos":
     "ロゴは各社の商標です。画像のライセンスとは別に、商標はその会社の使用ガイドラインに従って使ってください。munui はそれらの会社と関係ありません。",
   "license.back": "munui の紹介に戻る",

@@ -1,0 +1,56 @@
+/* 웹 페이지(소개, 연결 안내, 건의, 문서)만 쓰는 글꼴과 모서리 표식. 작업창은 PowerPoint와 같은 시스템 글꼴을 쓴다. */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
+
+.web {
+  overflow-x: clip;
+}
+/* 일본어는 한자가 모자라 시스템 글꼴에 맡긴다. */
+.web:lang(ko),
+.web:lang(en) {
+  font-family: "Pretendard Variable", Pretendard, system-ui, sans-serif;
+}
+/* 한국어는 낱말 가운데에서 줄을 바꾸지 않는다. 일본어는 어절에서 바꾼다. */
+.web:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.web:lang(ja) {
+  word-break: auto-phrase;
+}
+
+/* 구역 아래 선이 양옆 세로선과 만나는 자리의 작은 네모. */
+.web .joint {
+  position: relative;
+}
+.web .joint::before,
+.web .joint::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset-block-end: -4px;
+  inline-size: 7px;
+  block-size: 7px;
+  border: 1px solid var(--line-structure);
+  border-radius: 2px;
+  background: light-dark(var(--color-surface-50), var(--color-surface-950));
+}
+.web .joint::before {
+  inset-inline-start: -4px;
+}
+.web .joint::after {
+  inset-inline-end: -4px;
+}
+/* 양옆 세로선이 없는 좁은 화면에는 네모도 두지 않는다. */
+@media (width < 48rem) {
+  .web .joint::before,
+  .web .joint::after {
+    display: none;
+  }
+}
+@media (width < 80rem) {
+  .landing .joint::before,
+  .landing .joint::after {
+    display: none;
+  }
+}

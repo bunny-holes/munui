@@ -1,5 +1,6 @@
-<!-- @component 소개 페이지. 처음 온 사람이 무엇을 하는 도구인지 첫 문장으로 알고, 만든 슬라이드를 보고, 그 자리에서 써 보고 설치하게 한다. 작업창과 같은 먹톤의 선과 면에 쪽빛은 주 단추에만 쓴다. -->
+<!-- @component 소개 페이지. 처음 온 사람이 무엇을 하는 도구인지 첫 문장으로 알고, 만든 슬라이드를 보고, 그 자리에서 써 보고 설치하게 한다. 구역은 옅은 선으로 나누고 만나는 모서리에 작은 네모를 둔다. 쪽빛은 주 단추에만 쓴다. -->
 <script lang="ts">
+  import "../web.css";
   import { resolve } from "$app/paths";
   import {
     defaultValues,
@@ -12,7 +13,7 @@
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
   import FeatureArt, { type FeatureArtName } from "./FeatureArt.view.svelte";
   import Glyph from "./Glyph.view.svelte";
-  import HeroMotion from "./HeroMotion.view.svelte";
+  import HeroFigure from "./HeroFigure.view.svelte";
   import SlideSamples from "./SlideSamples.view.svelte";
   import StepIcon from "./StepIcon.view.svelte";
   import type { TrialInsert } from "./office-host.svelte.js";
@@ -251,50 +252,58 @@
     { value: String(photoSources), label: t("stats.photos") },
     { value: t("stats.free"), label: t("stats.freeNote") },
   ]);
-  /** 세트 이름 띠. 스크롤하면 옆으로 흐른다. 끊김 없이 이어지게 두 번 잇는다. */
-  const setNames = $derived(iconSets.map((set) => tOr(`setTitle.${set.id}`, set.title)));
 
-  /** 첫 화면의 포인터 빛: 포인터 자리를 CSS 변수로 넘기면 그 둘레의 격자만 짙어진다. 장식이라 키보드와 상관없다. */
-  function onHeroPointer(event: PointerEvent): void {
-    const hero = event.currentTarget as HTMLElement;
-    const box = hero.getBoundingClientRect();
-    hero.style.setProperty("--mx", `${event.clientX - box.left}px`);
-    hero.style.setProperty("--my", `${event.clientY - box.top}px`);
-  }
-
-  const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const focusRing = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
+  /** 옅은 회색 글. */
+  const soft = "text-surface-600-400";
+  const primary = [
+    "inline-flex h-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 font-semibold text-on-tone transition-colors hover:bg-accent-mid",
+    focusRing,
+  ];
+  const secondary = [
+    "inline-flex h-11 items-center justify-center rounded-lg border border-line-structure bg-surface-50-950 px-5 font-semibold transition-colors hover:bg-plane",
+    focusRing,
+  ];
+  const links = $derived([
+    { href: "#samples", label: t("nav.samples"), wide: true },
+    { href: "#features", label: t("nav.features"), wide: true },
+    { href: "#try", label: t("nav.try"), wide: false },
+    { href: "#faq", label: t("nav.faq"), wide: true },
+  ]);
+  const footer = $derived([
+    { href: resolve("/suggestions"), label: t("footer.suggest") },
+    { href: resolve("/connect"), label: t("footer.connect") },
+    { href: resolve("/support"), label: t("footer.support") },
+    { href: resolve("/privacy"), label: t("footer.privacy") },
+    { href: resolve("/license"), label: t("footer.license") },
+  ]);
 </script>
 
-{#snippet head(no: string, id: string, title: string)}
-  <!-- 구역 머리: 번호와 큰 제목, 그 아래 스크롤에 따라 그어지는 먹선. -->
-  <div class={["flex items-end gap-4 px-6 pt-12 pb-6 md:px-10 md:pt-20"]}>
-    <span
-      aria-hidden="true"
-      class={["shrink-0 pb-1 font-mono text-sm text-surface-700-300 tabular-nums"]}
-    >
-      {no}
-    </span>
-    <h2 {id} class={["text-3xl font-bold tracking-tight md:text-5xl"]}>{title}</h2>
+{#snippet head(id: string, title: string, note = "")}
+  <div class={["flex flex-col gap-3 px-6 pt-16 pb-10 md:px-10 md:pt-24"]}>
+    <h2 {id} class={["text-2xl font-semibold tracking-tight md:text-[2rem] md:leading-tight"]}>
+      {title}
+    </h2>
+    {#if note}<p class={["max-w-2xl", soft]}>{note}</p>{/if}
   </div>
-  <div aria-hidden="true" class={["rule h-px bg-surface-950-50"]}></div>
 {/snippet}
 
 {#snippet chips(items: readonly string[], kind: "key" | "path")}
   <span class={["flex flex-wrap items-center gap-1 text-xs font-semibold"]}>
     {#each items as item, index (item)}
-      {#if kind === "path" && index > 0}<span aria-hidden="true" class={["text-surface-700-300"]}>
+      {#if kind === "path" && index > 0}<span aria-hidden="true" class={["text-surface-600-400"]}>
           ›
         </span>{/if}
       {#if kind === "key"}
         <kbd
           class={[
-            "inline-flex h-6 min-w-6 items-center justify-center border border-b-2 border-surface-950-50 px-1.5 font-[inherit]",
+            "inline-flex h-6 min-w-6 items-center justify-center rounded border border-b-2 border-line-structure bg-surface-50-950 px-1.5 font-[inherit]",
           ]}
         >
           {item}
         </kbd>
       {:else}
-        <span class={["inline-flex h-6 items-center bg-surface-200-800 px-1.5"]}>{item}</span>
+        <span class={["inline-flex h-6 items-center rounded bg-plane px-1.5"]}>{item}</span>
       {/if}
     {/each}
   </span>
@@ -304,7 +313,7 @@
   <ol
     aria-label={label}
     class={[
-      "grid grid-cols-1 gap-px border border-surface-200-800 bg-surface-200-800",
+      "grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-line-hair bg-line-hair",
       list.length === 5 ? "md:grid-cols-5" : "md:grid-cols-4",
     ]}
   >
@@ -314,16 +323,16 @@
       >
         <span
           aria-hidden="true"
-          class={["w-5 text-sm text-surface-700-300 tabular-nums md:w-auto"]}
+          class={["w-5 text-sm text-surface-600-400 tabular-nums md:w-auto"]}
         >
-          0{index + 1}
+          {index + 1}
         </span>
         <StepIcon name={step.icon} />
         <span class={["flex flex-col gap-2"]}>
           <span class={["font-semibold"]}>{step.label}</span>
           {#if step.keys}{@render chips(step.keys, "key")}{/if}
           {#if step.path}{@render chips(step.path, "path")}{/if}
-          {#if step.hint}<span class={["text-sm text-surface-700-300"]}>{step.hint}</span>{/if}
+          {#if step.hint}<span class={["text-sm text-surface-600-400"]}>{step.hint}</span>{/if}
           {#if step.press === "copy"}
             <button
               type="button"
@@ -333,7 +342,7 @@
               onclick={() => copy(current.install)}
             >
               {@render copyFace("small", copied === current.install)}
-              <span class={["text-xs text-surface-700-300"]}>{t("copy.click")}</span>
+              <span class={["text-xs text-surface-600-400"]}>{t("copy.click")}</span>
             </button>
           {/if}
         </span>
@@ -346,8 +355,8 @@
   <!-- 복사 단추의 얼굴. 명령 칸의 단추와 단계 칸의 그림이 같은 모양이라 어디를 누를지 바로 찾는다. -->
   <span
     class={[
-      "inline-flex items-center gap-1.5 bg-surface-950-50 font-semibold text-surface-50-950",
-      size === "small" ? "h-7 self-start px-2 text-xs" : "px-4 text-sm",
+      "inline-flex items-center gap-1.5 rounded-md border border-line-structure bg-surface-50-950 font-semibold",
+      size === "small" ? "h-7 self-start px-2 text-xs" : "px-3 text-sm",
     ]}
   >
     <Glyph name={done ? "check" : "copy"} />
@@ -361,22 +370,19 @@
     aria-label={t("copy.label", { label })}
     title={t("copy.tooltip")}
     class={[
-      "group flex w-full cursor-copy items-stretch border border-surface-950-50 bg-surface-950-50 text-left text-surface-50-950",
+      "group flex w-full cursor-copy items-stretch gap-2 rounded-lg border border-line-hair bg-plane p-1.5 text-left hover:border-line-structure",
       focusRing,
     ]}
     onclick={() => copy(text)}
   >
     <code
       class={[
-        "min-w-0 flex-1 bg-transparent px-4 py-3 text-sm break-all whitespace-pre-wrap text-surface-50-950",
+        "min-w-0 flex-1 bg-transparent px-3 py-2 text-sm break-all whitespace-pre-wrap text-surface-950-50",
       ]}
     >
       {text}
     </code>
-    <span
-      aria-hidden="true"
-      class={["flex shrink-0 border-l border-surface-50-950/30 group-hover:bg-surface-800-200"]}
-    >
+    <span aria-hidden="true" class={["flex shrink-0"]}>
       {@render copyFace("large", copied === text)}
     </span>
   </button>
@@ -389,7 +395,7 @@
   {#if copied}
     <div
       class={[
-        "flex max-w-full items-center gap-3 border border-success-700 bg-success-500 px-4 py-3 text-surface-950 shadow-lg",
+        "flex max-w-full items-center gap-3 rounded-lg border border-success-700 bg-success-500 px-4 py-3 text-surface-950 shadow-lg",
       ]}
     >
       <Glyph name="check" />
@@ -399,80 +405,44 @@
   {/if}
 </div>
 
-<div class={["landing min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
-  <div class={["mx-auto max-w-6xl border-x border-surface-200-800"]}>
+<div class={["landing web min-h-dvh bg-surface-50-950 text-surface-950-50"]}>
+  <div class={["mx-auto max-w-6xl border-line-hair xl:border-x"]}>
     <header
       class={[
-        "sticky top-0 z-40 flex h-14 items-stretch border-b border-surface-950-50 bg-surface-50-950/90 backdrop-blur-md",
+        "sticky top-0 z-40 flex h-14 items-center gap-1 border-b border-line-hair bg-surface-50-950/90 px-4 text-sm backdrop-blur-md md:px-10",
       ]}
     >
-      <!-- 읽은 만큼 차는 먹선. 장식이라 낭독하지 않는다. -->
-      <div
-        aria-hidden="true"
-        class={["progress absolute inset-x-0 -bottom-px h-0.5 bg-surface-950-50"]}
-      ></div>
       <a
         href={resolve("/")}
-        class={["flex items-center gap-2 px-3 font-semibold whitespace-nowrap sm:px-4", focusRing]}
+        class={[
+          "me-auto flex items-center gap-2 rounded-md text-base font-semibold whitespace-nowrap",
+          focusRing,
+        ]}
       >
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
         {t("brand")}
       </a>
-      <nav
-        aria-label={t("nav.label")}
-        class={["ms-auto flex items-stretch text-sm whitespace-nowrap"]}
-      >
-        <a
-          href="#samples"
-          class={[
-            "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 sm:flex",
-            focusRing,
-          ]}
-        >
-          {t("nav.samples")}
-        </a>
-        <a
-          href="#features"
-          class={[
-            "hidden items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900 md:flex",
-            focusRing,
-          ]}
-        >
-          {t("nav.features")}
-        </a>
-        <a
-          href="#try"
-          class={[
-            "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
-            focusRing,
-          ]}
-        >
-          {t("nav.try")}
-        </a>
-        <a
-          href="#install"
-          class={[
-            "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
-            focusRing,
-          ]}
-        >
-          {t("nav.install")}
-        </a>
-        <a
-          href="#faq"
-          class={[
-            "hidden sm:flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
-            focusRing,
-          ]}
-        >
-          {t("nav.faq")}
-        </a>
+      <nav aria-label={t("nav.label")} class={["flex items-center gap-1 whitespace-nowrap"]}>
+        {#each links as link (link.href)}
+          <a
+            href={link.href}
+            class={[
+              "rounded-md px-3 py-1.5 transition-colors hover:text-surface-950-50",
+              link.wide && "max-md:hidden",
+              soft,
+              focusRing,
+            ]}
+          >
+            {link.label}
+          </a>
+        {/each}
         <a
           href={repo}
           aria-label={t("nav.github")}
           title={t("nav.github")}
           class={[
-            "flex w-14 items-center justify-center border-l border-surface-200-800 hover:bg-surface-100-900",
+            "flex size-9 items-center justify-center rounded-md transition-colors hover:text-surface-950-50",
+            soft,
             focusRing,
           ]}
         >
@@ -480,190 +450,116 @@
             <path d={githubMark} />
           </svg>
         </a>
+        <a
+          href="#install"
+          class={[
+            "ms-1 flex h-8 items-center rounded-md border border-line-structure px-3 font-semibold transition-colors hover:bg-plane",
+            focusRing,
+          ]}
+        >
+          {t("nav.install")}
+        </a>
       </nav>
     </header>
 
     <main>
-      <section
-        aria-labelledby="intro"
-        class={[
-          "hero relative isolate grid overflow-clip border-b border-surface-950-50 lg:min-h-[calc(100dvh-3.5rem)] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]",
-        ]}
-        onpointermove={onHeroPointer}
-      >
-        <!-- 뒤 층: 제도판 격자, 포인터 둘레만 짙어지는 격자, 큰 윤곽 글자. 스크롤하면 층마다 다른 빠르기로 처진다. -->
-        <div
-          aria-hidden="true"
-          class={["grid-plane absolute inset-x-0 -top-px -bottom-[40%] -z-10"]}
-        ></div>
-        <div
-          aria-hidden="true"
-          class={["grid-hot absolute inset-x-0 -top-px -bottom-[40%] -z-10"]}
-        ></div>
-        <div
-          aria-hidden="true"
-          class={["hero-word absolute -right-[0.04em] -bottom-[0.2em] -z-10"]}
-        >
-          {t("brand")}
-        </div>
-        <div
-          aria-hidden="true"
-          class={["marks pointer-events-none absolute inset-3 -z-10 md:inset-5"]}
-        >
-          <i></i><i></i><i></i><i></i>
-        </div>
-
-        <div class={["hero-copy flex flex-col justify-center gap-10 p-6 md:p-10"]}>
-          <div class={["flex flex-col gap-5"]}>
-            <div
-              aria-hidden="true"
-              class={[
-                "lift flex items-center gap-3 font-mono text-xs tracking-widest text-surface-700-300 uppercase",
-              ]}
-              style:--d="0ms"
-            >
-              <span class={["h-px w-8 bg-surface-950-50 max-sm:hidden"]}></span>PowerPoint · Icons +
-              Photos
-            </div>
-            <h1 id="intro" class={["ink-title text-6xl font-black tracking-tighter md:text-8xl"]}>
-              {t("brand")}
-            </h1>
-            <p
-              class={["lift max-w-md text-2xl leading-snug font-semibold md:text-3xl"]}
-              style:--d="420ms"
-            >
-              {t("hero.lead")}
-            </p>
-            <p class={["lift max-w-md text-surface-700-300"]} style:--d="540ms">
-              {t("hero.body")}
-            </p>
-          </div>
-          <div class={["lift flex flex-wrap items-stretch"]} style:--d="660ms">
-            <a
-              href="#install"
-              class={[
-                "cta group flex h-12 items-center gap-3 border border-accent bg-accent px-4 font-semibold sm:px-6 text-on-tone",
-                focusRing,
-              ]}
-            >
-              {t("nav.install")}<span aria-hidden="true" class={["arrow"]}>→</span>
-            </a>
-            <a
-              href="#try"
-              class={[
-                "wipe flex h-12 items-center border border-l-0 border-surface-950-50 px-4 sm:px-6",
-                focusRing,
-              ]}
-            >
-              {t("nav.try")}
-            </a>
-          </div>
-        </div>
+      <section aria-labelledby="intro" class={["joint border-b border-line-hair"]}>
         <div
           class={[
-            "flex flex-col justify-center border-t border-surface-950-50 bg-surface-50-950/70 p-6 backdrop-blur-[2px] md:p-10 lg:border-t-0 lg:border-l",
+            "flex flex-col items-center gap-6 px-6 pt-16 pb-12 text-center md:pt-24 md:pb-16",
           ]}
         >
-          <div class={["hero-figure"]}>
-            <HeroMotion />
+          <h1
+            id="intro"
+            class={[
+              "max-w-4xl text-[2rem] leading-tight font-semibold tracking-tight text-balance md:text-[3.25rem] md:leading-[1.2]",
+            ]}
+          >
+            {t("hero.lead")}
+          </h1>
+          <p class={["max-w-lg text-pretty md:text-lg [&:lang(en)]:max-w-2xl", soft]}>
+            {t("hero.body")}
+          </p>
+          <div class={["flex flex-wrap justify-center gap-3 pt-2"]}>
+            <a href="#install" class={primary}>{t("nav.install")}</a>
+            <a href="#try" class={secondary}>{t("nav.try")}</a>
           </div>
         </div>
+        <div class={["px-4 pb-12 md:px-10 md:pb-16"]}><HeroFigure /></div>
       </section>
 
       <section
         aria-label={t("stats.label")}
         class={[
-          "grid grid-cols-2 gap-px border-b border-surface-950-50 bg-surface-200-800 lg:grid-cols-4",
+          "joint grid grid-cols-2 gap-px border-b border-line-hair bg-line-hair lg:grid-cols-4",
         ]}
       >
         {#each stats as stat (stat.label)}
-          <!-- 숫자는 칸 너비에 맞춰 작아진다(17cqi). "81,000+"처럼 긴 값도 칸 안에 든다. -->
-          <div class={["@container flex flex-col gap-2 bg-surface-50-950 p-6 md:p-10"]}>
-            <p
-              class={[
-                "overflow-clip text-[clamp(1.25rem,17cqi,3rem)] leading-tight font-black tracking-tighter whitespace-nowrap tabular-nums",
-              ]}
-            >
-              <span class={["stat block"]}>{stat.value}</span>
+          <div class={["flex flex-col gap-1 bg-surface-50-950 px-6 py-8 md:px-10"]}>
+            <p class={["text-2xl font-semibold tracking-tight whitespace-nowrap tabular-nums"]}>
+              <span class={["stat"]}>{stat.value}</span>
             </p>
-            <p class={["text-sm text-surface-700-300"]}>{stat.label}</p>
+            <p class={["text-sm", soft]}>{stat.label}</p>
           </div>
         {/each}
       </section>
 
-      <div
-        aria-hidden="true"
-        class={[
-          "overflow-clip border-b border-surface-950-50 bg-surface-950-50 py-5 text-surface-50-950",
-        ]}
-      >
-        <div
-          class={[
-            "ticker flex w-max gap-10 text-3xl font-bold tracking-tight whitespace-nowrap md:text-5xl",
-          ]}
-        >
-          {#each [0, 1] as copy (copy)}
-            {#each setNames as name (name)}
-              <span class={["flex items-center gap-10"]}>
-                {name}<span class={["inline-block size-2 bg-surface-50-950"]}></span>
-              </span>
-            {/each}
-          {/each}
-        </div>
-      </div>
-
       <section
         id="samples"
         aria-labelledby="samples-title"
-        class={["border-b border-surface-950-50"]}
+        class={["joint border-b border-line-hair"]}
       >
-        {@render head("01", "samples-title", t("samples.title"))}
-        <p class={["px-6 py-5 text-surface-700-300 md:px-10"]}>{t("samples.note")}</p>
+        {@render head("samples-title", t("samples.title"), t("samples.note"))}
         <SlideSamples />
       </section>
 
       <section
         id="features"
         aria-labelledby="features-title"
-        class={["border-b border-surface-950-50"]}
+        class={["joint border-b border-line-hair"]}
       >
-        {@render head("02", "features-title", t("features.title"))}
-        <ol class={["grid gap-px bg-surface-200-800 sm:grid-cols-2 lg:grid-cols-3"]}>
-          {#each features as feature, index (feature.title)}
-            <li
-              class={["feature relative isolate flex flex-col gap-3 bg-surface-50-950 p-6 md:p-8"]}
-              style:--i={index}
-            >
+        {@render head("features-title", t("features.title"))}
+        <ol
+          class={[
+            "grid gap-px border-t border-line-hair bg-line-hair sm:grid-cols-2 lg:grid-cols-3",
+          ]}
+        >
+          {#each features as feature (feature.title)}
+            <li class={["flex flex-col gap-2 bg-surface-50-950 p-6 pb-8 md:px-10 md:pt-10"]}>
               <FeatureArt name={feature.art} />
-              <h3 class={["text-xl font-bold"]}>{feature.title}</h3>
-              <p class={["text-surface-700-300"]}>{feature.body}</p>
+              <h3 class={["font-semibold"]}>{feature.title}</h3>
+              <p class={["text-[0.9375rem] leading-relaxed", soft]}>{feature.body}</p>
             </li>
           {/each}
         </ol>
         <a
           href={resolve("/connect")}
           class={[
-            "cta flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-surface-950-50 p-6 hover:bg-surface-100-900 md:px-8",
-            focusRing,
+            "flex flex-wrap items-center justify-between gap-x-8 gap-y-3 border-t border-line-hair px-6 py-7 transition-colors hover:bg-plane md:px-10",
+            "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
           ]}
         >
           <span class={["flex min-w-0 flex-col gap-1"]}>
-            <strong class={["text-xl font-bold"]}>{t("landing.connectTitle")}</strong>
-            <span class={["text-surface-700-300"]}>{t("landing.connectBody")}</span>
+            <strong class={["font-semibold"]}>{t("landing.connectTitle")}</strong>
+            <span class={["text-[0.9375rem]", soft]}>{t("landing.connectBody")}</span>
           </span>
-          <span class={["font-semibold whitespace-nowrap"]}>
-            {t("landing.connectMore")}<span aria-hidden="true" class={["arrow ps-2"]}>→</span>
+          <span class={["text-sm font-semibold whitespace-nowrap text-accent"]}>
+            {t("landing.connectMore")}<span aria-hidden="true" class={["ps-1.5"]}>→</span>
           </span>
         </a>
       </section>
 
-      <section id="try" aria-labelledby="try-title" class={["border-b border-surface-950-50"]}>
-        {@render head("03", "try-title", t("try.title"))}
-        <div class={["rise grid gap-px bg-surface-200-800 md:grid-cols-[minmax(0,1fr)_auto]"]}>
-          <div class={["flex flex-col justify-center gap-4 bg-surface-100-900 p-3 md:p-10"]}>
+      <section id="try" aria-labelledby="try-title" class={["joint border-b border-line-hair"]}>
+        {@render head("try-title", t("try.title"), t("try.note"))}
+        <div
+          class={[
+            "dots grid gap-6 border-t border-line-hair p-4 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:p-10",
+          ]}
+        >
+          <div class={["flex flex-col justify-center gap-4"]}>
             <div
               class={[
-                "relative aspect-video w-full overflow-hidden border border-surface-300-700 bg-surface-50-950",
+                "relative aspect-video w-full overflow-hidden rounded-lg border border-line-structure bg-surface-50-950 shadow-sm",
               ]}
             >
               {#if photo}
@@ -689,7 +585,7 @@
               {#if empty}
                 <div
                   class={[
-                    "absolute inset-0 flex flex-col items-center justify-center gap-3 text-surface-700-300",
+                    "absolute inset-0 flex flex-col items-center justify-center gap-3 text-surface-600-400",
                   ]}
                 >
                   <StepIcon name="ads_click" />
@@ -699,19 +595,11 @@
                 </div>
               {/if}
             </div>
-            <div
-              class={[
-                "flex flex-wrap items-center justify-between gap-4 text-sm text-surface-700-300",
-              ]}
-            >
-              <p class={["min-w-0 flex-1"]}>{t("try.note")}</p>
+            <div class={["flex flex-wrap items-center justify-end gap-4 text-sm"]}>
               <a
                 href={resolve("/pane")}
                 target="_blank"
-                class={[
-                  "font-semibold text-surface-950-50 underline underline-offset-4",
-                  focusRing,
-                ]}
+                class={["rounded font-semibold underline underline-offset-4", focusRing]}
               >
                 {t("try.open")}
               </a>
@@ -719,7 +607,7 @@
                 type="button"
                 disabled={empty}
                 class={[
-                  "h-9 shrink-0 border border-surface-950-50 px-4 font-semibold text-surface-950-50 hover:bg-surface-200-800 disabled:opacity-40",
+                  "h-9 shrink-0 rounded-md border border-line-structure bg-surface-50-950 px-4 font-semibold hover:bg-plane disabled:text-surface-500 disabled:opacity-100",
                   focusRing,
                 ]}
                 onclick={clear}
@@ -728,30 +616,29 @@
               </button>
             </div>
           </div>
-          <div class={["flex justify-center bg-surface-50-950 p-3 md:p-10"]}>
-            <iframe
-              src={`/pane?try&lang=${encodeURIComponent(locale.wanted)}`}
-              title={t("try.frame")}
-              loading="lazy"
-              allow="clipboard-write"
-              class={["h-[500px] w-full border border-surface-950-50 md:h-[640px] md:w-[360px]"]}
-            ></iframe>
-          </div>
+          <iframe
+            src={`/pane?try&lang=${encodeURIComponent(locale.wanted)}`}
+            title={t("try.frame")}
+            loading="lazy"
+            allow="clipboard-write"
+            class={[
+              "h-[500px] w-full rounded-xl border border-line-structure bg-surface-50-950 shadow-sm md:h-[620px] md:w-[360px]",
+            ]}
+          ></iframe>
         </div>
       </section>
 
       <section
         id="specimen"
         aria-labelledby="specimen-title"
-        class={["border-b border-surface-950-50"]}
+        class={["joint border-b border-line-hair"]}
       >
-        {@render head("04", "specimen-title", t("specimen.title"))}
-        <p class={["px-6 py-5 text-surface-700-300 md:px-10"]}>
-          {t("specimen.note", { count: specimens.length })}
-        </p>
-        <ul
-          class={["grid gap-px border-t border-surface-200-800 bg-surface-200-800 lg:grid-cols-2"]}
-        >
+        {@render head(
+          "specimen-title",
+          t("specimen.title"),
+          t("specimen.note", { count: specimens.length }),
+        )}
+        <ul class={["grid gap-px border-t border-line-hair bg-line-hair lg:grid-cols-2"]}>
           {#each specimens as { set, title, values, names } (set.id)}
             <li
               class={[
@@ -782,14 +669,14 @@
       <section
         id="install"
         aria-labelledby="install-title"
-        class={["border-b border-surface-950-50"]}
+        class={["joint border-b border-line-hair"]}
       >
-        {@render head("05", "install-title", t("install.title"))}
-        <div class={["flex flex-col gap-4 p-6 md:p-10"]}>
+        {@render head("install-title", t("install.title"))}
+        <div class={["flex flex-col gap-6 px-4 pb-16 md:px-10 md:pb-24"]}>
           <div
             role="tablist"
             aria-label={t("install.os")}
-            class={["flex border border-surface-950-50"]}
+            class={["flex w-full gap-1 rounded-lg bg-plane p-1 sm:w-72"]}
           >
             {#each platforms as item (item.id)}
               <button
@@ -800,10 +687,10 @@
                 aria-controls="install-panel"
                 tabindex={platform === item.id ? 0 : -1}
                 class={[
-                  "h-11 flex-1 font-semibold not-first:border-l not-first:border-surface-950-50",
+                  "h-9 flex-1 rounded-md text-sm font-semibold transition-colors",
                   platform === item.id
-                    ? "bg-surface-950-50 text-surface-50-950"
-                    : "hover:bg-surface-100-900",
+                    ? "border border-line-structure bg-surface-50-950 shadow-xs"
+                    : [soft, "hover:text-surface-950-50"],
                   focusRing,
                 ]}
                 onclick={() => (platform = item.id)}
@@ -817,14 +704,16 @@
             id="install-panel"
             role="tabpanel"
             aria-labelledby={`tab-${current.id}`}
-            class={["rise flex flex-col gap-6"]}
+            class={["flex flex-col gap-6"]}
           >
             {#if current.id === "windows"}
               <!--
                 실제 화면을 찍은 설치 영상(33초, 소리 없음). 눌러야 재생한다.
                 다시 찍으면 static/install-windows.mp4와 멈춘 그림 install-windows.jpg를 함께 바꾼다.
               -->
-              <figure class={["flex flex-col border border-surface-950-50"]}>
+              <figure
+                class={["flex flex-col overflow-hidden rounded-xl border border-line-structure"]}
+              >
                 <video
                   controls
                   muted
@@ -838,105 +727,82 @@
                 >
                   <source src="/install-windows.mp4" type="video/mp4" />
                 </video>
-                <figcaption class={["border-t border-surface-950-50 px-4 py-2 text-sm"]}>
-                  <span class={["text-surface-700-300"]}>{t("install.videoCaption")}</span>
+                <figcaption class={["border-t border-line-hair px-4 py-2.5 text-sm"]}>
+                  <span class={["text-surface-600-400"]}>{t("install.videoCaption")}</span>
                 </figcaption>
               </figure>
             {/if}
             {@render steps(current.steps, t("install.steps", { os: current.label }))}
             {@render command(current.install, t("install.command", { os: current.label }))}
-            <h3 class={["pt-4 font-semibold"]}>{t("install.usage")}</h3>
+            <h3 class={["pt-6 font-semibold"]}>{t("install.usage")}</h3>
             {@render steps(usage, t("install.usageSteps"))}
           </div>
         </div>
       </section>
 
-      <section id="faq" aria-labelledby="faq-title" class={["border-b border-surface-950-50"]}>
-        {@render head("06", "faq-title", t("faq.title"))}
-        <div class={["flex flex-col"]}>
+      <section
+        id="faq"
+        aria-labelledby="faq-title"
+        class={["joint grid border-b border-line-hair lg:grid-cols-[1fr_2fr]"]}
+      >
+        {@render head("faq-title", t("faq.title"))}
+        <div class={["flex flex-col px-6 pb-12 md:px-10 lg:py-20 lg:ps-0"]}>
           {#each faq as item (item.q)}
-            <details
-              name="faq"
-              class={["rise group border-b border-surface-200-800 last:border-b-0"]}
-            >
+            <details name="faq" class={["group border-b border-line-hair last:border-b-0"]}>
               <summary
                 class={[
-                  "flex cursor-pointer list-none items-center justify-between gap-4 px-6 py-4 font-semibold hover:bg-surface-100-900 md:px-10 [&::-webkit-details-marker]:hidden",
+                  "flex cursor-pointer list-none items-center justify-between gap-4 rounded py-4 font-medium [&::-webkit-details-marker]:hidden",
                   focusRing,
                 ]}
               >
                 {item.q}
-                <span aria-hidden="true" class={["text-xl leading-none group-open:rotate-45"]}>
+                <span
+                  aria-hidden="true"
+                  class={[
+                    "text-xl leading-none font-light transition-transform group-open:rotate-45",
+                    soft,
+                  ]}
+                >
                   +
                 </span>
               </summary>
-              <p class={["px-6 pb-5 text-surface-700-300 md:px-10"]}>{item.a}</p>
+              <p class={["pb-5 leading-relaxed", soft]}>{item.a}</p>
             </details>
           {/each}
         </div>
       </section>
 
-      <section id="remove" aria-labelledby="remove-title">
-        {@render head("07", "remove-title", t("remove.title"))}
-        <div class={["rise flex flex-col gap-6 p-6 md:p-10"]}>
+      <section
+        id="remove"
+        aria-labelledby="remove-title"
+        class={["joint grid border-b border-line-hair lg:grid-cols-[1fr_2fr]"]}
+      >
+        {@render head("remove-title", t("remove.title"), t("remove.after"))}
+        <div class={["flex flex-col gap-6 px-6 pb-16 md:px-10 lg:py-24 lg:ps-0"]}>
           {#each platforms as item (item.id)}
             <div class={["flex flex-col gap-2"]}>
-              <h3 class={["font-semibold"]}>{item.label}</h3>
+              <h3 class={["text-sm font-semibold"]}>{item.label}</h3>
               {@render command(item.remove, t("remove.command", { os: item.label }))}
             </div>
           {/each}
-          <p class={["text-sm text-surface-700-300"]}>{t("remove.after")}</p>
         </div>
       </section>
     </main>
 
-    <footer class={["grid border-t border-surface-950-50 text-sm sm:grid-cols-3 lg:grid-cols-6"]}>
-      <a
-        href={resolve("/suggestions")}
-        class={["flex h-12 items-center px-6 hover:bg-surface-100-900", focusRing]}
-      >
-        {t("footer.suggest")}
-      </a>
-      <a
-        href={resolve("/connect")}
-        class={[
-          "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
-          focusRing,
-        ]}
-      >
-        {t("footer.connect")}
-      </a>
-      <a
-        href={resolve("/support")}
-        class={[
-          "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
-          focusRing,
-        ]}
-      >
-        {t("footer.support")}
-      </a>
-      <a
-        href={resolve("/privacy")}
-        class={[
-          "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
-          focusRing,
-        ]}
-      >
-        {t("footer.privacy")}
-      </a>
-      <a
-        href={resolve("/license")}
-        class={[
-          "flex h-12 items-center border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
-          focusRing,
-        ]}
-      >
-        {t("footer.license")}
-      </a>
+    <footer class={["flex flex-wrap items-center gap-x-6 gap-y-3 px-6 py-8 text-sm md:px-10"]}>
+      {#each footer as link (link.href)}
+        <a
+          href={link.href}
+          class={["rounded transition-colors hover:text-surface-950-50", soft, focusRing]}
+        >
+          {link.label}
+        </a>
+      {/each}
       <a
         href={repo}
         class={[
-          "flex h-12 items-center gap-2 border-t border-surface-200-800 px-6 hover:bg-surface-100-900 sm:border-t-0 sm:border-l",
+          "flex items-center gap-2 rounded transition-colors hover:text-surface-950-50",
+          soft,
           focusRing,
         ]}
       >
@@ -951,336 +817,15 @@
 
 <style>
   /*
-    먹톤의 선과 면만으로 깊이를 낸다. 모든 움직임은 장식이라 움직임 줄이기 설정이 없을 때만 붙고, 스크롤 연동은
-    animation-timeline을 지원하는 브라우저에서만 돈다(지원하지 않으면 대체 코드 없이 정적인 마지막 모습).
-    스크롤 연동 규칙은 longhand로 적는다. 이름 없는 animation 축약형은 빌드의 CSS 압축이 none으로 줄인다.
-  */
-  /*
     쪽 안 링크(#features 같은 것)로 옮길 때 위에 붙은 머리줄(3.5rem) 아래에 멈춘다. 움직임 줄이기 설정이 없으면 부드럽게
     미끄러진다. 소개 페이지가 열려 있을 때만 문서에 건다.
   */
   :global(html:has(.landing)) {
     scroll-padding-block-start: 3.5rem;
   }
-  /* 한국어는 낱말 가운데에서 줄을 바꾸지 않는다. 일본어는 띄어 쓰지 않으므로 그대로 둔다. */
-  .landing:lang(ko) {
-    word-break: keep-all;
-    overflow-wrap: anywhere;
-  }
   @media (prefers-reduced-motion: no-preference) {
     :global(html:has(.landing)) {
       scroll-behavior: smooth;
-    }
-  }
-
-  @property --spot {
-    syntax: "<length>";
-    inherits: true;
-    initial-value: 0px;
-  }
-
-  section,
-  header {
-    --ink: light-dark(var(--color-surface-950), var(--color-surface-50));
-    --paper: light-dark(var(--color-surface-50), var(--color-surface-950));
-    --line: light-dark(var(--color-surface-200), var(--color-surface-800));
-    --line-strong: light-dark(var(--color-surface-300), var(--color-surface-700));
-  }
-
-  /* 첫 화면 뒤 층: 40px 잔눈과 200px 굵은눈의 제도판. 아래로 갈수록 옅어진다. */
-  .grid-plane,
-  .grid-hot {
-    pointer-events: none;
-    background-image:
-      linear-gradient(to right, var(--grid-major) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-major) 1px, transparent 1px),
-      linear-gradient(to right, var(--grid-minor) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--grid-minor) 1px, transparent 1px);
-    background-size:
-      200px 200px,
-      200px 200px,
-      40px 40px,
-      40px 40px;
-    background-position: -1px -1px;
-  }
-  .grid-plane {
-    --grid-major: var(--line-strong);
-    --grid-minor: var(--line);
-    opacity: 0.5;
-    mask-image: linear-gradient(to bottom, black 40%, transparent 85%);
-  }
-  /* 포인터 둘레만 먹선으로 짙어지는 같은 격자. */
-  .grid-hot {
-    --grid-major: var(--ink);
-    --grid-minor: var(--line-strong);
-    mask-image: radial-gradient(
-      circle at var(--mx, 50%) var(--my, 50%),
-      black 0,
-      transparent var(--spot)
-    );
-    transition: --spot 0.4s ease-out;
-  }
-  @media (hover: hover) {
-    .hero:hover .grid-hot {
-      --spot: 220px;
-    }
-  }
-
-  /* 큰 윤곽 글자. 선만 있고 면은 비어 있다. */
-  .hero-word {
-    font-size: min(34vw, 26rem);
-    font-weight: 900;
-    line-height: 1;
-    letter-spacing: -0.06em;
-    color: transparent;
-    -webkit-text-stroke: 1px var(--line-strong);
-    user-select: none;
-    pointer-events: none;
-  }
-
-  /* 네 귀퉁이의 맞춤표(+). */
-  .marks i {
-    position: absolute;
-    inline-size: 14px;
-    block-size: 14px;
-    background:
-      linear-gradient(var(--ink), var(--ink)) center / 1px 100% no-repeat,
-      linear-gradient(var(--ink), var(--ink)) center / 100% 1px no-repeat;
-  }
-  .marks i:nth-child(1) {
-    inset-block-start: 0;
-    inset-inline-start: 0;
-  }
-  .marks i:nth-child(2) {
-    inset-block-start: 0;
-    inset-inline-end: 0;
-  }
-  .marks i:nth-child(3) {
-    inset-block-end: 0;
-    inset-inline-start: 0;
-  }
-  .marks i:nth-child(4) {
-    inset-block-end: 0;
-    inset-inline-end: 0;
-  }
-
-  /* 단추: 주 단추는 화살표가 밀리고, 다른 단추는 먹 면이 왼쪽에서 차오른다. */
-  .wipe {
-    position: relative;
-    isolation: isolate;
-    transition: color 0.25s;
-  }
-  .wipe::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--ink);
-    transform: scaleX(0);
-    transform-origin: left;
-  }
-  .wipe:hover {
-    color: var(--paper);
-  }
-  .wipe:hover::before {
-    transform: scaleX(1);
-  }
-
-  /* 하는 일 칸: 올리면 먹 면이 아래에서 차오르고 글이 종이색으로 뒤집힌다. */
-  .feature::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: var(--ink);
-    transform: scaleY(0);
-    transform-origin: bottom;
-  }
-  .feature h3,
-  .feature p {
-    transition: color 0.3s;
-  }
-  .feature:hover::before {
-    transform: scaleY(1);
-  }
-  .feature:hover h3,
-  .feature:hover p {
-    color: var(--paper);
-  }
-
-  .rule {
-    transform-origin: left;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .wipe::before,
-    .feature::before {
-      transition: transform 0.45s cubic-bezier(0.7, 0, 0.2, 1);
-    }
-    .arrow {
-      display: inline-block;
-      transition: translate 0.3s cubic-bezier(0.7, 0, 0.2, 1);
-    }
-    .cta:hover .arrow {
-      translate: 6px 0;
-    }
-
-    /* 처음 열 때: 제목이 선을 긋듯 왼쪽부터 열리고, 나머지가 차례로 떠오른다. */
-    .ink-title {
-      animation-name: draw;
-      animation-duration: 0.9s;
-      animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
-      animation-fill-mode: both;
-      animation-delay: 0.1s;
-    }
-    .lift {
-      animation-name: lift;
-      animation-duration: 0.7s;
-      animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-      animation-fill-mode: both;
-      animation-delay: var(--d, 0ms);
-    }
-    @keyframes draw {
-      from {
-        clip-path: inset(0 100% 0 0);
-      }
-      to {
-        clip-path: inset(0 0 0 0);
-      }
-    }
-    @keyframes lift {
-      from {
-        opacity: 0;
-        translate: 0 1.25rem;
-      }
-    }
-
-    @supports (animation-timeline: scroll()) {
-      .progress {
-        transform-origin: left;
-        animation-name: grow-x;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-      }
-    }
-
-    @supports ((animation-timeline: view()) and (animation-range: entry)) {
-      /* 패럴랙스: 첫 화면 한 높이를 스크롤하는 동안 뒤 층일수록 덜 올라가고(깊고), 그림은 더 빨리 올라간다(가깝다). */
-      .grid-plane,
-      .grid-hot,
-      .hero-word,
-      .hero-figure,
-      .hero-copy {
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: scroll(root);
-        animation-range: 0 100vh;
-      }
-      .grid-plane,
-      .grid-hot {
-        animation-name: sink-a;
-      }
-      .hero-word {
-        animation-name: sink-b;
-      }
-      .hero-figure {
-        animation-name: rise-a;
-      }
-      .hero-copy {
-        animation-name: fade-up;
-      }
-
-      /* 숫자는 칸 아래에서 밀려 올라오고, 세트 이름 띠는 화면을 지나는 동안 옆으로 흐른다. */
-      .stat {
-        animation-name: from-below;
-        animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 20% cover 35%;
-      }
-      .ticker {
-        animation-name: slide-x;
-        animation-timing-function: linear;
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: cover;
-      }
-
-      /* 구역 머리의 선이 그어지고, 하는 일 칸이 차례로 열리고, 본문이 떠오른다. */
-      .rule {
-        animation-name: grow-x;
-        animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% cover 30%;
-      }
-      .feature {
-        animation-name: open-down;
-        animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry calc(10% + var(--i) * 12%) cover calc(30% + var(--i) * 6%);
-      }
-      .rise {
-        animation-name: lift;
-        animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
-        animation-fill-mode: both;
-        animation-timeline: view();
-        animation-range: entry 0% entry 60%;
-      }
-
-      @keyframes sink-a {
-        to {
-          translate: 0 20vh;
-        }
-      }
-      @keyframes sink-b {
-        to {
-          translate: 0 34vh;
-        }
-      }
-      @keyframes rise-a {
-        to {
-          translate: 0 -8vh;
-        }
-      }
-      @keyframes fade-up {
-        to {
-          translate: 0 6vh;
-          opacity: 0.25;
-        }
-      }
-      @keyframes from-below {
-        from {
-          translate: 0 100%;
-        }
-      }
-      @keyframes slide-x {
-        from {
-          translate: 0 0;
-        }
-        to {
-          translate: -50% 0;
-        }
-      }
-      @keyframes open-down {
-        from {
-          clip-path: inset(0 0 100% 0);
-        }
-        to {
-          clip-path: inset(0 0 0 0);
-        }
-      }
-    }
-  }
-
-  @keyframes grow-x {
-    from {
-      transform: scaleX(0);
-    }
-    to {
-      transform: scaleX(1);
     }
   }
 </style>

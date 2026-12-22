@@ -6,31 +6,31 @@
   type Props = { onChoose: (choice: "yes" | "no") => void };
   let { onChoose }: Props = $props();
 
-  const focus = "-outline-offset-4 focus-visible:outline-2 focus-visible:outline-surface-500";
+  const focus = "outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
 </script>
 
 <section
   aria-label={t("visits.title")}
   class={[
-    "sticky bottom-0 z-50 border-t border-surface-950-50 bg-surface-50-950 text-surface-950-50",
+    "web sticky bottom-4 z-50 mx-auto w-[calc(100%-2rem)] max-w-3xl rounded-xl border border-line-structure bg-surface-50-950 text-surface-950-50 shadow-[0_12px_32px_-12px_rgb(0_0_0/0.25)]",
   ]}
 >
-  <div class={["mx-auto flex max-w-6xl flex-col sm:flex-row sm:items-stretch"]}>
-    <p class={["flex-1 px-6 py-4 text-sm"]}>
+  <div class={["flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6"]}>
+    <p class={["flex-1 text-sm text-surface-600-400"]}>
       {t("visits.ask")}
       <a
-        class={["whitespace-nowrap underline underline-offset-4"]}
+        class={["whitespace-nowrap text-surface-950-50 underline underline-offset-4"]}
         href={`${resolve("/privacy")}#visits`}
       >
         {t("visits.more")}
       </a>
     </p>
-    <div class={["flex border-t border-surface-200-800 sm:border-t-0"]}>
+    <div class={["flex gap-2"]}>
       {#each ["no", "yes"] as const as choice (choice)}
         <button
           type="button"
           class={[
-            "h-12 flex-1 border-surface-200-800 px-8 text-sm font-semibold hover:bg-surface-100-900 not-first:border-s sm:h-auto sm:min-h-12 sm:border-s",
+            "h-9 min-w-20 flex-1 rounded-md border border-line-structure px-4 text-sm font-semibold hover:bg-plane",
             focus,
           ]}
           onclick={() => onChoose(choice)}
