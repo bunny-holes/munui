@@ -221,7 +221,8 @@ describe("GET /api/photos", () => {
         source: "visitkorea",
         id: "4139698.jpg",
         author: "김지호",
-        thumb: photo.galWebImageUrl,
+        thumb: "https://tong.visitkorea.or.kr/cms/resource_photo/98/4139698_image3_1.jpg",
+        preview: photo.galWebImageUrl,
         credit: "ⓒ한국관광공사 포토코리아-김지호",
       },
     ]);

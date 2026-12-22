@@ -8,6 +8,7 @@
     photoScale,
     photoScales,
     photoSourceInfo,
+    thumbnail,
     type Photo,
     type PhotoKind,
     type PhotoOrientation,
@@ -302,7 +303,7 @@
                 onkeydown={(event) => onCellKey(event, index, photo)}
               >
                 <img
-                  src={photo.thumb}
+                  {@attach thumbnail(photo)}
                   alt=""
                   loading="lazy"
                   decoding="async"

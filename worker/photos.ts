@@ -81,6 +81,8 @@ export const photos = new Hono<App>()
       found
         .filter((answer) => Boolean(sources[answer.source].archive) === archive)
         .map((answer) => answer.items);
+    // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다. 빠진 제공처가 있으면 다음에 다시 찾게 둔다.
+    if (failed.length === 0) c.header("Cache-Control", "private, max-age=600");
     return c.json({
       items: [...interleave(lists(false)), ...interleave(lists(true))],
       next: found.some((answer) => answer.next !== null) ? query.page + 1 : null,

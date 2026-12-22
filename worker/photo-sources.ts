@@ -287,7 +287,7 @@ const visitkorea: Source = {
           author,
           authorUrl: pageUrl,
           pageUrl,
-          thumb: file,
+          thumb: koreaThumb(id),
           preview: file,
           width: 0,
           height: 0,
@@ -299,6 +299,12 @@ const visitkorea: Source = {
   },
   file: async (_key, id) => koreaFile(id),
 };
+
+/** 너비 300px. 원본은 한 장에 600KB라 격자에 쓰기에 무겁고, 중간 크기(`_image2_1`)에는 워터마크가 있다. */
+function koreaThumb(id: string): string {
+  const [number, type] = id.split(".");
+  return `https://tong.visitkorea.or.kr/cms/resource_photo/${number.slice(-2)}/${number}_image3_1.${type}`;
+}
 
 function koreaFile(id: string): string | null {
   const folder = id.match(/(\d\d)\.\w+$/)?.[1];
