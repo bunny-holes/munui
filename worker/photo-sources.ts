@@ -49,6 +49,8 @@ const pixabaySize = 90;
 
 const pixabay: Source = {
   key: (env) => env.PIXABAY_KEY,
+  // "동양인 회의"를 물으면 회의만 맞는 서양인 사진이 많다.
+  archive: (_photo, { q }) => asksOrigin(q),
   kinds: ["photo", "illustration"],
   async search(key, { q, english, kind, orientation, lang, page }) {
     const inEnglish = english !== null && asksOrigin(q);

@@ -265,6 +265,8 @@ describe("GET /api/photos", () => {
     await get("?q=동양인%20여성&lang=ko");
     const params = asked(fake, "pixabay.com").searchParams;
     expect([params.get("q"), params.get("lang")]).toEqual(["asian woman", "en"]);
+    const found = (await (await get("?q=동양인%20여성&lang=ko")).json()) as PhotoPage;
+    expect(found.items.map((item) => item.source)).toEqual(["pexels", "pixabay", "wikimedia"]);
   });
 
   it("찾은 것이 있는 답만 브라우저에 담아 두게 한다", async () => {
