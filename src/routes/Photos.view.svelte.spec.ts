@@ -91,6 +91,23 @@ describe("Photos", () => {
     await expect.element(page.getByRole("button", { name: "그림 복사" })).toBeEnabled();
   });
 
+  it("고른 Unsplash 사진에는 작가와 Unsplash 링크를 얹는다", async () => {
+    const taken: Photo = {
+      ...photo(1),
+      source: "unsplash",
+      authorUrl: "https://unsplash.com/@a?utm_source=munui",
+      pageUrl: "https://unsplash.com/photos/1?utm_source=munui",
+    };
+    await render(Photos, props({ items: [taken], selected: taken }));
+    const list = page.getByRole("list", { name: "찾은 사진" });
+    await expect
+      .element(list.getByRole("link", { name: "작가 1" }))
+      .toHaveAttribute("href", taken.authorUrl);
+    await expect
+      .element(list.getByRole("link", { name: "Unsplash" }))
+      .toHaveAttribute("href", taken.pageUrl);
+  });
+
   it("제공처는 모두 도움말에 링크로 밝힌다", async () => {
     await render(Photos, props({ offered: ["pixabay", "pexels"] }));
     await page.getByRole("button", { name: "도움말" }).click();

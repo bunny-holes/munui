@@ -449,7 +449,35 @@
                   <Glyph name={starred(photo) ? "starred" : "star"} size="size-4" />
                 </button>
               {/if}
-              {#if on}
+              {#if photo.source === "unsplash"}
+                <!-- Unsplash의 API 지침: 작가와 Unsplash를 사진 곁에 링크로 밝힌다. 가리키거나 고른 사진에만 띄워 격자를 가리지 않는다. -->
+                <p
+                  class={[
+                    "absolute inset-x-[3px] bottom-[3px] flex-wrap gap-x-1 bg-surface-950/75 px-1.5 py-0.5 text-xs text-surface-50 group-focus-within:flex group-hover:flex",
+                    on ? "flex" : "hidden",
+                  ]}
+                >
+                  <a
+                    href={photo.authorUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabindex={on ? 0 : -1}
+                    class={["max-w-full truncate underline", focus]}
+                  >
+                    {photo.author}
+                  </a>
+                  <span aria-hidden="true">/</span>
+                  <a
+                    href={photo.pageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    tabindex={on ? 0 : -1}
+                    class={["underline", focus]}
+                  >
+                    {photoSourceInfo.unsplash.name}
+                  </a>
+                </p>
+              {:else if on}
                 <!-- 누르기를 가로채지 않게 글만 얹는다. 작가와 출처로 가는 링크는 도움말에 있다. -->
                 <span
                   aria-hidden="true"
