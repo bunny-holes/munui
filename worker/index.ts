@@ -15,7 +15,15 @@ const app = new Hono<App>()
   .all("/api/*", () => {
     throw refuse(404, "not_found");
   })
-  .all("*", (c) => c.env.ASSETS.fetch(c.req.raw))
+  // 정적 파일이 없을 때만 여기로 온다. static/_headers의 "1년 보관"이 404에도 붙으므로 떼어 낸다. 그대로 두면 배포하는 몇 초
+  // 사이에 연 브라우저가 "없음"을 계속 믿어, 파일이 올라온 뒤에도 빈 화면만 보인다.
+  .all("*", async (c) => {
+    const found = await c.env.ASSETS.fetch(c.req.raw);
+    if (found.status !== 404) return found;
+    const missing = new Response(found.body, found);
+    missing.headers.set("Cache-Control", "no-store");
+    return missing;
+  })
   .onError((error, c) => {
     if (error instanceof HTTPException) return error.getResponse();
     console.error(error);
