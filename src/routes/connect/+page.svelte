@@ -1,30 +1,31 @@
 <!-- AI 앱에 무늬를 잇는 법. MCP 주소(/mcp)를 브라우저로 열어도 여기로 온다. 앱의 단추 이름은 각 회사의 안내에서 확인한 것만 적는다. -->
 <script lang="ts">
   import { resolve } from "$app/paths";
+  import type { Snippet } from "svelte";
   import { t } from "#lib/shared/i18n/index.js";
+  import AppWindow from "../AppWindow.view.svelte";
   import DocumentPage from "../DocumentPage.view.svelte";
   import Glyph from "../Glyph.view.svelte";
   import InkIcon from "../InkIcon.view.svelte";
   import PageHead from "../PageHead.view.svelte";
 
   const address = "https://munui.xiyo.dev/mcp";
-  const claudeCode = `claude mcp add --transport http munui ${address}`;
+  const codexCli = `codex mcp add munui --url ${address}`;
+  const claudeCli = `claude mcp add --scope user --transport http munui ${address}`;
+  /** 두 CLI가 실제로 찾은 아이콘. */
+  const found = ["money_off", "savings", "trending_down", "energy_savings_leaf"];
+
   const link = "text-primary-700-300 underline underline-offset-4";
-  const heading = "pt-6 text-2xl font-bold tracking-tight";
+  const heading = "border-t border-surface-950-50 pt-6 text-3xl font-bold tracking-tight";
+  const part = "pt-2 text-xl font-bold";
   const focusRing = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-surface-500";
-  /** 그림의 바탕과, 앱 화면을 간추린 창. */
-  const stage =
-    "flex items-center justify-center overflow-hidden border border-surface-200-800 bg-surface-100-900 p-4";
-  const windowBox = "w-full max-w-64 border border-surface-300-700 bg-surface-50-950 p-3 text-sm";
-  /** 눌러야 할 곳. */
-  const target = "bg-[#2256bb] font-semibold text-white ring-4 ring-[#2256bb]/25";
-  const field = "truncate border border-surface-300-700 px-2 py-1.5 font-mono text-xs";
+  /** 그림에서 눌러야 할 곳. */
+  const spot = "ring-4 ring-[#3b82f6]";
   const bubble =
     "w-fit rounded-2xl rounded-br-none bg-surface-950-50 px-4 py-2.5 text-surface-50-950";
-  const slide =
-    "flex aspect-video items-center gap-[8%] border border-surface-300-700 bg-white px-[8%] text-[#1f2a5c]";
+  const lightField = "rounded-md border border-[#d0d0d0] px-3 py-2";
+  const darkField = "rounded-md border border-[#555] bg-[#262626] px-3 py-2";
 
-  /** 말 한 번으로 만든 발표 자료 세 장. 실제로 Claude에 시켜 나온 결과를 따라 그렸다. */
   const deck = $derived([
     { icon: "savings", word: t("connect.word1") },
     { icon: "groups", word: t("connect.word2") },
@@ -73,20 +74,103 @@
 {/snippet}
 
 {#snippet step(index: number, text: string)}
-  <p class={["flex items-baseline gap-2 pt-2 font-semibold"]}>
-    <span aria-hidden="true" class={["text-surface-700-300 tabular-nums"]}>{index}</span>{text}
+  <p class={["flex items-baseline gap-3 pb-3 text-lg font-semibold"]}>
+    <span
+      aria-hidden="true"
+      class={[
+        "flex size-7 shrink-0 items-center justify-center self-start bg-surface-950-50 text-base text-surface-50-950 tabular-nums",
+      ]}
+    >
+      {index}
+    </span>
+    {text}
   </p>
 {/snippet}
 
-{#snippet slideOf(item: { icon: string; word: string })}
-  <div class={[slide]}>
-    <InkIcon name={item.icon} size="w-[34%] aspect-square" />
-    <span class={["flex min-w-0 flex-1 flex-col gap-1.5"]}>
-      <span class={["text-[0.625rem] leading-tight font-bold"]}>{item.word}</span>
-      <span class={["h-1 w-full bg-[#cbd5e1]"]}></span>
-      <span class={["h-1 w-4/5 bg-[#cbd5e1]"]}></span>
+{#snippet settings(body: Snippet)}
+  <div class={["flex min-h-64"]}>
+    <div class={["hidden w-44 shrink-0 flex-col gap-1 bg-[#f7f7f7] p-3 sm:flex"]}>
+      <span class={["px-2 pb-2 font-semibold"]}>{t("connect.uiSettings")}</span>
+      {#each [t("connect.uiGeneral"), t("connect.uiAppearance"), t("connect.uiPersonal"), t("connect.uiPlugins")] as item (item)}
+        <span class={["px-2 py-1.5 text-[#555]"]}>{item}</span>
+      {/each}
+      <span class={["rounded-md bg-[#e4e4e4] px-2 py-1.5 font-semibold"]}>
+        {t("connect.uiMcp")}
+      </span>
+    </div>
+    <div class={["min-w-0 flex-1 p-5"]}>{@render body()}</div>
+  </div>
+{/snippet}
+
+{#snippet mcpHead()}
+  <p class={["text-lg font-semibold"]}>{t("connect.uiMcp")}</p>
+  <p class={["pb-5 text-[#666]"]}>{t("connect.uiMcpSub")}</p>
+{/snippet}
+
+{#snippet codexList()}
+  {@render mcpHead()}
+  <span class={["inline-block rounded-full border border-[#d0d0d0] px-4 py-2 font-semibold", spot]}>
+    + {t("connect.uiAddServer")}
+  </span>
+{/snippet}
+
+{#snippet codexForm()}
+  <p class={["pb-4 text-lg font-semibold"]}>{t("connect.uiConnectMcp")}</p>
+  <div class={["flex flex-col gap-3"]}>
+    <span class={["flex flex-col gap-1"]}>
+      {t("connect.uiName")}
+      <span class={[lightField]}>munui</span>
+    </span>
+    <span class={["flex flex-col gap-1"]}>
+      {t("connect.uiType")}
+      <span class={["flex w-fit rounded-md bg-[#ececec] p-1"]}>
+        <span class={["px-3 py-1 text-[#666]"]}>STDIO</span>
+        <span class={["rounded bg-white px-3 py-1 font-semibold shadow"]}>
+          {t("connect.uiHttp")}
+        </span>
+      </span>
+    </span>
+    <span class={["flex flex-col gap-1"]}>
+      URL
+      <span class={[lightField, "font-mono text-xs break-all"]}>{address}</span>
+    </span>
+    <span
+      class={["mt-1 self-end rounded-full bg-[#0d0d0d] px-5 py-2 font-semibold text-white", spot]}
+    >
+      {t("connect.uiSaveMcp")}
     </span>
   </div>
+{/snippet}
+
+{#snippet codexSaved()}
+  {@render mcpHead()}
+  <div class={["flex items-center justify-between rounded-md border border-[#d0d0d0] px-4 py-3"]}>
+    <span class={["font-semibold"]}>munui</span>
+    <span class={["flex h-5 w-9 justify-end rounded-full bg-[#2f7cf6] p-0.5"]}>
+      <span class={["size-4 rounded-full bg-white"]}></span>
+    </span>
+  </div>
+  <span
+    class={["mt-5 inline-block rounded-full bg-[#0d0d0d] px-5 py-2 font-semibold text-white", spot]}
+  >
+    {t("connect.uiRestart")}
+  </span>
+{/snippet}
+
+{#snippet terminal(command: string, answer: string, app: string)}
+  <AppWindow title={t("connect.terminal")} tone="terminal">
+    <div
+      class={["flex flex-col gap-1 p-4 font-mono text-xs leading-relaxed break-words sm:text-sm"]}
+    >
+      <p><span class={["text-[#6fd08c]"]}>$</span> {command}</p>
+      <p class={["text-[#a5a5a5]"]}>{answer}</p>
+      <p class={["pt-3"]}><span class={["text-[#6fd08c]"]}>$</span> {app}</p>
+      <p class={["my-2 bg-[#2a2a2a] px-3 py-2"]}>&gt; {t("connect.askNames")}</p>
+      {#each found as name (name)}
+        <p class={["flex items-center gap-3"]}>- {name} <InkIcon {name} size="size-5" /></p>
+      {/each}
+    </div>
+  </AppWindow>
 {/snippet}
 
 <PageHead title={t("connect.title")} description={t("connect.lead")} path="/connect" />
@@ -94,44 +178,216 @@
 <DocumentPage title={t("connect.title")}>
   <p class={["text-lg"]}>{t("connect.lead")}</p>
 
-  <ol aria-label={t("connect.flow")} class={["grid gap-4 sm:grid-cols-3"]}>
+  <p class={[bubble, "ms-auto max-w-lg"]}>{t("connect.flowAsk")}</p>
+  <div class={["grid gap-3 sm:grid-cols-3"]}>
+    {#each deck as item, index (item.icon)}
+      <img
+        src={`/connect/s${index + 1}.png`}
+        alt={t("connect.slideAlt", { word: item.word })}
+        width="960"
+        height="540"
+        class={["h-auto w-full border border-surface-300-700"]}
+      />
+    {/each}
+  </div>
+  <p class={["text-sm text-surface-700-300"]}>{t("connect.real")}</p>
+
+  <h2 class={[heading]}>Codex</h2>
+  <h3 class={[part]}>{t("connect.desktop")}</h3>
+  <p class={["text-sm text-surface-700-300"]}>{t("connect.codexNote")} {t("connect.sketch")}</p>
+  {@render line(address, t("connect.copy"))}
+  <ol class={["flex flex-col gap-8 pt-2"]}>
     <li>
-      <div>
-        <div class={[stage, "h-56"]}>
-          <p class={[bubble, "text-sm"]}>{t("connect.flowAsk")}</p>
-        </div>
-        {@render step(1, t("connect.flow1"))}
-      </div>
+      {@render step(1, t("connect.codex1"))}
+      <AppWindow title="ChatGPT" tone="light">{@render settings(codexList)}</AppWindow>
     </li>
     <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-56 flex-col gap-3"]}>
-          {#each deck as item (item.icon)}
+      {@render step(2, t("connect.codex2"))}
+      <AppWindow title="ChatGPT" tone="light">{@render settings(codexForm)}</AppWindow>
+    </li>
+    <li>
+      {@render step(3, t("connect.codex3"))}
+      <AppWindow title="ChatGPT" tone="light">{@render settings(codexSaved)}</AppWindow>
+    </li>
+    <li>
+      {@render step(4, t("connect.codex4"))}
+      <AppWindow title="ChatGPT" tone="light">
+        <div class={["flex flex-col gap-4 p-5"]}>
+          <p class={["ms-auto max-w-[80%] rounded-2xl bg-[#efefef] px-4 py-2.5"]}>
+            {t("connect.askNames")}
+          </p>
+          <p>{t("connect.answer")}</p>
+          <div class={["flex flex-col gap-1.5"]}>
+            {#each found as name (name)}
+              <p class={["flex items-center gap-3"]}><InkIcon {name} size="size-6" />{name}</p>
+            {/each}
+          </div>
+          <span
+            class={[
+              "mt-2 flex h-12 items-center justify-between rounded-full border border-[#d0d0d0] px-4",
+            ]}
+          >
+            <span class={["text-xl"]}>+</span>
             <span
               class={[
-                "flex w-full max-w-48 items-center gap-2 border border-surface-300-700 bg-surface-50-950 px-2 py-2 text-sm",
+                "flex size-8 items-center justify-center rounded-full bg-[#0d0d0d] text-white",
               ]}
             >
-              <Glyph name="search" />
-              <span class={["min-w-0 flex-1 truncate"]}>{item.word}</span>
-              <InkIcon name={item.icon} />
+              ↑
             </span>
-          {/each}
+          </span>
         </div>
-        {@render step(2, t("connect.flow2"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-56 flex-col gap-2"]}>
-          {#each deck as item (item.icon)}
-            <div class={["w-30"]}>{@render slideOf(item)}</div>
-          {/each}
-        </div>
-        {@render step(3, t("connect.flow3"))}
-      </div>
+      </AppWindow>
     </li>
   </ol>
+
+  <h3 class={[part, "pt-8"]}>{t("connect.cli")}</h3>
+  <ol class={["flex flex-col gap-6"]}>
+    <li>
+      {@render step(1, t("connect.cli1"))}
+      {@render line(codexCli, t("connect.codexCopy"))}
+    </li>
+    <li>
+      {@render step(2, t("connect.cli2", { command: "codex" }))}
+      {@render terminal(codexCli, "Added global MCP server 'munui'.", "codex")}
+    </li>
+  </ol>
+
+  <h2 class={[heading]}>Claude</h2>
+  <h3 class={[part, "flex flex-wrap items-baseline justify-between gap-x-4"]}>
+    {t("connect.desktop")}
+    <a
+      class={[link, "text-base font-normal"]}
+      href="https://claude.ai/customize/connectors"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {t("connect.openConnectors")}
+    </a>
+  </h3>
+  <p class={["text-sm text-surface-700-300"]}>{t("connect.claudeNote")} {t("connect.sketch")}</p>
+  {@render line(address, t("connect.copy"))}
+  <ol class={["flex flex-col gap-8 pt-2"]}>
+    <li>
+      {@render step(1, t("connect.claude1"))}
+      <AppWindow title="Claude" tone="dark">
+        <div class={["flex min-h-44 flex-wrap items-start justify-between gap-4 p-5"]}>
+          <span class={["text-lg font-semibold"]}>{t("connect.uiConnectors")}</span>
+          <span class={["flex flex-col items-end gap-3"]}>
+            <span class={["rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]", spot]}>
+              {t("connect.uiAdd")}
+            </span>
+            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
+              <span class={["block rounded-md bg-[#3d3d3d] px-3 py-2", spot]}>
+                {t("connect.uiCustom")}
+              </span>
+            </span>
+          </span>
+        </div>
+      </AppWindow>
+    </li>
+    <li>
+      {@render step(2, t("connect.claude2"))}
+      <AppWindow title="Claude" tone="dark">
+        <div class={["bg-[#111] p-5"]}>
+          <div
+            class={[
+              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-[#4a4a4a] bg-[#2b2b2b] p-5",
+            ]}
+          >
+            <span class={["text-lg font-semibold"]}>{t("connect.uiCustom")}</span>
+            <span class={[darkField, "font-mono text-xs break-all"]}>{address}</span>
+            <span
+              class={[
+                "self-end rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]",
+                spot,
+              ]}
+            >
+              {t("connect.uiContinue")}
+            </span>
+          </div>
+        </div>
+      </AppWindow>
+    </li>
+    <li>
+      {@render step(3, t("connect.claude3"))}
+      <AppWindow title="Claude" tone="dark">
+        <div class={["bg-[#111] p-5"]}>
+          <div
+            class={[
+              "mx-auto flex max-w-md flex-col gap-4 rounded-xl border border-[#4a4a4a] bg-[#2b2b2b] p-5",
+            ]}
+          >
+            <span class={["text-lg font-semibold"]}>{t("connect.uiCustom")}</span>
+            <span class={[darkField]}>munui</span>
+            <span>{t("connect.uiSignIn")}</span>
+            <span class={["flex flex-wrap gap-2"]}>
+              <span class={["rounded-md border border-[#555] px-3 py-1.5"]}>OAuth</span>
+              <span class={["rounded-md border border-[#555] px-3 py-1.5"]}>
+                {t("connect.uiApiKey")}
+              </span>
+              <span class={["rounded-md bg-[#4a4a4a] px-3 py-1.5 font-semibold", spot]}>
+                {t("connect.uiNoSignIn")}
+              </span>
+            </span>
+            <span
+              class={[
+                "self-end rounded-md bg-[#f2f2f2] px-4 py-2 font-semibold text-[#1a1a1a]",
+                spot,
+              ]}
+            >
+              {t("connect.uiSave")}
+            </span>
+          </div>
+        </div>
+      </AppWindow>
+    </li>
+    <li>
+      {@render step(4, t("connect.claude4"))}
+      <AppWindow title="Claude" tone="dark">
+        <div class={["flex flex-col gap-3 p-5"]}>
+          <div class={["flex flex-wrap items-end gap-2"]}>
+            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
+              <span class={["flex items-center gap-8 rounded-md bg-[#3d3d3d] px-3 py-2"]}>
+                {t("connect.uiConnectors")}<span>›</span>
+              </span>
+            </span>
+            <span class={["rounded-lg border border-[#4a4a4a] bg-[#2b2b2b] p-2 shadow-lg"]}>
+              <span class={["flex items-center gap-8 px-3 py-2"]}>
+                munui
+                <span class={["flex h-5 w-9 justify-end rounded-full bg-[#2f7cf6] p-0.5", spot]}>
+                  <span class={["size-4 rounded-full bg-white"]}></span>
+                </span>
+              </span>
+            </span>
+          </div>
+          <div class={["rounded-2xl border border-[#4a4a4a] bg-[#2f2f2f] p-4"]}>
+            <p class={["pb-6"]}>{t("connect.ask1")}</p>
+            <span class={["flex size-8 items-center justify-center rounded-md text-xl", spot]}>
+              +
+            </span>
+          </div>
+        </div>
+      </AppWindow>
+    </li>
+  </ol>
+
+  <h3 class={[part, "pt-8"]}>{t("connect.cli")}</h3>
+  <ol class={["flex flex-col gap-6"]}>
+    <li>
+      {@render step(1, t("connect.cli1"))}
+      {@render line(claudeCli, t("connect.claudeCopy"))}
+    </li>
+    <li>
+      {@render step(2, t("connect.cli2", { command: "claude" }))}
+      {@render terminal(
+        claudeCli,
+        `Added HTTP MCP server munui with URL: ${address} to user config`,
+        "claude",
+      )}
+    </li>
+  </ol>
+  <p role="status" class={["sr-only"]}>{copied ? t("copy.toast") : ""}</p>
 
   <h2 class={[heading]}>{t("connect.ask")}</h2>
   <ul class={["grid gap-4 sm:grid-cols-2"]}>
@@ -173,149 +429,7 @@
   </ul>
   <p class={["text-sm text-surface-700-300"]}>{t("connect.tip")}</p>
 
-  <h2 class={[heading]}>{t("connect.once")}</h2>
-  {@render line(address, t("connect.copy"))}
-  <p role="status" class={["sr-only"]}>{copied ? t("copy.toast") : ""}</p>
-
-  <h3 class={["flex flex-wrap items-baseline justify-between gap-x-4 pt-2 text-xl font-bold"]}>
-    Claude
-    <a
-      class={[link, "text-base font-normal"]}
-      href="https://claude.ai/customize/connectors"
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      {t("connect.openConnectors")}
-    </a>
-  </h3>
-  <ol class={["grid gap-4 sm:grid-cols-2"]}>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox]}>
-            <div class={["flex items-center justify-between"]}>
-              <span class={["font-semibold"]}>{t("connect.uiConnectors")}</span>
-              <span class={["px-2 py-1", target]}>{t("connect.uiAdd")}</span>
-            </div>
-            <div class={["mt-3 h-2 bg-surface-200-800"]}></div>
-            <div class={["mt-2 h-2 w-2/3 bg-surface-200-800"]}></div>
-          </div>
-        </div>
-        {@render step(1, t("connect.claude1"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex flex-col gap-3"]}>
-            <span class={["font-semibold"]}>{t("connect.uiCustom")}</span>
-            <span class={[field, "ring-4 ring-[#2256bb]/25"]}>{address}</span>
-          </div>
-        </div>
-        {@render step(2, t("connect.claude2"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex flex-col gap-4"]}>
-            <span class={["flex items-center gap-2"]}>
-              <span class={["size-4 rounded-full border-[5px] border-[#2256bb] bg-white"]}></span>
-              {t("connect.uiNoSignIn")}
-            </span>
-            <span class={["self-end px-3 py-1", target]}>{t("connect.uiSave")}</span>
-          </div>
-        </div>
-        {@render step(3, t("connect.claude3"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex flex-col gap-3"]}>
-            <span class={["flex items-center justify-between"]}>
-              <span class={["flex items-center gap-2"]}>
-                <img src="/icons/icon.svg" alt="" class={["size-5"]} />munui
-              </span>
-              <span class={["flex h-5 w-9 justify-end rounded-full bg-[#2256bb] p-0.5"]}>
-                <span class={["size-4 rounded-full bg-white"]}></span>
-              </span>
-            </span>
-            <span class={["flex items-center gap-2 border-t border-surface-200-800 pt-3"]}>
-              <span class={["flex size-7 items-center justify-center rounded-full", target]}>
-                +
-              </span>
-              <span class={["h-7 flex-1 border border-surface-300-700"]}></span>
-            </span>
-          </div>
-        </div>
-        {@render step(4, t("connect.claude4"))}
-      </div>
-    </li>
-  </ol>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.sketch")} {t("connect.claudeNote")}</p>
-
-  <h3 class={["pt-2 text-xl font-bold"]}>ChatGPT</h3>
-  <ol class={["grid gap-4 sm:grid-cols-2"]}>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox]}>
-            <div class={["flex items-center justify-between"]}>
-              <span class={["font-semibold"]}>Plugins</span>
-              <span class={["flex size-7 items-center justify-center", target]}>+</span>
-            </div>
-            <div class={["mt-3 border border-surface-300-700 px-2 py-1.5"]}>
-              Add custom MCP server
-            </div>
-          </div>
-        </div>
-        {@render step(1, t("connect.chatgpt1"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex flex-col gap-2"]}>
-            <span class={["font-semibold"]}>Server URL</span>
-            <span class={[field, "ring-4 ring-[#2256bb]/25"]}>{address}</span>
-          </div>
-        </div>
-        {@render step(2, t("connect.chatgpt2"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex flex-col gap-4"]}>
-            <span class={["flex items-center gap-2"]}>
-              <span class={["size-4 rounded-full border-[5px] border-[#2256bb] bg-white"]}></span>
-              No authentication
-            </span>
-            <span class={["self-end px-3 py-1", target]}>Create as a plugin</span>
-          </div>
-        </div>
-        {@render step(3, t("connect.chatgpt3"))}
-      </div>
-    </li>
-    <li>
-      <div>
-        <div aria-hidden="true" class={[stage, "h-44"]}>
-          <div class={[windowBox, "flex items-center gap-2"]}>
-            <span class={["px-1.5 py-0.5", target]}>@munui</span>
-            <span class={["h-4 w-px bg-surface-950-50"]}></span>
-          </div>
-        </div>
-        {@render step(4, t("connect.chatgpt4"))}
-      </div>
-    </li>
-  </ol>
-  <p class={["text-sm text-surface-700-300"]}>{t("connect.chatgptNote")}</p>
-
-  <h3 class={["pt-2 text-xl font-bold"]}>{t("connect.code")}</h3>
-  {@render line(claudeCode, t("connect.codeCopy"))}
-
-  <h3 class={["pt-2 text-xl font-bold"]}>{t("connect.others")}</h3>
+  <h3 class={[part]}>{t("connect.others")}</h3>
   <p>{t("connect.othersBody")}</p>
 
   <p class={["flex flex-wrap gap-x-4 border-t border-surface-200-800 pt-5 text-sm"]}>
