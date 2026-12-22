@@ -270,6 +270,19 @@ export default {
   "connect.codexCopy": "Codex 명령 복사",
   "connect.claudeCopy": "Claude Code 명령 복사",
   "connect.terminal": "터미널",
+  "visits.title": "방문 통계",
+  "visits.ask":
+    "어떤 페이지를 얼마나 보는지 세어도 될까요? 쿠키를 쓰지 않으며, 거절해도 똑같이 쓸 수 있습니다.",
+  "visits.more": "자세히",
+  "visits.yes": "허용",
+  "visits.no": "거절",
+  "visits.on": "지금: 허용함",
+  "visits.off": "지금: 세지 않음",
+  "visits.stop": "허용 거두기",
+  "privacy.visitsBody":
+    "무늬 웹 페이지(소개, 연결 안내, 건의 등)에서는 허용한 사람의 방문만 셉니다. 무엇을 고칠지 정하는 데 쓰며, Cloudflare Web Analytics로 셉니다. 보는 것은 페이지 주소, 들어온 곳의 주소, 나라, 브라우저와 운영체제와 기기 종류, 페이지가 뜨는 데 걸린 시간입니다. 쿠키를 쓰지 않고, 이름이나 연락처를 받지 않으며, 광고에 쓰지 않습니다. 통계는 최근 여섯 달 것까지 볼 수 있습니다. PowerPoint 작업창에서는 허용했더라도 세지 않습니다. 고른 것은 이 브라우저에만 기억하며, 언제든 아래에서 바꿀 수 있습니다.",
+  "privacy.cloudflareInsights":
+    "Cloudflare Web Analytics(static.cloudflareinsights.com, cloudflareinsights.com): 방문 통계를 허용한 경우에만",
   "features.title": "기능",
   "features.search": "뜻으로 찾기",
   "features.searchBody":
@@ -447,7 +460,7 @@ export default {
   "privacy.translation": "번역본입니다. 한국어 원문과 다르면 한국어 원문이 우선합니다.",
   "privacy.effective": "시행일: 2026년 12월 22일",
   "privacy.intro":
-    "무늬(Munui)는 PowerPoint 작업창에서 아이콘과 사진을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘, 사진을 받는 요청만 보냅니다. 광고와 사용 분석 도구도 쓰지 않습니다.",
+    "무늬(Munui)는 PowerPoint 작업창에서 아이콘과 사진을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 작업창에서는 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘, 사진을 받는 요청만 보냅니다. 작업창에는 사용 분석 도구가 없습니다. 웹 페이지의 방문 통계는 허용한 경우에만 셉니다. 광고는 어디에도 쓰지 않습니다.",
   "privacy.documents": "문서와 검색어",
   "privacy.documentsBody":
     "무늬는 프레젠테이션의 글과 그림을 읽지 않습니다. 고른 그림을 바꾸거나 틀에 맞춰 넣으려고 슬라이드에서 고른 도형의 종류와 자리, 크기, 무늬가 넣은 아이콘에 달아 둔 표시(아이콘 이름과 모양), 테마 색, 슬라이드 크기만 기기 안에서 읽으며, 이것을 어디에도 보내거나 저장하지 않습니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Unsplash, Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과를 하루 동안 Cloudflare 캐시에 두고, Pixabay와 Wikimedia의 작은 사진은 Cloudflare R2에 저장해 다시 씁니다. Unsplash의 검색 결과(사진 주소와 설명, 작가 이름)도 R2에 저장해 모든 사용자가 같이 쓰며, 검색어는 알아볼 수 없는 값으로 바꿔 둡니다.",

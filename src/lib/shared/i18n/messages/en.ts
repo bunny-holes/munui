@@ -288,6 +288,19 @@ export default {
   "connect.codexCopy": "Copy the Codex command",
   "connect.claudeCopy": "Copy the Claude Code command",
   "connect.terminal": "Terminal",
+  "visits.title": "Visit statistics",
+  "visits.ask":
+    "May we count which pages are viewed? No cookies are used, and everything works the same if you decline.",
+  "visits.more": "Details",
+  "visits.yes": "Allow",
+  "visits.no": "Decline",
+  "visits.on": "Now: allowed",
+  "visits.off": "Now: not counted",
+  "visits.stop": "Withdraw",
+  "privacy.visitsBody":
+    "On munui's web pages (home, connection guide, feedback and so on) we count visits only from people who allow it. We use this to decide what to improve, and count with Cloudflare Web Analytics. We see the page address, the address you came from, country, browser, operating system and device type, and how long the page took to load. It uses no cookies, collects no names or contact details, and is not used for advertising. Statistics can be viewed for the past six months. The PowerPoint task pane is never counted, even if you allow it. Your choice is remembered only in this browser, and you can change it below at any time.",
+  "privacy.cloudflareInsights":
+    "Cloudflare Web Analytics (static.cloudflareinsights.com, cloudflareinsights.com): only if you allow visit statistics",
   "features.title": "Features",
   "features.search": "Search by meaning",
   "features.searchBody":
@@ -463,7 +476,7 @@ export default {
     "This is a translation of the Korean original. If the two differ, the Korean original prevails.",
   "privacy.effective": "Effective date: December 22, 2026",
   "privacy.intro":
-    "munui (무늬) is an add-in that finds icons and photos in a PowerPoint task pane and inserts them into slides. munui has no accounts. It stores nothing except what you send yourself through the feedback page, and beyond that it only sends the requests that load the screen, icons and photos. It uses no advertising or usage analytics tools.",
+    "munui (무늬) is an add-in that finds icons and photos in a PowerPoint task pane and inserts them into slides. munui has no accounts. In the task pane it stores nothing except what you send yourself through the feedback page, and beyond that it only sends the requests that load the screen, icons and photos. The task pane has no usage analytics tools. Visits to the web pages are counted only if you allow it. There is no advertising anywhere.",
   "privacy.documents": "Documents and search terms",
   "privacy.documentsBody":
     "munui does not read the text or pictures in your presentations. To swap a picture or fit a photo into a frame, it reads only the type, position and size of the shapes you select on the slide, the mark it leaves on icons it inserted (icon name and look), the theme colors and the slide size. It reads these on your device and does not send or store them anywhere. Icon searches run on your device, and those search terms are not sent anywhere. Photo search terms are sent through the munui server to the photo providers (Unsplash, Pixabay, Pexels, Openverse, Korea Tourism Organization, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons). Your IP address is not passed on with them, and munui does not store who searched for what. So that the same search is fast, the search results are kept in the Cloudflare cache for one day, and small photos from Pixabay and Wikimedia are stored in Cloudflare R2 and reused. Unsplash search results (photo addresses, descriptions and photographer names) are also stored in R2 and shared by all users, with the search term replaced by an unreadable value.",

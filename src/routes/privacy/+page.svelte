@@ -4,6 +4,7 @@
   import { locale, t, tSplit } from "#lib/shared/i18n/index.js";
   import DocumentPage from "../DocumentPage.view.svelte";
   import PageHead from "../PageHead.view.svelte";
+  import { visitCount } from "../visit-count.svelte.js";
 
   const link = "text-primary-700-300 underline";
   const suggestions = $derived(tSplit("privacy.suggestionsBody", "link"));
@@ -28,10 +29,23 @@
       {t("page.suggestions")}
     </a>{suggestions[1]}
   </p>
+  <h2 id="visits" class={["scroll-mt-6 pt-4 text-xl font-bold"]}>{t("visits.title")}</h2>
+  <p>{t("privacy.visitsBody")}</p>
+  <p class={["flex flex-wrap items-center gap-4"]}>
+    <span role="status">{t(visitCount.choice === "yes" ? "visits.on" : "visits.off")}</span>
+    <button
+      type="button"
+      class={["h-10 border border-surface-950-50 px-4 font-semibold hover:bg-surface-100-900"]}
+      onclick={() => visitCount.choose(visitCount.choice === "yes" ? "no" : "yes")}
+    >
+      {t(visitCount.choice === "yes" ? "visits.stop" : "visits.yes")}
+    </button>
+  </p>
   <h2 class={["pt-4 text-xl font-bold"]}>{t("privacy.requests")}</h2>
   <p>{t("privacy.requestsBody")}</p>
   <ul class={["list-disc pl-6"]}>
     <li>{t("privacy.cloudflare")}</li>
+    <li>{t("privacy.cloudflareInsights")}</li>
     <li>{t("privacy.google")}</li>
     <li>{t("privacy.microsoft")}</li>
     <li>{t("privacy.photos")}</li>

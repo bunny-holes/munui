@@ -284,6 +284,19 @@ export default {
   "connect.codexCopy": "Codex のコマンドをコピー",
   "connect.claudeCopy": "Claude Code のコマンドをコピー",
   "connect.terminal": "ターミナル",
+  "visits.title": "訪問の統計",
+  "visits.ask":
+    "どのページがどれくらい見られているかを数えてもよいですか？Cookie は使わず、拒否しても同じように使えます。",
+  "visits.more": "詳しく",
+  "visits.yes": "許可",
+  "visits.no": "拒否",
+  "visits.on": "現在：許可しています",
+  "visits.off": "現在：数えていません",
+  "visits.stop": "許可を取り消す",
+  "privacy.visitsBody":
+    "munui のウェブページ（紹介、接続の案内、要望など）では、許可した方の訪問だけを数えます。何を改善するかを決めるために使い、Cloudflare Web Analytics で数えます。見るのは、ページのアドレス、訪問元のアドレス、国、ブラウザーと OS と端末の種類、ページの表示にかかった時間です。Cookie は使わず、名前や連絡先は受け取らず、広告にも使いません。統計は過去6か月分まで見られます。PowerPoint の作業ウィンドウでは、許可していても数えません。選んだ内容はこのブラウザーだけに記憶し、いつでも下で変更できます。",
+  "privacy.cloudflareInsights":
+    "Cloudflare Web Analytics（static.cloudflareinsights.com、cloudflareinsights.com）：訪問の統計を許可した場合のみ",
   "features.title": "機能",
   "features.search": "意味で探す",
   "features.searchBody":
@@ -459,7 +472,7 @@ export default {
     "本書は韓国語の原文を翻訳したものです。内容が異なる場合は韓国語の原文が優先します。",
   "privacy.effective": "施行日：2026年12月22日",
   "privacy.intro":
-    "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
+    "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。作業ウィンドウでは、要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。作業ウィンドウに利用状況の分析ツールはありません。ウェブページの訪問は、許可した場合だけ数えます。広告はどこにも使いません。",
   "privacy.documents": "文書と検索語",
   "privacy.documentsBody":
     "munui はプレゼンテーションの文章や画像を読みません。画像を替えたり写真を枠に合わせたりするために、スライドで選んだ図形の種類と位置、大きさ、munui が挿入したアイコンに付けた印（アイコンの名前と見た目）、テーマの色、スライドの大きさだけを端末の中で読み、どこにも送らず保存もしません。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Unsplash、Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果を1日間 Cloudflare のキャッシュに置き、Pixabay と Wikimedia の小さな写真は Cloudflare R2 に保存して再利用します。Unsplash の検索結果（写真のアドレスと説明、撮影者名）も R2 に保存してすべての利用者で共有し、検索語は読み取れない値に置き換えます。",
