@@ -294,8 +294,13 @@ async function commons(params: Record<string, string>): Promise<CommonsAnswer> {
     iiextmetadatafilter: "Artist|LicenseShortName",
     ...params,
   }).toString();
-  const answer = await json<CommonsAnswer>(url, { "User-Agent": "stock-photo-search/1.0" });
-  // 붐비면 200에 오류를 담아 준다.
+  const ask = () => json<CommonsAnswer>(url, { "User-Agent": "stock-photo-search/1.0" });
+  let answer = await ask();
+  // 검색이 붐비면 200에 오류를 담아 준다. 자주 그래서 한 번만 쉬었다가 다시 묻는다.
+  if (answer.error) {
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    answer = await ask();
+  }
   if (answer.error) throw new SourceError(503);
   return answer;
 }

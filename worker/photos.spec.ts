@@ -141,6 +141,22 @@ describe("GET /api/photos", () => {
     expect((await get("?q=a")).status).toBe(429);
   });
 
+  it("Wikimedia가 붐비면 한 번만 다시 묻는다", async () => {
+    let busy = 1;
+    const only = { PIXABAY_KEY: undefined, PEXELS_KEY: undefined };
+    const fake = upstream((url) =>
+      busy-- > 0
+        ? Response.json({ error: { code: "cirrussearch-too-busy-error" } })
+        : everyone(url),
+    );
+    expect((await get("?q=a", only)).status).toBe(200);
+    expect(fake).toHaveBeenCalledTimes(2);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    busy = 2;
+    expect((await get("?q=a", only)).status).toBe(502);
+    expect(fake).toHaveBeenCalledTimes(4);
+  });
+
   it("열쇠를 넣지 않은 제공처에는 묻지 않는다", async () => {
     const fake = upstream(everyone);
     await get("?q=a", { PIXABAY_KEY: undefined, PEXELS_KEY: undefined });
