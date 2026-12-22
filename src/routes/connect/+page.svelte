@@ -56,7 +56,11 @@
     ]}
     onclick={() => copy(text)}
   >
-    <code class={["min-w-0 flex-1 bg-transparent px-4 py-3 text-sm break-all text-surface-950-50"]}>
+    <code
+      class={[
+        "min-w-0 flex-1 bg-transparent px-4 py-3 text-sm break-all whitespace-pre-wrap text-surface-950-50",
+      ]}
+    >
       {text}
     </code>
     <span
