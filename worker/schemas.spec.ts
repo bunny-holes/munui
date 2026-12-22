@@ -1,18 +1,20 @@
 import { describe, expect, it } from "vite-plus/test";
-import type { ZodType } from "zod";
+import * as v from "valibot";
 import { pageCursor, redrawInput, setInput, suggestionInput } from "./schemas.js";
 
-const codeOf = (schema: ZodType, input: unknown) =>
-  schema.safeParse(input).error?.issues[0].message;
+const codeOf = (schema: v.GenericSchema, input: unknown) =>
+  v.safeParse(schema, input).issues?.[0].message;
 
 describe("AI 세트 입력", () => {
   it("공백을 다듬고 주제와 갈래만 남긴다", () => {
-    expect(setInput.parse({ topic: "  커피   가게 ", names: ["무시"], style: "color" })).toEqual({
-      topic: "커피 가게",
-      style: "color",
-    });
-    expect(redrawInput.parse({ name: "  텀블러   컵 " })).toEqual({ name: "텀블러 컵" });
-    expect(redrawInput.parse({})).toEqual({});
+    expect(v.parse(setInput, { topic: "  커피   가게 ", names: ["무시"], style: "color" })).toEqual(
+      {
+        topic: "커피 가게",
+        style: "color",
+      },
+    );
+    expect(v.parse(redrawInput, { name: "  텀블러   컵 " })).toEqual({ name: "텀블러 컵" });
+    expect(v.parse(redrawInput, {})).toEqual({});
   });
 
   it.each([
@@ -33,9 +35,9 @@ describe("건의 입력", () => {
   it("앞뒤 공백을 지우고, 빈 이름은 null이다", () => {
     const clean = { body: "좋아요", name: null, visibility: "private" };
     expect(
-      suggestionInput.parse({ body: "\n 좋아요 \n", name: "  ", visibility: "private" }),
+      v.parse(suggestionInput, { body: "\n 좋아요 \n", name: "  ", visibility: "private" }),
     ).toEqual(clean);
-    expect(suggestionInput.parse({ body: "좋아요", visibility: "private" })).toEqual(clean);
+    expect(v.parse(suggestionInput, { body: "좋아요", visibility: "private" })).toEqual(clean);
   });
 
   it.each([
@@ -47,6 +49,6 @@ describe("건의 입력", () => {
     ["12abc", null],
     ["42", 42],
   ])("before %j → %j", (value, cursor) => {
-    expect(pageCursor.parse(value)).toBe(cursor);
+    expect(v.parse(pageCursor, value)).toBe(cursor);
   });
 });

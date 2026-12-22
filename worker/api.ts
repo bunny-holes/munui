@@ -1,10 +1,10 @@
-// /api/*가 같이 쓰는 것. 길 찾기와 크기 제한은 Hono가, 입력 검사는 Zod가 한다. 여기에는 무늬의 오류 모양
+// /api/*가 같이 쓰는 것. 길 찾기와 크기 제한은 Hono가, 입력 검사는 Valibot이 한다. 여기에는 무늬의 오류 모양
 // (`{ error, code, params }`)을 거기에 잇는 것만 둔다. 거절은 어디서든 `throw refuse(…)`로 한다.
 import { createMiddleware } from "hono/factory";
 import { HTTPException } from "hono/http-exception";
 import { bodyLimit } from "hono/body-limit";
 import type { Context } from "hono";
-import type { z } from "zod";
+import * as v from "valibot";
 import { clientHeader, isClientKey } from "../src/lib/entities/suggestion/lib/suggestion.util.js";
 import type { Params } from "../src/lib/shared/i18n/lib/format.util.js";
 import { isErrorCode, problem, type ErrorCode } from "../src/lib/shared/i18n/lib/problem.util.js";
@@ -54,11 +54,11 @@ export async function slowDown(c: Ctx, limit: RateLimit, code: ErrorCode): Promi
 }
 
 /** JSON 몸을 읽어 검사한다. 스키마의 오류 글이 오류 코드이고, 코드가 아니면(모양이 아예 틀리면) `unreadable`이다. */
-export async function bodyOf<Schema extends z.ZodType>(
+export async function bodyOf<Schema extends v.GenericSchema>(
   c: Ctx,
   schema: Schema,
   unreadable: ErrorCode,
-): Promise<z.output<Schema>> {
+): Promise<v.InferOutput<Schema>> {
   if (!c.req.header("Content-Type")?.startsWith("application/json")) throw refuse(415, unreadable);
   const input = await c.req
     .text()
@@ -66,13 +66,13 @@ export async function bodyOf<Schema extends z.ZodType>(
     .catch((error: unknown) => {
       throw error instanceof HTTPException ? error : refuse(400, unreadable);
     });
-  const result = schema.safeParse(input);
-  if (result.success) return result.data;
-  const [issue] = result.error.issues;
+  const result = v.safeParse(schema, input);
+  if (result.success) return result.output;
+  const [issue] = result.issues;
   throw refuse(
     400,
     isErrorCode(issue.message) ? issue.message : unreadable,
-    issue.code === "too_big" ? { max: Number(issue.maximum) } : undefined,
+    issue.type === "max_length" ? { max: Number(issue.requirement) } : undefined,
   );
 }
 

@@ -1,6 +1,7 @@
 // 건의를 D1에 넣고, 공개 건의를 새것부터 내준다. 비공개 건의는 공개 목록에 싣지 않고, 보낸 작업창의 열쇠로
 // 부를 때(내 건의)만 그 작업창에 돌려준다. 열쇠는 SHA-256으로만 저장해 저장소가 새도 열쇠를 알 수 없다.
 import { Hono } from "hono";
+import * as v from "valibot";
 import {
   mySuggestionLimit,
   suggestionPageSize,
@@ -32,7 +33,7 @@ export const suggestions = new Hono<App>()
        WHERE visibility = 'public' AND (?1 IS NULL OR id < ?1)
        ORDER BY id DESC LIMIT ?2`,
     )
-      .bind(pageCursor.parse(c.req.query("before") ?? null), suggestionPageSize + 1)
+      .bind(v.parse(pageCursor, c.req.query("before") ?? null), suggestionPageSize + 1)
       .run<MySuggestion>();
     const items = results.slice(0, suggestionPageSize).map(publicOf);
     const next = results.length > suggestionPageSize ? items[items.length - 1].id : null;
