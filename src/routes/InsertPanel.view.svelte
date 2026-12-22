@@ -140,13 +140,13 @@
 <section
   aria-label={t("insert.label")}
   class={[
-    "@container min-h-0 overflow-y-auto border-t border-line-structure [scrollbar-width:none] @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
+    "relative @container min-h-0 overflow-y-auto border-t border-line-structure [scrollbar-width:none] @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
   ]}
 >
   <div class={["grid auto-rows-[minmax(2.5rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
     <div
       class={[
-        "col-span-2 row-span-2 flex min-h-24 items-center justify-center bg-surface-50 keyline",
+        "col-span-2 row-span-2 flex min-h-24 items-center [@media(max-height:30rem)]:min-h-20 justify-center bg-surface-50 keyline",
       ]}
     >
       {#if preview}
@@ -284,7 +284,7 @@
       aria-label={insertLabel}
       title={canInsert ? insertLabel : t("insert.outside")}
       class={[
-        "sticky bottom-0 z-10 col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:text-surface-500",
+        "sticky bottom-0 z-10 col-span-2 flex items-center justify-center gap-2 bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
       ]}
       disabled={!name || !canInsert || busy}
       onclick={onInsert}
@@ -301,7 +301,7 @@
       class={[
         foldable ? "col-span-1" : "col-span-2",
         "sticky bottom-0 z-10",
-        "bg-surface-50-950 disabled:bg-surface-100-900 disabled:text-surface-500",
+        "bg-surface-50-950 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
         cell,
       ]}
       disabled={!name}

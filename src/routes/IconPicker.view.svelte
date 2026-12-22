@@ -627,7 +627,7 @@
 
   <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
     <!-- 작업창이 낮아도 아이콘 한 줄 넘게 보이게 높이를 남긴다. 모자란 만큼은 넣기 판이 안에서 스크롤한다. -->
-    <main class={["min-h-[min(9rem,45%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+    <main class={["min-h-[min(9rem,40%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
       {@render aiPanel?.()}
       {#if catalog && nothingHere}
         {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}

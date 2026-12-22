@@ -48,11 +48,11 @@ rect @ 405.5,154 34.5×34.5 fill=#fafafa stroke=#b1b1b1
 rect @ 440,154 34.5×34.5 fill=#fafafa stroke=#b1b1b1
 polygon @ 344.7,127.3 17.1×16.2 stroke=#101010
 polygon @ 379.2,127.3 17.1×16.2 fill=#101010
-circle @ 413.3,127.2 18×18 stroke=#101010
+circle @ 413.3,127.3 18×18 stroke=#101010
 polygon @ 417,130.8 10.5×9.9 fill=#101010
 polygon @ 447,131.3 9.5×9 fill=#101010
 polygon @ 457,131.3 9.5×9 stroke=#101010
-path @ 344.3,161.7 18×18 fill=#101010
+path @ 344.3,161.8 18×18 fill=#101010
 rect @ 371,119.5 34.5×34.5 fill=#101010 stroke=#101010
 polygon @ 379.2,127.3 17.1×16.2 fill=#fafafa
 rect @ 336.5,191.5 24×24 stroke=#101010
@@ -64,4 +64,4 @@ rect @ 439.5,191.5 34×24 stroke=#b1b1b1
 rect @ 453,200.5 6×7 stroke=#101010
 path @ 455.5,198.5 5.5×7 stroke=#101010
 rect @ 0.5,0.5 479×219 stroke=#101010
-path @ 387.7,136.2 13×18 fill=#fafafa stroke=#101010
+path @ 387.7,136.3 13×18 fill=#fafafa stroke=#101010

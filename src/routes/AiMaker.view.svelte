@@ -280,7 +280,7 @@
     </header>
 
     <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
-      <main class={["min-h-[min(9rem,45%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
+      <main class={["min-h-[min(9rem,40%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
         <section aria-label={t("grid.label")}>
           <AiCells
             {cells}

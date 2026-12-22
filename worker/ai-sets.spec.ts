@@ -236,6 +236,18 @@ describe("POST /api/ai/sketches (찾기의 AI로 그리기)", () => {
     expect((await quotaOf(from)).left).toBe(perIpDailyPictures - 3);
   });
 
+  it("Workers AI의 하루 무료분이 끝났으면 오늘 몫이 다 찼다고 429로 알린다", async () => {
+    env = {
+      ...env,
+      AI: {
+        run: () => Promise.reject(new Error("4006: you have used up your daily free allocation")),
+      } as unknown as Ai,
+    };
+    const response = await postJson("/api/ai/sketches", { query: "고양이" });
+    expect(response.status).toBe(429);
+    expect(await response.json()).toMatchObject({ code: "service_quota_exceeded" });
+  });
+
   it("안전 검사에 걸리면 422이고 몫을 쓰지 않는다", async () => {
     const response = await postJson("/api/ai/sketches", { query: "폭탄" });
     expect(response.status).toBe(422);

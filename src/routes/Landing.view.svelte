@@ -6,6 +6,7 @@
     iconSets,
     insertSize,
     svgSize,
+    type DesignLook,
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t, tOr } from "#lib/shared/i18n/index.js";
@@ -22,25 +23,32 @@
   };
   let { samples }: Props = $props();
 
-  /** 견본에 펼치는 벌. 선, 면, 두 톤, 컬러, 픽셀처럼 결이 서로 다른 것을 고른다. */
-  const specimenIds = [
-    "material-symbols",
-    "lucide",
-    "ph",
-    "tabler",
-    "carbon",
-    "iconoir",
-    "hugeicons",
-    "duo-icons",
-    "fluent-color",
-    "icon-park",
-    "pixelarticons",
-    "fluent-emoji-flat",
+  /** 견본에 펼치는 벌과 디자인. 여섯 뜻(집, 검색, 별, 하트, 설정, 사람)을 다 갖추고 결이 서로 다른 벌만 고른다. */
+  const specimenSets: readonly { id: string; look: DesignLook }[] = [
+    { id: "material-symbols", look: "line" },
+    { id: "heroicons", look: "fill" },
+    { id: "lucide", look: "line" },
+    { id: "ph", look: "duotone" },
+    { id: "carbon", look: "line" },
+    { id: "tabler", look: "fill" },
+    { id: "hugeicons", look: "line" },
+    { id: "withicons-suite", look: "color" },
+    { id: "iconoir", look: "line" },
+    { id: "coolicons", look: "duotone" },
+    { id: "teenyicons", look: "line" },
+    { id: "pixelarticons", look: "line" },
   ];
   const specimens = $derived(
-    specimenIds.flatMap((id) => {
+    specimenSets.flatMap(({ id, look }) => {
       const set = iconSets.find((item) => item.id === id);
-      return set ? [{ set, title: tOr(`setTitle.${id}`, set.title), sample: samples?.[id] }] : [];
+      if (!set) return [];
+      const values = {
+        ...defaultValues(set),
+        ...set.looks.find((entry) => entry.look === look)?.values,
+      };
+      // 이름 뒤 괄호의 설명은 뺀다. 옆의 그림이 말한다.
+      const title = tOr(`setTitle.${id}`, set.title).replace(/\s*[(（].*[)）]$/, "");
+      return [{ set, title, values, names: samples?.[id]?.names }];
     }),
   );
 
@@ -395,7 +403,7 @@
       ></div>
       <a
         href={resolve("/")}
-        class={["flex items-center gap-2 px-4 font-semibold whitespace-nowrap", focusRing]}
+        class={["flex items-center gap-2 px-3 font-semibold whitespace-nowrap sm:px-4", focusRing]}
       >
         <img src="/icons/icon.svg" alt="" width="24" height="24" class={["size-6"]} />
         {t("brand")}
@@ -421,14 +429,14 @@
         <a
           href="#try"
           class={[
-            "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
+            "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
             focusRing,
           ]}>{t("nav.try")}</a
         >
         <a
           href="#install"
           class={[
-            "flex items-center border-l border-surface-200-800 px-4 hover:bg-surface-100-900",
+            "flex items-center border-l border-surface-200-800 px-3 hover:bg-surface-100-900 sm:px-4",
             focusRing,
           ]}>{t("nav.install")}</a
         >
@@ -494,7 +502,8 @@
               ]}
               style:--d="0ms"
             >
-              <span class={["h-px w-8 bg-surface-950-50"]}></span>Icon specimen book · PowerPoint
+              <span class={["h-px w-8 bg-surface-950-50 max-sm:hidden"]}></span>Icon specimen book ·
+              PowerPoint
             </div>
             <h1 id="intro" class={["ink-title text-7xl font-black tracking-tighter md:text-9xl"]}>
               {t("brand")}
@@ -510,14 +519,14 @@
             <a
               href="#install"
               class={[
-                "cta group flex h-12 items-center gap-3 border border-surface-950-50 bg-surface-950-50 px-6 font-semibold text-surface-50-950",
+                "cta group flex h-12 items-center gap-3 border border-surface-950-50 bg-surface-950-50 px-4 font-semibold sm:px-6 text-surface-50-950",
                 focusRing,
               ]}>{t("nav.install")}<span aria-hidden="true" class={["arrow"]}>→</span></a
             >
             <a
               href="#try"
               class={[
-                "wipe flex h-12 items-center border border-l-0 border-surface-950-50 px-6",
+                "wipe flex h-12 items-center border border-l-0 border-surface-950-50 px-4 sm:px-6",
                 focusRing,
               ]}>{t("nav.try")}</a
             >
@@ -588,7 +597,7 @@
         <ul
           class={["grid gap-px border-t border-surface-200-800 bg-surface-200-800 lg:grid-cols-2"]}
         >
-          {#each specimens as { set, title, sample } (set.id)}
+          {#each specimens as { set, title, values, names } (set.id)}
             <li
               class={[
                 "flex flex-col gap-3 bg-surface-50-950 px-6 py-4 sm:flex-row sm:items-center sm:gap-6 md:px-10",
@@ -597,11 +606,11 @@
               <span class={["text-sm font-semibold sm:w-36 sm:shrink-0"]}>{title}</span>
               <span aria-hidden="true" class={["grid flex-1 grid-cols-6 items-center"]}>
                 {#each { length: 6 }, index (index)}
-                  {@const name = sample?.names[index]}
+                  {@const name = names?.[index]}
                   <span class={["flex h-9 items-center justify-center"]}>
                     {#if name}
                       <img
-                        src={set.svgUrl(name, defaultValues(set))}
+                        src={set.svgUrl(name, values)}
                         alt=""
                         loading="lazy"
                         class={["size-8 object-contain", !set.fixedColor && "dark:invert"]}

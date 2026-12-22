@@ -593,7 +593,7 @@ describe("IconPicker.view", () => {
       expect(root.scrollWidth).toBeLessThanOrEqual(200);
       const insert = page.getByRole("button", { name: "슬라이드에 넣기" }).element();
       expect(insert.getBoundingClientRect().bottom).toBeLessThanOrEqual(400);
-      expect(root.querySelector("main")!.clientHeight).toBeGreaterThanOrEqual(130);
+      expect(root.querySelector("main")!.clientHeight).toBeGreaterThanOrEqual(110);
     } finally {
       await page.viewport(320, 720);
     }

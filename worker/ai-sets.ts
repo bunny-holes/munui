@@ -64,9 +64,15 @@ export const hideAfterReports = 3;
 const maxJsonBytes = 4 * 1024;
 
 /** AI가 답하지 않음. 까닭은 작업창에 보이지 않으므로 Worker 로그에 남긴다(주제와 검색어는 적지 않는다). */
+const messageOf = (cause: unknown) => (cause instanceof Error ? cause.message : String(cause));
+/** Workers AI의 하루 무료분(10,000 neuron)을 다 썼다는 답. 다시 해도 되지 않으므로 "잠시 뒤에"가 아니라 오늘 몫이 끝났다고 알린다. */
+const spent = (cause: unknown) => messageOf(cause).startsWith("4006");
+const codeOf = (cause: unknown) => (spent(cause) ? "service_quota_exceeded" : "ai_busy");
 const busy = (cause: unknown) => {
-  console.error("ai_busy", cause instanceof Error ? cause.message : String(cause));
-  return fail(503, "ai_busy", undefined, { "Retry-After": "30" });
+  console.error("ai_busy", messageOf(cause));
+  return spent(cause)
+    ? fail(429, codeOf(cause))
+    : fail(503, codeOf(cause), undefined, { "Retry-After": "30" });
 };
 const unsafe = () => fail(422, "ai_unsafe");
 const gone = () => fail(410, "set_hidden");
@@ -269,9 +275,9 @@ async function sketches(request: Request, env: Env): Promise<Response> {
         try {
           png = await provider.draw({ prompt, seed: newSeed(), size: pictureSize });
         } catch (error) {
-          console.error("ai_busy", error instanceof Error ? error.message : String(error));
+          console.error("ai_busy", messageOf(error));
           failed += 1;
-          await send({ type: "failed", index, code: "ai_busy" });
+          await send({ type: "failed", index, code: codeOf(error) });
           return;
         }
         await send({ type: "picture", index, png: base64Of(png) });
