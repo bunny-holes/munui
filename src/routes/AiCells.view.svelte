@@ -54,7 +54,7 @@
 
 <ul class={["-me-px grid", grids[columns]]}>
   {#each cells as cell, index (index)}
-    {@const usable = cell.state === "ready" || (selectFailed && cell.state === "failed")}
+    {const usable = $derived(cell.state === "ready" || (selectFailed && cell.state === "failed"))}
     <li class={["min-w-0 border-r border-b border-line-hair"]}>
       <button
         type="button"

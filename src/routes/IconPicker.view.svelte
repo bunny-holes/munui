@@ -632,7 +632,9 @@
     <main class={["min-h-[min(9rem,40%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
       {@render aiPanel?.()}
       {#if catalog && nothingHere}
-        {@const [before, after] = tSplit("elsewhere.nothing", "query", { set: titleOf(set) })}
+        {const [before, after] = $derived(
+          tSplit("elsewhere.nothing", "query", { set: titleOf(set) }),
+        )}
         <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
           <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
             {before}<strong>{t("elsewhere.quote", { text: query.trim() })}</strong>{after}
@@ -670,7 +672,7 @@
                 </button>
               </li>
               {#each elsewhere.slice(0, 6) as other (other.id)}
-                {@const target = sets.find((candidate) => candidate.id === other.id)}
+                {const target = $derived(sets.find((candidate) => candidate.id === other.id))}
                 {#if target}
                   <li>
                     <button

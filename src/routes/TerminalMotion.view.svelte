@@ -138,8 +138,9 @@
     {#key phase}
       <g class={["keys", keys.length > 0 ? "on" : "off"]}>
         {#each keys as key, index (key)}
-          {@const x =
-            left + keys.slice(0, index).reduce((sum, item) => sum + keyWidth(item) + 6, 0)}
+          {const x = $derived(
+            left + keys.slice(0, index).reduce((sum, item) => sum + keyWidth(item) + 6, 0),
+          )}
           <g class={["key"]}>
             <rect {x} y="140" width={keyWidth(key)} height="28" class={["fill-surface-50-950"]} />
             <path d={`M${x} 168.5h${keyWidth(key)}`} stroke-width="3" />

@@ -224,7 +224,7 @@
 
 <div class={["@container/pane flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}>
   {#if showing}
-    {@const shownStyle = styleOf(current?.style ?? style)}
+    {const shownStyle = $derived(styleOf(current?.style ?? style))}
     <header class={["flex h-11 items-stretch border-b border-line-structure"]}>
       <button
         type="button"
@@ -296,12 +296,13 @@
           />
         </section>
         {#if current?.mine && selected !== null}
-          {@const redrawLabel =
+          {const redrawLabel = $derived(
             redrawing === selected
               ? t("aiRedraw.busy")
               : renamed
                 ? t("aiRedraw.rename", { cost: costs.redraw })
-                : t("aiRedraw.again", { cost: costs.redraw })}
+                : t("aiRedraw.again", { cost: costs.redraw }),
+          )}
           <form
             class={[
               // 칸이 많아 아래로 밀려도 보이게 스크롤 영역 바닥에 붙인다. 격자 뒤에 오므로 고를 때 칸이 움직이지 않는다.
@@ -544,7 +545,7 @@
         {#if saved.length > 0}
           <ul class={["divide-y divide-line-hair border-b border-line-division"]}>
             {#each saved as item (item.id)}
-              {@const itemStyle = styleOf(item.style)}
+              {const itemStyle = $derived(styleOf(item.style))}
               <li class={["flex items-stretch"]}>
                 <button
                   type="button"

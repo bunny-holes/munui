@@ -627,7 +627,7 @@
               <span class={["text-sm font-semibold sm:w-36 sm:shrink-0"]}>{title}</span>
               <span aria-hidden="true" class={["grid flex-1 grid-cols-6 items-center"]}>
                 {#each { length: 6 }, index (index)}
-                  {@const name = names?.[index]}
+                  {const name = $derived(names?.[index])}
                   <span class={["flex h-9 items-center justify-center"]}>
                     {#if name}
                       <img

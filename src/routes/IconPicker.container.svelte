@@ -414,7 +414,7 @@
 {/snippet}
 
 <svelte:boundary>
-  {@const catalog = await fetchLocalCatalog(picker.setId, locale.wanted)}
+  {const catalog = $derived(await fetchLocalCatalog(picker.setId, locale.wanted))}
   <IconPicker
     {...shared}
     {samples}

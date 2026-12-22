@@ -129,8 +129,8 @@
     </li>
   {/if}
   {#each shown as set (set.id)}
-    {@const sample = samples?.[set.id]}
-    {@const values = valuesFor(set)}
+    {const sample = $derived(samples?.[set.id])}
+    {const values = $derived(valuesFor(set))}
     <li>
       <button
         type="button"

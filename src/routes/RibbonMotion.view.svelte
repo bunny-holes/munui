@@ -260,7 +260,7 @@
 
       <!-- 지금 하는 일: 슬라이드 위 한 줄 -->
       {#each caption as [at, text], index (index)}
-        {@const next = caption[index + 1]?.[0]}
+        {const next = $derived(caption[index + 1]?.[0])}
         <text
           x="46"
           y="93"
@@ -300,7 +300,7 @@
           </text>
         </g>
         {#each query as char, index (index)}
-          {@const state = letter(index)}
+          {const state = $derived(letter(index))}
           <text
             x={356 + index * 6.2}
             y="98"
