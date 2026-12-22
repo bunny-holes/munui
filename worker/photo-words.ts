@@ -395,6 +395,14 @@ export const words = new Map(
     }),
 );
 
+/** 영어 낱말마다 첫 한국어. */
+const koreanOf = new Map(
+  [...words]
+    .filter(([word]) => /\p{Script=Hangul}/u.test(word))
+    .reverse()
+    .map(([word, english]) => [english, word]),
+);
+
 const longest = Math.max(...[...words.keys()].map((word) => word.length));
 /** 낱말 뒤에 붙는 말. 한 글자 낱말("산에서")은 이것을 떼어야 찾는다. */
 const ending =
@@ -425,4 +433,11 @@ export function toEnglish(q: string): string | null {
     return known ? [known] : inside(word);
   });
   return [...new Set(found)].join(" ") || null;
+}
+
+/** 한국어 검색어. 한글이 있으면 그대로 두고, 아니면 사전에 통째로 있는 말만 옮긴다. */
+export function toKorean(q: string): string | null {
+  if (!q || /\p{Script=Hangul}/u.test(q)) return q;
+  const english = toEnglish(q);
+  return (english && koreanOf.get(english)) ?? null;
 }

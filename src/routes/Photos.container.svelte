@@ -7,6 +7,7 @@
     photoScale,
     pngOf,
     sizeOf,
+    withCredit,
     type Photo,
   } from "#lib/entities/photo/index.js";
   import { tError } from "#lib/shared/i18n/index.js";
@@ -25,12 +26,18 @@
     void finder.load();
   });
 
+  /** 큰 파일. 출처를 꼭 적어야 하는 사진이면 적어서 준다. */
+  async function fileOf(photo: Photo): Promise<Blob> {
+    const file = await fetchPhoto(photo);
+    return photo.credit ? withCredit(file, photo.credit) : file;
+  }
+
   async function insert(photo: Photo | null = finder.picked): Promise<void> {
     if (!photo || loading || office.busy) return;
     loading = true;
     office.error = null;
     try {
-      const file = await fetchPhoto(photo);
+      const file = await fileOf(photo);
       // 받은 그림의 크기로 잰다. 제공처가 적은 크기는 없거나 반올림한 것일 수 있다.
       await office.insertImage(await base64Of(file), photoBox(await sizeOf(file), scale));
     } catch (error) {
@@ -44,7 +51,7 @@
     if (!photo || loading) return;
     loading = true;
     // 누른 순간에 클립보드를 잡아야 해서, 받는 중인 그림을 약속으로 넘긴다.
-    await office.copyPng(fetchPhoto(photo).then(pngOf));
+    await office.copyPng(fileOf(photo).then(pngOf));
     loading = false;
   }
 </script>

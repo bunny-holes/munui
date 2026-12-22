@@ -354,6 +354,7 @@ Cloudflare 캐시에 둔다. 열쇠가 없는 제공처는 건너뛴다.
 | Pixabay                 | `PIXABAY_KEY`                                  | 1분 100번                                                                 |
 | Pexels                  | `PEXELS_KEY`                                   | 1시간 200번, 달 2만 번                                                    |
 | Openverse               | `OPENVERSE_KEY`(`<client id>:<client secret>`) | 1분 100번, 하루 1만 번                                                    |
+| 한국관광공사 포토코리아 | `VISITKOREA_KEY`                               | 하루 1,000번. 공공누리 1유형이라 사진 안에 출처를 적어 넣는다             |
 | iNaturalist             | 없음                                           | 동식물 사진. 1분 60번, 하루 1만 번 아래로                                 |
 | Poly Haven              | 없음                                           | 하늘·풍경·실내 파노라마와 질감. 목록은 `vp run polyhaven`으로 새로 받는다 |
 | ambientCG               | 없음                                           | 배경 질감                                                                 |
@@ -365,7 +366,8 @@ Cloudflare 캐시에 둔다. 열쇠가 없는 제공처는 건너뛴다.
 
 Openverse와 열쇠 없는 자료실(`worker/photo-archives.ts`)에서는 CC0와 퍼블릭 도메인만 찾는다. 영어로만 찾는 곳에는
 한국어·일본어 검색어를 `worker/photo-words.ts`의 사전으로 옮겨 보낸다. 사전에 없는 말은 그곳에 묻지 않는다. 비밀 값은 `vpx wrangler secret put <이름>`(미리 보기는
-`--env preview`)으로 넣고, 개발에서는 `.dev.vars`에 적는다(커밋하지 않는다). 제공처를 더하려면 `Source`를 하나 만들어
+`--env preview`)으로 넣고, 개발에서는 `.dev.vars`에 적는다. 받은 열쇠와 받은 곳은
+`.secret`에 모아 둔다(둘 다 커밋하지 않는다). 제공처를 더하려면 `Source`를 하나 만들어
 `sources`에 잇고 `photoSources`와 개인정보처리방침에 적는다.
 
 #### 세트 더하기

@@ -367,6 +367,11 @@
             {/if}
           </div>
         </div>
+        {#if selected.credit}
+          <p class={["border-b border-line-division px-3 py-1.5 text-xs text-surface-700-300"]}>
+            {t("photo.creditAdded", { credit: selected.credit })}
+          </p>
+        {/if}
         <div class={["grid min-h-10 border-b border-line-division"]}>
           <StepSlider
             option={scaleOption}

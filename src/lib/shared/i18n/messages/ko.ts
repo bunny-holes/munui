@@ -246,6 +246,7 @@ export default {
   "photo.loading": "받는 중…",
   "photo.scale": "넣는 크기(슬라이드 대비)",
   "photo.copy": "그림 복사",
+  "photo.creditAdded": "사진 안에 출처를 적어 넣습니다: {credit}",
   "photo.credit": "사진 제공: {source}",
   "photo.searchFailed": "사진을 찾지 못했습니다.",
   "photo.fileFailed": "사진을 받지 못했습니다.",
@@ -313,7 +314,7 @@ export default {
     "무늬(Munui)는 PowerPoint 작업창에서 아이콘과 사진을 찾아 슬라이드에 넣는 추가 기능입니다. 무늬에는 계정이 없습니다. 건의하기로 스스로 보낸 것 말고는 아무것도 저장하지 않고, 그 밖에는 화면과 아이콘, 사진을 받는 요청만 보냅니다. 광고와 사용 분석 도구도 쓰지 않습니다.",
   "privacy.documents": "문서와 검색어",
   "privacy.documentsBody":
-    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘과 사진을 슬라이드에 넣기만 합니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Pixabay, Pexels, Openverse, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과만 하루 동안 Cloudflare 캐시에 둡니다.",
+    "무늬는 프레젠테이션의 내용을 읽지 않습니다. 고른 아이콘과 사진을 슬라이드에 넣기만 합니다. 아이콘 검색은 사용자의 기기에서 하며 검색어를 어디에도 보내지 않습니다. 사진 검색어는 무늬 서버를 거쳐 사진 제공처(Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons)에 보냅니다. 이때 IP 주소는 전하지 않으며, 무늬는 누가 무엇을 찾았는지 저장하지 않습니다. 같은 검색을 빨리 보이려고 검색 결과만 하루 동안 Cloudflare 캐시에 둡니다.",
   "privacy.suggestions": "건의하기",
   "privacy.suggestionsBody":
     "{link}로 보낸 내용과 적은 이름(선택), 공개 여부, 보낸 시각을 Cloudflare D1에 저장합니다. 공개 건의는 건의 페이지에서 누구나 보고, 비공개 건의는 운영자와 보낸 작업창에서만 봅니다. 보낸 건의를 다시 보게 하려고 작업창(브라우저)에 무작위 열쇠를 하나 만들어 그 안에 기억해 두고, 서버에는 그 열쇠를 되돌릴 수 없게 바꾼 값(SHA-256)만 건의와 함께 저장합니다. 이 열쇠에는 이름이나 기기 정보가 들어 있지 않습니다. 보낼 때의 IP 주소는 너무 잦은 요청을 막는 데만 쓰고 저장하지 않습니다. 보낸 건의를 지우고 싶으면 건의하기로 알려 주세요.",
@@ -324,7 +325,7 @@ export default {
   "privacy.google": "Google(fonts.gstatic.com): 화면에 보이는 아이콘과 고른 아이콘의 그림",
   "privacy.microsoft": "Microsoft(appsforoffice.microsoft.com): PowerPoint와 연결하는 Office.js",
   "privacy.photos":
-    "Pixabay(pixabay.com), Pexels(images.pexels.com), Openverse(api.openverse.org와 원본이 있는 곳), iNaturalist(inaturalist-open-data.s3.amazonaws.com), Poly Haven(cdn.polyhaven.com), ambientCG(acg-media.struffelproductions.com), NASA(images-assets.nasa.gov), Cleveland Museum of Art(openaccess-cdn.clevelandart.org), Wellcome Collection(iiif.wellcomecollection.org), PhyloPic(images.phylopic.org), Wikimedia(thumb.wikimedia.org): 사진 탭을 열었을 때 화면에 보이는 사진",
+    "Pixabay(pixabay.com), Pexels(images.pexels.com), Openverse(api.openverse.org와 원본이 있는 곳), 한국관광공사(tong.visitkorea.or.kr), iNaturalist(inaturalist-open-data.s3.amazonaws.com), Poly Haven(cdn.polyhaven.com), ambientCG(acg-media.struffelproductions.com), NASA(images-assets.nasa.gov), Cleveland Museum of Art(openaccess-cdn.clevelandart.org), Wellcome Collection(iiif.wellcomecollection.org), PhyloPic(images.phylopic.org), Wikimedia(thumb.wikimedia.org): 사진 탭을 열었을 때 화면에 보이는 사진",
   "privacy.contact": "문의: {link}",
 
   // Worker와 입력 검사가 거절한 까닭. 키 뒤쪽이 오류 코드다(Worker가 { error, code, params }로 준다).

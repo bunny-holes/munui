@@ -184,6 +184,38 @@ describe("GET /api/photos", () => {
       expect(hosts(fake)).not.toContain(host);
   });
 
+  it("한국관광공사 사진에는 적어야 할 출처가 붙는다", async () => {
+    const korea = (items: unknown, resultCode = "0000") =>
+      Response.json({ response: { header: { resultCode }, body: { items, totalCount: 31 } } });
+    const photo = {
+      galTitle: "청풍문화유산단지",
+      galWebImageUrl: "https://tong.visitkorea.or.kr/cms2/website/98/4139698.jpg",
+      galPhotographer: "한국관광공사 김지호",
+      galPhotographyLocation: "충청북도 제천시",
+    };
+    const keys = { PIXABAY_KEY: undefined, PEXELS_KEY: undefined, VISITKOREA_KEY: "a%2Bb%3D%3D" };
+    const answer = (made: () => Response) =>
+      upstream((url) => (url.hostname === "apis.data.go.kr" ? made() : Response.json(none)));
+    const fake = answer(() => korea({ item: [photo] }));
+    const found = (await (await get("?q=cherry%20blossom", keys)).json()) as PhotoPage;
+    expect(found.items).toMatchObject([
+      {
+        source: "visitkorea",
+        id: "4139698.jpg",
+        author: "김지호",
+        thumb: photo.galWebImageUrl,
+        credit: "ⓒ한국관광공사 포토코리아-김지호",
+      },
+    ]);
+    const params = asked(fake, "apis.data.go.kr").searchParams;
+    expect([params.get("keyword"), params.get("serviceKey")]).toEqual(["벚꽃", "a+b=="]);
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    answer(() => korea("", "22"));
+    expect((await get("?q=벚꽃", keys)).status).toBe(502);
+    answer(() => new Response("<OpenAPI_ServiceResponse/>"));
+    expect((await get("?q=벚꽃", keys)).status).toBe(502);
+  });
+
   it("방향이 다르거나 저작권이 있는 것은 뺀다", async () => {
     const kept = structuredClone(free);
     kept.imageinfo[0].extmetadata.LicenseShortName.value = "CC BY-SA 4.0";
@@ -225,6 +257,16 @@ describe("GET /api/photos/:source/:id", () => {
     expect(response.headers.get("Content-Type")).toBe("image/jpeg");
     expect(await response.text()).toBe("jpeg");
     expect(String(fake.mock.calls[1][0])).toBe(hit.largeImageURL);
+  });
+
+  it("한국관광공사 사진은 번호로 주소를 만들고 image/jpg를 바로잡는다", async () => {
+    const fake = upstream(() => new Response("jpeg", { headers: { "Content-Type": "image/jpg" } }));
+    const response = await get("/visitkorea/4139698.jpg", { VISITKOREA_KEY: "key" });
+    expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+    expect(String(fake.mock.calls[0][0])).toBe(
+      "https://tong.visitkorea.or.kr/cms2/website/98/4139698.jpg",
+    );
+    expect((await get("/visitkorea/abc", { VISITKOREA_KEY: "key" })).status).toBe(404);
   });
 
   it("없는 제공처나 번호가 아닌 주소는 받지 않는다", async () => {

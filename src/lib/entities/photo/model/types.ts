@@ -3,6 +3,7 @@ export type PhotoSource =
   | "pixabay"
   | "pexels"
   | "openverse"
+  | "visitkorea"
   | "inaturalist"
   | "polyhaven"
   | "ambientcg"
@@ -34,6 +35,8 @@ export interface Photo {
   /** 원본의 크기(px). 제공처가 알려 주지 않으면 0이다. */
   width: number;
   height: number;
+  /** 쓸 때 꼭 적어야 하는 출처. 있으면 넣거나 복사할 때 사진 안에 적는다. */
+  credit?: string;
 }
 
 /** 찾는 조건. 검색어가 비면 제공처의 인기 사진이다. */

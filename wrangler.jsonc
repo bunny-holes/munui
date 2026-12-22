@@ -1,5 +1,5 @@
 // 화면은 정적 파일(build/)이고, Worker(worker/index.ts)는 /api/*만 받는다. 건의는 D1에 저장한다.
-// 스톡 사진 제공처의 열쇠(PIXABAY_KEY, PEXELS_KEY, OPENVERSE_KEY)는 비밀 값이라 여기 적지 않는다(`vpx wrangler secret put`).
+// 스톡 사진 제공처의 열쇠(PIXABAY_KEY, PEXELS_KEY, OPENVERSE_KEY, VISITKOREA_KEY)는 비밀 값이라 여기 적지 않는다(`vpx wrangler secret put`).
 {
   "name": "bunny-holes-munui",
   "main": "worker/index.ts",

@@ -259,6 +259,7 @@ export default {
   "photo.loading": "読み込み中…",
   "photo.scale": "挿入サイズ（スライド比）",
   "photo.copy": "画像をコピー",
+  "photo.creditAdded": "写真の中に出典を入れます：{credit}",
   "photo.credit": "写真提供：{source}",
   "photo.searchFailed": "写真を検索できませんでした。",
   "photo.fileFailed": "写真を読み込めませんでした。",
@@ -323,7 +324,7 @@ export default {
     "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
   "privacy.documents": "文書と検索語",
   "privacy.documentsBody":
-    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Pixabay、Pexels、Openverse、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果だけを1日間 Cloudflare のキャッシュに置きます。",
+    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果だけを1日間 Cloudflare のキャッシュに置きます。",
   "privacy.suggestions": "要望",
   "privacy.suggestionsBody":
     "{link}から送った内容と入力した名前（任意）、公開設定、送信日時を Cloudflare D1 に保存します。公開の要望は要望ページで誰でも見られ、非公開の要望は運営者と送信した作業ウィンドウだけが見られます。送った要望を再び見られるよう、作業ウィンドウ（ブラウザー）にランダムなキーを1つ作って保存し、サーバーにはそのキーを元に戻せない形に変換した値（SHA-256）だけを要望とともに保存します。このキーには名前や端末の情報は含まれません。送信時の IP アドレスは過剰なリクエストを防ぐためだけに使い、保存しません。送った要望を削除したい場合は、要望ページからお知らせください。",
@@ -335,7 +336,7 @@ export default {
   "privacy.google": "Google（fonts.gstatic.com）：画面に表示されるアイコンと選んだアイコンの画像",
   "privacy.microsoft": "Microsoft（appsforoffice.microsoft.com）：PowerPoint と連携する Office.js",
   "privacy.photos":
-    "Pixabay（pixabay.com）、Pexels（images.pexels.com）、Openverse（api.openverse.org と原本の掲載元）、iNaturalist（inaturalist-open-data.s3.amazonaws.com）、Poly Haven（cdn.polyhaven.com）、ambientCG（acg-media.struffelproductions.com）、NASA（images-assets.nasa.gov）、Cleveland Museum of Art（openaccess-cdn.clevelandart.org）、Wellcome Collection（iiif.wellcomecollection.org）、PhyloPic（images.phylopic.org）、Wikimedia（thumb.wikimedia.org）：「写真」タブを開いたときに画面に表示される写真",
+    "Pixabay（pixabay.com）、Pexels（images.pexels.com）、Openverse（api.openverse.org と原本の掲載元）、韓国観光公社（tong.visitkorea.or.kr）、iNaturalist（inaturalist-open-data.s3.amazonaws.com）、Poly Haven（cdn.polyhaven.com）、ambientCG（acg-media.struffelproductions.com）、NASA（images-assets.nasa.gov）、Cleveland Museum of Art（openaccess-cdn.clevelandart.org）、Wellcome Collection（iiif.wellcomecollection.org）、PhyloPic（images.phylopic.org）、Wikimedia（thumb.wikimedia.org）：「写真」タブを開いたときに画面に表示される写真",
   "privacy.contact": "お問い合わせ：{link}",
 
   "apiError.not_found": "このアドレスはありません。",

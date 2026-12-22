@@ -13,6 +13,8 @@ export type Query = {
   q: string;
   /** 영어로 옮긴 검색어. 영어로만 찾는 제공처가 쓴다. 옮기지 못했으면 null. */
   english: string | null;
+  /** 한국어로 옮긴 검색어. 한국어로만 찾는 제공처가 쓴다. 옮기지 못했으면 null. */
+  korean: string | null;
   kind: PhotoKind;
   orientation: PhotoOrientation;
   /** 두 글자 언어 코드. */
@@ -63,7 +65,9 @@ export async function json<T>(url: URL, headers: Record<string, string> = {}): P
     throw new SourceError(504, url.hostname);
   });
   if (!response.ok) throw new SourceError(response.status, url.hostname);
-  return response.json();
+  return response.json<T>().catch(() => {
+    throw new SourceError(502, url.hostname);
+  });
 }
 
 /** 없는 사진(404)이면 null. */

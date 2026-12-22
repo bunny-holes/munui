@@ -19,6 +19,31 @@ export async function sizeOf(file: Blob): Promise<{ width: number; height: numbe
   return { width, height };
 }
 
+/** 사진의 오른쪽 아래에 출처를 작게 적는다. */
+export async function withCredit(file: Blob, credit: string): Promise<Blob> {
+  const bitmap = await createImageBitmap(file);
+  const { width, height } = bitmap;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d")!;
+  context.drawImage(bitmap, 0, 0);
+  bitmap.close();
+  const size = Math.max(12, Math.round(Math.min(width, height) * 0.026));
+  const pad = Math.round(size * 0.5);
+  context.font = `${size}px "IBM Plex Sans KR", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif`;
+  context.textBaseline = "middle";
+  const wide = context.measureText(credit).width + pad * 2;
+  const tall = size + pad * 2;
+  context.fillStyle = "rgb(0 0 0 / 0.55)";
+  context.fillRect(width - wide, height - tall, wide, tall);
+  context.fillStyle = "#fff";
+  context.fillText(credit, width - wide + pad, height - tall / 2);
+  return new Promise((resolve, reject) => {
+    canvas.toBlob((made) => (made ? resolve(made) : reject(new Error("jpeg"))), "image/jpeg", 0.92);
+  });
+}
+
 /** 그림을 PNG로 바꾼다. 클립보드는 PNG만 받는다. */
 export async function pngOf(file: Blob): Promise<Blob> {
   if (file.type === "image/png") return file;

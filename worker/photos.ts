@@ -7,7 +7,7 @@ import { photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
 import { SourceError, userAgent, type Found } from "./photo-source.js";
 import { sources } from "./photo-sources.js";
-import { toEnglish } from "./photo-words.js";
+import { toEnglish, toKorean } from "./photo-words.js";
 import { photoFile, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
@@ -51,6 +51,7 @@ export const photos = new Hono<App>()
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
     const query = v.parse(photoQuery, c.req.query());
     const english = toEnglish(query.q);
+    const korean = toKorean(query.q);
     // 쓸 수 있는 제공처를 한꺼번에 찾는다. 하나가 막혀도 나머지를 보이고, 캐시는 제공처마다 따로 둔다.
     const asked = photoSources.flatMap((source) => {
       const key = sources[source].key(c.env);
@@ -63,7 +64,7 @@ export const photos = new Hono<App>()
         const url = new URL(`/api/photos/${source}`, c.req.url);
         url.search = new URLSearchParams({ ...query, page: String(query.page) }).toString();
         const response = await daily(url, async () =>
-          Response.json(await sources[source].search(key, { ...query, english })),
+          Response.json(await sources[source].search(key, { ...query, english, korean })),
         );
         return { source, ...((await response.json()) as Found) };
       }),
@@ -104,7 +105,11 @@ export const photos = new Hono<App>()
           "User-Agent": source === "polyhaven" ? "munui/1.0" : userAgent,
         },
       });
-      const type = image.headers.get("Content-Type")?.split(";")[0] ?? "";
+      // 한국관광공사는 "image/jpg"라고 답한다.
+      const type = (image.headers.get("Content-Type")?.split(";")[0] ?? "").replace(
+        "/jpg",
+        "/jpeg",
+      );
       const size = Number(image.headers.get("Content-Length") ?? 0);
       if (!image.ok || !["image/jpeg", "image/png"].includes(type) || size > maxBytes)
         throw refuse(502, "photo_unavailable");

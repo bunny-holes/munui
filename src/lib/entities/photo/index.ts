@@ -7,7 +7,7 @@ export type {
   PhotoSource,
 } from "./model/types.js";
 export { fetchPhoto, searchPhotos } from "./api/photo.request.js";
-export { base64Of, pngOf, sizeOf } from "./lib/image.util.js";
+export { base64Of, pngOf, sizeOf, withCredit } from "./lib/image.util.js";
 export {
   photoBox,
   photoKey,

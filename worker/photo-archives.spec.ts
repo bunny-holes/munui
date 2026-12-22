@@ -14,6 +14,7 @@ import type { Query } from "./photo-source.js";
 const query: Query = {
   q: "여우",
   english: "fox",
+  korean: "여우",
   kind: "photo",
   orientation: "any",
   lang: "ko",

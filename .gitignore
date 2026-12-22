@@ -35,3 +35,6 @@ vite.config.ts.timestamp-*
 /coverage
 __screenshots__/
 .vitest/
+
+# 제공처 열쇠를 적어 두는 곳. 저장소에 올리지 않는다.
+.secret

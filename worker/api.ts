@@ -10,7 +10,12 @@ import type { Params } from "../src/lib/shared/i18n/lib/format.util.js";
 import { isErrorCode, problem, type ErrorCode } from "../src/lib/shared/i18n/lib/problem.util.js";
 
 /** 스톡 사진 제공처의 열쇠. `wrangler secret put`으로 넣고, 개발에서는 `.dev.vars`에 둔다. 없는 제공처는 쓰지 않는다. */
-type PhotoKeys = { PIXABAY_KEY?: string; PEXELS_KEY?: string; OPENVERSE_KEY?: string };
+type PhotoKeys = {
+  PIXABAY_KEY?: string;
+  PEXELS_KEY?: string;
+  OPENVERSE_KEY?: string;
+  VISITKOREA_KEY?: string;
+};
 
 export type App = { Bindings: Env & PhotoKeys };
 /** 요청과 바인딩. 어느 길의 Context든 넘길 수 있게 쓰는 것만 받는다. */

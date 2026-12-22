@@ -223,6 +223,83 @@ const openverse: Source = {
   },
 };
 
+// ---- 한국관광공사 포토코리아: https://www.data.go.kr/data/15101914/openapi.do ----
+// 한국의 풍경, 음식, 축제 사진. 공공누리 1유형이라 쓸 때 출처를 적어야 해서, 넣거나 복사할 때 사진 안에 적는다(credit).
+
+type KoreaPhoto = {
+  galTitle: string;
+  galWebImageUrl: string;
+  galPhotographer: string;
+  galPhotographyLocation: string;
+};
+type KoreaAnswer = {
+  response: {
+    header: { resultCode: string };
+    /** 찾은 것이 없으면 items가 빈 글이다. */
+    body: { items: "" | { item: KoreaPhoto[] }; totalCount: number };
+  };
+};
+
+const koreaFiles = "https://tong.visitkorea.or.kr/cms2/website/";
+
+const visitkorea: Source = {
+  key: (env) => env.VISITKOREA_KEY,
+  kinds: ["photo"],
+  async search(key, { korean, orientation, page }) {
+    // 사진의 크기를 알려 주지 않아 방향을 고르면 뺀다.
+    if (korean === null || orientation !== "any") return nothing;
+    const { response } = await json<KoreaAnswer>(
+      withParams(
+        `https://apis.data.go.kr/B551011/PhotoGalleryService1/${korean ? "gallerySearchList1" : "galleryList1"}`,
+        {
+          // 포털이 주는 열쇠는 이미 주소용으로 바꾼 글이다.
+          serviceKey: decodeURIComponent(key),
+          MobileOS: "ETC",
+          MobileApp: "munui",
+          _type: "json",
+          // 제목 순과 수정한 순.
+          arrange: korean ? "A" : "C",
+          numOfRows: pageSize,
+          pageNo: page,
+          ...(korean && { keyword: korean }),
+        },
+      ),
+    );
+    if (response.header.resultCode !== "0000") throw new SourceError(502, "visitkorea");
+    const { items, totalCount } = response.body;
+    return {
+      items: (items ? items.item : []).flatMap((photo) => {
+        // 주소는 `…/<번호 끝 두 자리>/<번호>.<확장자>`다.
+        const id = photo.galWebImageUrl.match(/\/\d\d\/(\d+\.jpe?g|\d+\.png)$/i)?.[1];
+        if (!id) return [];
+        const file = koreaFile(id)!;
+        const author = photo.galPhotographer.replace(/^한국관광공사\s*/, "") || "한국관광공사";
+        const pageUrl = `https://phoko.visitkorea.or.kr/`;
+        return {
+          source: "visitkorea" as const,
+          id,
+          title: [photo.galTitle, photo.galPhotographyLocation].filter(Boolean).join(", "),
+          author,
+          authorUrl: pageUrl,
+          pageUrl,
+          thumb: file,
+          preview: file,
+          width: 0,
+          height: 0,
+          credit: `ⓒ한국관광공사 포토코리아-${author}`,
+        };
+      }),
+      next: page * pageSize < totalCount ? page + 1 : null,
+    };
+  },
+  file: async (_key, id) => koreaFile(id),
+};
+
+function koreaFile(id: string): string | null {
+  const folder = id.match(/(\d\d)\.\w+$/)?.[1];
+  return folder ? `${koreaFiles}${folder}/${id}` : null;
+}
+
 // ---- Wikimedia Commons: https://commons.wikimedia.org/w/api.php ----
 // 저작권 제한이 없는 것(CC0, 퍼블릭 도메인)만 찾는다. 슬라이드에 저작자를 적지 않아도 되는 것만 두려는 것이다.
 
@@ -316,6 +393,7 @@ export const sources: Record<PhotoSource, Source> = {
   pixabay,
   pexels,
   openverse,
+  visitkorea,
   inaturalist,
   polyhaven,
   ambientcg,
