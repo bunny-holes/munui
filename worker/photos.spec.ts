@@ -272,6 +272,50 @@ describe("GET /api/photos", () => {
   });
 });
 
+describe("GET /api/photos/thumb/:source/*", () => {
+  const thumb = "https://pixabay.com/get/gabc123_340.jpg";
+  const store = () => {
+    const kept = new Map<string, ArrayBuffer>();
+    return {
+      get: async (key: string) =>
+        kept.has(key) ? { body: kept.get(key), httpMetadata: { contentType: "image/jpeg" } } : null,
+      put: async (key: string, bytes: ArrayBuffer) => void kept.set(key, bytes),
+    } as unknown as R2Bucket;
+  };
+
+  it("검색 답의 작은 그림을 무늬 주소로 바꾸고, 한 번 받은 것은 다시 묻지 않는다", async () => {
+    const webformatURL = thumb.replace("_340", "_640");
+    const fake = upstream((url) =>
+      url.pathname.startsWith("/get/")
+        ? new Response("jpeg", { headers: { "Content-Type": "image/jpeg" } })
+        : url.hostname === "pixabay.com"
+          ? Response.json({ totalHits: 1, hits: [{ ...hit, webformatURL }] })
+          : everyone(url),
+    );
+    const found = (await (await get("?q=a")).json()) as PhotoPage;
+    expect(found.items[0].thumb).toBe("/api/photos/thumb/pixabay/gabc123_340.jpg");
+    const THUMBS = store();
+    for (let time = 0; time < 2; time++) {
+      const response = await get("/thumb/pixabay/gabc123_340.jpg", { THUMBS });
+      expect(await response.text()).toBe("jpeg");
+      expect(response.headers.get("Content-Type")).toBe("image/jpeg");
+      expect(response.headers.get("Cache-Control")).toBe("private, max-age=31536000");
+    }
+    expect(fake.mock.calls.filter(([url]) => String(url) === thumb)).toHaveLength(1);
+  });
+
+  it("제공처가 막으면 원래 주소로 보내고, 정한 모양이 아니면 받지 않는다", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const fake = upstream(() => new Response("", { status: 429 }));
+    const blocked = await get("/thumb/pixabay/gabc123_340.jpg", { THUMBS: store() });
+    expect([blocked.status, blocked.headers.get("Location")]).toEqual([302, thumb]);
+    expect(fake).toHaveBeenCalledTimes(1);
+    for (const path of ["pixabay/../api/?key=1", "pixabay/a.html", "nasa/a.jpg", "wikimedia/a/b"])
+      expect((await get(`/thumb/${path}`, { THUMBS: store() })).status).toBe(404);
+    expect(fake).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe("GET /api/photos/:source/:id", () => {
   it("번호로 큰 파일을 찾아 그대로 준다", async () => {
     const fake = upstream((url) =>

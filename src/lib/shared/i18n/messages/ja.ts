@@ -326,7 +326,7 @@ export default {
     "munui（무늬）は、PowerPoint の作業ウィンドウでアイコンや写真を探してスライドに挿入するアドインです。munui にはアカウントがありません。要望の送信でご自身が送ったもの以外は何も保存せず、そのほかに送るのは画面、アイコン、写真を読み込むリクエストだけです。広告や利用状況の分析ツールも使いません。",
   "privacy.documents": "文書と検索語",
   "privacy.documentsBody":
-    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果だけを1日間 Cloudflare のキャッシュに置きます。",
+    "munui はプレゼンテーションの内容を読みません。選んだアイコンや写真をスライドに挿入するだけです。アイコンの検索は利用者の端末で行い、検索語をどこにも送りません。写真の検索語は munui のサーバーを経由して写真の提供元（Pixabay、Pexels、Openverse、韓国観光公社、iNaturalist、Poly Haven、ambientCG、NASA、Cleveland Museum of Art、Wellcome Collection、PhyloPic、Wikimedia Commons）に送ります。その際 IP アドレスは渡さず、誰が何を検索したかも保存しません。同じ検索を速く表示するため、検索結果を1日間 Cloudflare のキャッシュに置き、Pixabay と Wikimedia の小さな写真は Cloudflare R2 に保存して再利用します。",
   "privacy.suggestions": "要望",
   "privacy.suggestionsBody":
     "{link}から送った内容と入力した名前（任意）、公開設定、送信日時を Cloudflare D1 に保存します。公開の要望は要望ページで誰でも見られ、非公開の要望は運営者と送信した作業ウィンドウだけが見られます。送った要望を再び見られるよう、作業ウィンドウ（ブラウザー）にランダムなキーを1つ作って保存し、サーバーにはそのキーを元に戻せない形に変換した値（SHA-256）だけを要望とともに保存します。このキーには名前や端末の情報は含まれません。送信時の IP アドレスは過剰なリクエストを防ぐためだけに使い、保存しません。送った要望を削除したい場合は、要望ページからお知らせください。",

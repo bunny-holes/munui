@@ -2,7 +2,7 @@
 // 사진 번호뿐이라 아무 주소나 대신 받아 주지 않는다. 답은 하루 동안 Cloudflare 캐시에 둔다(Pixabay의 조건).
 import { Hono } from "hono";
 import * as v from "valibot";
-import type { Photo, PhotoPage } from "../src/lib/entities/photo/model/types.js";
+import type { Photo, PhotoPage, PhotoSource } from "../src/lib/entities/photo/model/types.js";
 import { photoSources } from "../src/lib/entities/photo/lib/photo.util.js";
 import { only, refuse, slowDown, type App } from "./api.js";
 import { SourceError, userAgent, type Found } from "./photo-source.js";
@@ -26,13 +26,13 @@ function sourceFailed(error: unknown): never {
 }
 
 /** 하루 캐시. 개발 서버와 시험에는 캐시가 없어 바로 만든다. */
-async function daily(url: URL, make: () => Promise<Response>): Promise<Response> {
+async function daily(url: URL, make: () => Promise<Response>, keep = 600): Promise<Response> {
   const cache = (globalThis as { caches?: { default?: Cache } }).caches?.default;
   const hit = await cache?.match(url);
   // 제공처의 그림 주소는 하루만 살아서, 브라우저에는 짧게만 두게 한다.
   const send = (response: Response) => {
     const headers = new Headers(response.headers);
-    headers.set("Cache-Control", "private, max-age=600");
+    headers.set("Cache-Control", `private, max-age=${keep}`);
     return new Response(response.body, { headers });
   };
   if (hit) return send(hit);
@@ -40,6 +40,27 @@ async function daily(url: URL, make: () => Promise<Response>): Promise<Response>
   made.headers.set("Cache-Control", `public, max-age=${day}`);
   await cache?.put(url, made.clone());
   return send(made);
+}
+
+/**
+ * 작은 그림을 무늬 서버가 R2에 두고 내주는 곳. 이 둘은 브라우저가 담아 두지 못하게 답하고 많이 받으면 막으므로, 여러
+ * 사람이 같은 것을 찾아도 제공처에는 한 번만 가게 한다. 정한 모양의 주소만 받아 아무 주소나 대신 받아 주지 않는다.
+ */
+const relayed: Partial<Record<PhotoSource, { base: string; path: RegExp }>> = {
+  pixabay: { base: "https://pixabay.com/get/", path: /^g[0-9a-f]+_340\.(?:jpe?g|png)$/ },
+  wikimedia: {
+    base: "https://thumb.wikimedia.org/wikipedia/commons/thumb/",
+    path: /^[0-9a-f]\/[0-9a-f]{2}\/[^/]+\/[^/]*\d+px-[^/]+$/,
+  },
+};
+const thumbs = "/api/photos/thumb/";
+
+function relay(photo: Photo): Photo {
+  const from = relayed[photo.source];
+  const [address] = photo.thumb.split("?");
+  if (!from || !address.startsWith(from.base)) return photo;
+  const path = address.slice(from.base.length);
+  return from.path.test(path) ? { ...photo, thumb: `${thumbs}${photo.source}/${path}` } : photo;
 }
 
 /** 여러 제공처의 사진을 번갈아 하나씩 놓는다. */
@@ -86,7 +107,7 @@ export const photos = new Hono<App>()
     const lists = (archive: boolean) =>
       found
         .filter((answer) => Boolean(sources[answer.source].archive) === archive)
-        .map((answer) => answer.items);
+        .map((answer) => answer.items.map(relay));
     // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다.
     if (found.some((answer) => answer.items.length > 0))
       c.header("Cache-Control", "private, max-age=600");
@@ -97,6 +118,42 @@ export const photos = new Hono<App>()
     } satisfies PhotoPage);
   })
   .all("/", only("GET"))
+  .get("/thumb/:source/*", async (c) => {
+    const { pathname } = new URL(c.req.url);
+    const source = c.req.param("source");
+    const path = pathname.slice(thumbs.length + source.length + 1);
+    const from = relayed[source as PhotoSource];
+    if (!from?.path.test(path)) throw refuse(404, "not_found");
+    const address = from.base + path;
+    try {
+      return await daily(
+        new URL(pathname, c.req.url),
+        async () => {
+          const key = `${source}/${path}`;
+          const kept = await c.env.THUMBS.get(key);
+          if (kept)
+            return new Response(kept.body, {
+              headers: { "Content-Type": kept.httpMetadata?.contentType ?? "image/jpeg" },
+            });
+          const image = await fetch(address, { headers: { "User-Agent": userAgent } });
+          const contentType = image.headers.get("Content-Type") ?? "";
+          if (!image.ok || !/^image\/(?:jpeg|png|webp|gif)/.test(contentType))
+            throw new SourceError(image.status, `${source} thumb`);
+          const bytes = await image.arrayBuffer();
+          // 두지 못해도 그림은 보인다.
+          await c.env.THUMBS.put(key, bytes, { httpMetadata: { contentType } }).catch(
+            console.error,
+          );
+          return new Response(bytes, { headers: { "Content-Type": contentType } });
+        },
+        365 * day,
+      );
+    } catch (error) {
+      // 서버가 막히면 그 한 장은 브라우저가 제공처에서 바로 받는다.
+      console.error(String(error));
+      return c.redirect(address);
+    }
+  })
   .get("/:source/:id", async (c) => {
     await slowDown(c, c.env.PHOTO_LIMIT, "photo_too_often");
     const wanted = v.safeParse(photoFile, c.req.param());

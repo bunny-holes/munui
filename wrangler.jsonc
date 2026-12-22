@@ -21,6 +21,8 @@
       "database_id": "eac870c5-610d-4fb4-9174-d079920b4203",
     },
   ],
+  // 한 번 받은 사진의 작은 그림. 제공처에 다시 묻지 않게 지우지 않고 둔다. 미리 보기와 같이 쓴다.
+  "r2_buckets": [{ "binding": "THUMBS", "bucket_name": "bunny-holes-munui-thumbs" }],
   // 건의 보내기는 IP마다 1분에 5번까지다. IP는 세기만 하고 저장하지 않는다.
   "ratelimits": [
     {
@@ -49,6 +51,7 @@
           "database_id": "eac870c5-610d-4fb4-9174-d079920b4203",
         },
       ],
+      "r2_buckets": [{ "binding": "THUMBS", "bucket_name": "bunny-holes-munui-thumbs" }],
       "ratelimits": [
         { "name": "SUGGEST_LIMIT", "namespace_id": "1211", "simple": { "limit": 5, "period": 60 } },
         { "name": "PHOTO_LIMIT", "namespace_id": "1213", "simple": { "limit": 60, "period": 60 } },

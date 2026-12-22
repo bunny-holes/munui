@@ -96,22 +96,6 @@ describe("Photos", () => {
       .toHaveAttribute("href", "https://www.pexels.com/");
   });
 
-  it("Pixabay의 작은 그림은 담아 둔 것을 쓰고, 막히면 기다렸다가 다시 받는다", async () => {
-    const image = await (await fetch(pixel)).blob();
-    const fetched = vi
-      .spyOn(globalThis, "fetch")
-      .mockResolvedValueOnce(new Response("", { status: 429 }))
-      .mockResolvedValue(new Response(image));
-    const thumb = "https://pixabay.com/get/a_340.jpg";
-    const { container } = await render(Photos, props({ items: [{ ...photo(1), thumb }] }));
-    await expect
-      .poll(() => container.querySelector("li img")?.getAttribute("src"), { timeout: 5_000 })
-      .toMatch(/^blob:/);
-    expect(fetched).toHaveBeenCalledTimes(2);
-    expect(fetched).toHaveBeenCalledWith(thumb, expect.objectContaining({ cache: "force-cache" }));
-    fetched.mockRestore();
-  });
-
   it("찾지 못한 까닭과 다시 받기를 둔다", async () => {
     const p = props({ items: [], failure: "사진 제공처가 답하지 않습니다." });
     await render(Photos, p);
