@@ -71,7 +71,7 @@ const none = {
 
 /** 네 제공처가 한 장씩 주고, 나머지 자료실은 비어 있다. */
 function everyone(url: URL): Response {
-  if (url.hostname === "pixabay.com") return Response.json({ totalHits: 61, hits: [hit] });
+  if (url.hostname === "pixabay.com") return Response.json({ totalHits: 91, hits: [hit] });
   if (url.hostname === "api.pexels.com") return Response.json({ photos: [shot] });
   if (url.pathname.includes("auth_tokens"))
     return Response.json({ access_token: "token", expires_in: 3600 });
@@ -235,6 +235,38 @@ describe("GET /api/photos", () => {
     expect((await get("?q=벚꽃", keys)).status).toBe(502);
   });
 
+  it("한국관광공사는 제목이나 찍은 곳이 맞는 사진만 스톡 사진과 섞는다", async () => {
+    const shotOf = (galTitle: string, number: number) => ({
+      galTitle,
+      galWebImageUrl: `https://tong.visitkorea.or.kr/cms2/website/98/${number}.jpg`,
+      galPhotographer: "",
+      galPhotographyLocation: "",
+    });
+    const item = [shotOf("말티재 전망대", 4139698), shotOf("커피 거리", 4139798)];
+    upstream((url) =>
+      url.hostname === "apis.data.go.kr"
+        ? Response.json({
+            response: { header: { resultCode: "0000" }, body: { items: { item }, totalCount: 2 } },
+          })
+        : everyone(url),
+    );
+    const found = (await (await get("?q=커피", { VISITKOREA_KEY: "key" })).json()) as PhotoPage;
+    expect(found.items.map((photo) => photo.id)).toEqual([
+      "195893",
+      "2014422",
+      "4139798.jpg",
+      "4139698.jpg",
+      "77",
+    ]);
+  });
+
+  it("어느 나라 사람인지를 찾는 말은 Pixabay에도 영어로 묻는다", async () => {
+    const fake = upstream(everyone);
+    await get("?q=동양인%20여성&lang=ko");
+    const params = asked(fake, "pixabay.com").searchParams;
+    expect([params.get("q"), params.get("lang")]).toEqual(["asian woman", "en"]);
+  });
+
   it("찾은 것이 있는 답만 브라우저에 담아 두게 한다", async () => {
     upstream(everyone);
     expect((await get("?q=a")).headers.get("Cache-Control")).toBe("private, max-age=600");
@@ -355,6 +387,24 @@ describe("GET /api/photos/:source/:id", () => {
       "https://tong.visitkorea.or.kr/cms2/website/98/4139698.jpg",
     );
     expect((await get("/visitkorea/abc", { VISITKOREA_KEY: "key" })).status).toBe(404);
+  });
+
+  it("Unsplash는 알린 뒤에 그곳의 그림 주소로 보낸다", async () => {
+    const regular = "https://images.unsplash.com/photo-1?ixid=a&w=1080";
+    const told = "https://api.unsplash.com/photos/-Ab_1/download?ixid=a";
+    const fake = upstream((url) =>
+      Response.json(
+        url.pathname.endsWith("/download")
+          ? { url: regular }
+          : { urls: { regular }, links: { download_location: told } },
+      ),
+    );
+    const response = await get("/unsplash/-Ab_1", { UNSPLASH_KEY: "key" });
+    expect([response.status, response.headers.get("Location")]).toEqual([302, regular]);
+    expect(fake.mock.calls.map(([url]) => String(url))).toEqual([
+      "https://api.unsplash.com/photos/-Ab_1",
+      told,
+    ]);
   });
 
   it("없는 제공처나 번호가 아닌 주소는 받지 않는다", async () => {

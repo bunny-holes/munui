@@ -77,7 +77,11 @@
     onCopy,
   }: Props = $props();
 
-  const kindGlyphs: Record<PhotoKind, GlyphName> = { photo: "photo", illustration: "drawing" };
+  const kindGlyphs: Record<PhotoKind, GlyphName> = {
+    photo: "photo",
+    illustration: "drawing",
+    texture: "texture",
+  };
   const orientationGlyphs: Record<PhotoOrientation, GlyphName> = {
     any: "grid",
     landscape: "landscape",
@@ -215,7 +219,7 @@
       />
     </label>
     <div class={["flex h-9 items-stretch border-t border-line-division"]}>
-      <div role="radiogroup" aria-label={t("photo.kind")} class={["flex flex-2"]}>
+      <div role="radiogroup" aria-label={t("photo.kind")} class={["flex flex-3"]}>
         {#each photoKinds as value (value)}
           {@render choice(
             "photo-kind",

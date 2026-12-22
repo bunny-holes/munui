@@ -27,8 +27,10 @@ export const nothing: Found = { items: [], next: null };
 export interface Source {
   /** 쓸 열쇠. 넣지 않은 제공처면 undefined, 열쇠가 필요 없는 곳이면 빈 글이다. */
   key: (env: App["Bindings"]) => string | undefined;
-  /** 스톡 사진이 아닌 자료실. 결과를 스톡 사진 뒤에 둔다. */
-  archive?: boolean;
+  /** 스톡 사진이 아닌 자료실. 결과를 스톡 사진 뒤에 둔다. 사진마다 다르면 함수로 가린다. */
+  archive?: boolean | ((photo: Photo, query: Query) => boolean);
+  /** 큰 파일을 무늬 서버로 옮기지 않고 제공처에서 바로 받게 하는 곳. */
+  direct?: boolean;
   kinds: readonly PhotoKind[];
   search: (key: string, query: Query) => Promise<Found>;
   /** 넣을 큰 파일의 주소. 없는 사진이면 null. */

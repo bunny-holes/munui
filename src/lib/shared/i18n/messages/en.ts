@@ -250,6 +250,7 @@ export default {
   "photo.kind": "Type",
   "photo.kind.photo": "Photos",
   "photo.kind.illustration": "Illustrations",
+  "photo.kind.texture": "Textures",
   "photo.orientation": "Orientation",
   "photo.orientation.any": "Any orientation",
   "photo.orientation.landscape": "Landscape",
@@ -329,7 +330,7 @@ export default {
     "munui (무늬) is an add-in that finds icons and photos in a PowerPoint task pane and inserts them into slides. munui has no accounts. It stores nothing except what you send yourself through the feedback page, and beyond that it only sends the requests that load the screen, icons and photos. It uses no advertising or usage analytics tools.",
   "privacy.documents": "Documents and search terms",
   "privacy.documentsBody":
-    "munui does not read the content of your presentations. It only inserts the icon or photo you choose into the slide. Icon searches run on your device, and those search terms are not sent anywhere. Photo search terms are sent through the munui server to the photo providers (Pixabay, Pexels, Openverse, Korea Tourism Organization, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons). Your IP address is not passed on with them, and munui does not store who searched for what. So that the same search is fast, the search results are kept in the Cloudflare cache for one day, and small photos from Pixabay and Wikimedia are stored in Cloudflare R2 and reused.",
+    "munui does not read the content of your presentations. It only inserts the icon or photo you choose into the slide. Icon searches run on your device, and those search terms are not sent anywhere. Photo search terms are sent through the munui server to the photo providers (Unsplash, Pixabay, Pexels, Openverse, Korea Tourism Organization, iNaturalist, Poly Haven, ambientCG, NASA, Cleveland Museum of Art, Wellcome Collection, PhyloPic, Wikimedia Commons). Your IP address is not passed on with them, and munui does not store who searched for what. So that the same search is fast, the search results are kept in the Cloudflare cache for one day, and small photos from Pixabay and Wikimedia are stored in Cloudflare R2 and reused.",
   "privacy.suggestions": "Feedback",
   "privacy.suggestionsBody":
     "The text you send through the {link}, the name you enter (optional), whether it is public, and the time it was sent are stored in Cloudflare D1. Anyone can see public feedback on the feedback page; private feedback is seen only by the operator and the pane that sent it. So that you can see your feedback again, a random key is created in the pane (browser) and kept there, and the server stores only an irreversible transformation of that key (SHA-256) with your feedback. This key contains no name or device information. Your IP address at the time of sending is used only to block excessive requests and is not stored. If you want feedback you sent removed, let us know through the feedback page.",
@@ -343,7 +344,7 @@ export default {
   "privacy.microsoft":
     "Microsoft (appsforoffice.microsoft.com): Office.js, which connects to PowerPoint",
   "privacy.photos":
-    "Pixabay (pixabay.com), Pexels (images.pexels.com), Openverse (api.openverse.org and the site hosting the original), Korea Tourism Organization (tong.visitkorea.or.kr), iNaturalist (inaturalist-open-data.s3.amazonaws.com), Poly Haven (cdn.polyhaven.com), ambientCG (acg-media.struffelproductions.com), NASA (images-assets.nasa.gov), Cleveland Museum of Art (openaccess-cdn.clevelandart.org), Wellcome Collection (iiif.wellcomecollection.org), PhyloPic (images.phylopic.org), Wikimedia (thumb.wikimedia.org): photos shown on screen when you open the Photos tab",
+    "Unsplash (images.unsplash.com), Pixabay (pixabay.com), Pexels (images.pexels.com), Openverse (api.openverse.org and the site hosting the original), Korea Tourism Organization (tong.visitkorea.or.kr), iNaturalist (inaturalist-open-data.s3.amazonaws.com), Poly Haven (cdn.polyhaven.com), ambientCG (acg-media.struffelproductions.com), NASA (images-assets.nasa.gov), Cleveland Museum of Art (openaccess-cdn.clevelandart.org), Wellcome Collection (iiif.wellcomecollection.org), PhyloPic (images.phylopic.org), Wikimedia (thumb.wikimedia.org): photos shown on screen when you open the Photos tab",
   "privacy.contact": "Contact: {link}",
 
   "apiError.not_found": "No such address.",

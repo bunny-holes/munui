@@ -8,6 +8,13 @@ teamwork|팀워크,협업,협력,협동|チームワーク,協力,協業
 team|팀,부서,조직|チーム,組織
 handshake|악수,계약,제휴,파트너십|握手,契約,提携
 people|사람,사람들,인물,국민,시민|人,人々,人物
+asian people|동양인,아시아인,아시안|アジア人,東洋人
+korean people|한국인|韓国人
+japanese people|일본인|日本人
+chinese people|중국인|中国人
+caucasian people|서양인,백인|白人,西洋人
+black people|흑인|黒人
+office worker|직장인,회사원|会社員,サラリーマン
 man|남자,남성|男性,男
 woman|여자,여성|女性,女
 child|아이,어린이,아동,아이들|子供,子ども,児童
@@ -432,8 +439,19 @@ export function toEnglish(q: string): string | null {
     const known = words.get(word) ?? words.get(word.replace(ending, ""));
     return known ? [known] : inside(word);
   });
-  return [...new Set(found)].join(" ") || null;
+  const english = [...new Set(found)].join(" ");
+  // "동양인 여성"은 "asian woman"이다. 사람을 이르는 말이 겹치면 찾는 것이 줄어든다.
+  const named = /\b(man|woman|child|baby|student|worker|teacher|doctor|nurse|family)\b/.test(
+    english,
+  );
+  return (named ? english.replace(/ people\b/, "") : english) || null;
 }
+
+/** 어느 나라 사람인지를 찾는 말. 한국어로 물으면 Pixabay가 "동양인"에 등불을 준다. */
+export const asksOrigin = (q: string): boolean =>
+  /(동양|아시아|한국|일본|중국|서양)인|아시안|백인|흑인|(アジア|東洋|韓国|日本|中国|西洋)人|白人|黒人/.test(
+    q,
+  );
 
 /** 한국어 검색어. 한글이 있으면 그대로 두고, 아니면 사전에 통째로 있는 말만 옮긴다. */
 export function toKorean(q: string): string | null {

@@ -1,5 +1,6 @@
 /** 사진을 주는 곳. */
 export type PhotoSource =
+  | "unsplash"
   | "pixabay"
   | "pexels"
   | "openverse"
@@ -13,8 +14,8 @@ export type PhotoSource =
   | "phylopic"
   | "wikimedia";
 
-/** 사진인지 그린 그림인지. */
-export type PhotoKind = "photo" | "illustration";
+/** 사진인지 그린 그림인지, 바탕에 까는 텍스처인지. */
+export type PhotoKind = "photo" | "illustration" | "texture";
 
 export type PhotoOrientation = "any" | "landscape" | "portrait";
 

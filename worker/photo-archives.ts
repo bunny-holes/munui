@@ -139,7 +139,7 @@ const materialUrl = (id: string) =>
 
 export const ambientcg: Source = {
   ...open,
-  kinds: ["photo"],
+  kinds: ["texture"],
   async search(_key, { q, english, orientation, page }) {
     // 크기를 알려 주지 않는 정사각형 그림이라 방향을 고르면 뺀다.
     if ((q && !english) || orientation !== "any") return nothing;
@@ -177,8 +177,8 @@ export const ambientcg: Source = {
 // ---- Poly Haven: https://polyhaven.com/our-api ----
 // 하늘과 풍경, 실내 파노라마와 배경 질감. 목록은 미리 받아 둔 polyhaven.json에서 찾는다(`vp run polyhaven`).
 
-/** 인기 순. [이름표, 이름, 만든 사람, 찾을 말] */
-type Haven = [id: string, name: string, author: string, words: string];
+/** 인기 순. [이름표, 이름, 만든 사람, 찾을 말, 텍스처면 1] */
+type Haven = [id: string, name: string, author: string, words: string, texture: number];
 
 /** "skies"와 "sky"를 같은 말로 본다. */
 const singular = (word: string) => word.replace(/ies$/, "y").replace(/(?<=\w{2}[^s])s$/, "");
@@ -188,8 +188,9 @@ const wordsOf = (text: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean)
     .map(singular);
-const havens = (polyhavenList as Haven[]).map(([id, name, author, words]) => ({
+const havens = (polyhavenList as Haven[]).map(([id, name, author, words, texture]) => ({
   id,
+  texture: texture === 1,
   name,
   author,
   words: new Set(wordsOf(`${name} ${words}`)),
@@ -200,12 +201,15 @@ const havenUrl = (id: string, height: number) =>
 
 export const polyhaven: Source = {
   ...open,
-  kinds: ["photo"],
-  async search(_key, { q, english, orientation, page }) {
+  kinds: ["photo", "texture"],
+  async search(_key, { q, english, kind, orientation, page }) {
     // 모두 가로 그림이다.
     if ((q && !english) || orientation === "portrait") return nothing;
     const wanted = wordsOf(materialWords(english));
-    const found = havens.filter(({ words }) => wanted.every((word) => words.has(word)));
+    const found = havens.filter(
+      ({ words, texture }) =>
+        texture === (kind === "texture") && wanted.every((word) => words.has(word)),
+    );
     return {
       items: found.slice((page - 1) * pageSize, page * pageSize).map(({ id, name, author }) => ({
         source: "polyhaven",

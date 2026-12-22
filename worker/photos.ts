@@ -12,7 +12,7 @@ import { photoFile, photoQuery } from "./schemas.js";
 
 const day = 24 * 60 * 60;
 /** 담아 두는 답의 판. 답의 내용을 바꾸면 올려서 앞서 담은 답을 쓰지 않게 한다. */
-const answerForm = "2";
+const answerForm = "3";
 /** 큰 파일의 크기 한도. 받는 그림은 긴 변이 2,000px 아래라 넉넉하다. */
 const maxBytes = 12 * 1024 * 1024;
 
@@ -111,10 +111,14 @@ export const photos = new Hono<App>()
     if (failed.length > 0 && found.every((answer) => answer.items.length === 0))
       sourceFailed(failed[0]);
     for (const error of failed) console.error(String(error));
+    const late = (photo: Photo) => {
+      const { archive = false } = sources[photo.source];
+      return typeof archive === "function"
+        ? archive(photo, { ...query, english, korean })
+        : archive;
+    };
     const lists = (archive: boolean) =>
-      found
-        .filter((answer) => Boolean(sources[answer.source].archive) === archive)
-        .map((answer) => answer.items);
+      found.map((answer) => answer.items.filter((photo) => late(photo) === archive));
     // 같은 검색을 되풀이하면 브라우저에 담아 둔 답을 쓴다.
     if (found.some((answer) => answer.items.length > 0))
       c.header("Cache-Control", "private, max-age=600");
@@ -169,6 +173,11 @@ export const photos = new Hono<App>()
     const { source, id } = wanted.output;
     const key = sources[source].key(c.env);
     if (key === undefined) throw refuse(404, "photo_missing");
+    if (sources[source].direct) {
+      const file = await sources[source].file(key, id).catch(sourceFailed);
+      if (!file) throw refuse(404, "photo_missing");
+      return c.redirect(file);
+    }
     return daily(new URL(`/api/photos/${source}/${id}`, c.req.url), async () => {
       const file = await sources[source].file(key, id).catch(sourceFailed);
       if (!file) throw refuse(404, "photo_missing");

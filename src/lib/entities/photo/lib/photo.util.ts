@@ -4,6 +4,7 @@ import type { Photo, PhotoKind, PhotoOrientation, PhotoSource } from "../model/t
 export const photosUrl = "/api/photos";
 
 export const photoSources = [
+  "unsplash",
   "pixabay",
   "pexels",
   "openverse",
@@ -17,7 +18,11 @@ export const photoSources = [
   "phylopic",
   "wikimedia",
 ] as const satisfies readonly PhotoSource[];
-export const photoKinds = ["photo", "illustration"] as const satisfies readonly PhotoKind[];
+export const photoKinds = [
+  "photo",
+  "illustration",
+  "texture",
+] as const satisfies readonly PhotoKind[];
 export const photoOrientations = [
   "any",
   "landscape",
@@ -29,6 +34,10 @@ export const photoQueryMax = 100;
 
 /** 제공처의 이름과 첫 페이지. Pixabay와 Pexels는 결과를 보일 때 출처를 밝히라고 한다. */
 export const photoSourceInfo: Record<PhotoSource, { name: string; url: string }> = {
+  unsplash: {
+    name: "Unsplash",
+    url: "https://unsplash.com/?utm_source=munui&utm_medium=referral",
+  },
   pixabay: { name: "Pixabay", url: "https://pixabay.com/" },
   pexels: { name: "Pexels", url: "https://www.pexels.com/" },
   openverse: { name: "Openverse", url: "https://openverse.org/" },
@@ -47,7 +56,7 @@ export const photoKey = (photo: Pick<Photo, "source" | "id">): string =>
   `${photo.source}/${photo.id}`;
 
 /** 제공처의 사진 번호로 읽을 글. 제공처 주소의 한 칸에 그대로 넣으므로 `/`나 `:`가 없어야 한다. */
-export const isPhotoId = (id: string): boolean => /^\w[\w.-]{0,99}$/.test(id);
+export const isPhotoId = (id: string): boolean => /^[\w-][\w.-]{0,99}$/.test(id);
 
 /** 넣는 크기 단계: 16:9 슬라이드(960×540pt)에 대한 비율(%). */
 export const photoScales = [25, 50, 75, 100] as const;

@@ -122,6 +122,11 @@ it("Poly Haven: 미리 받아 둔 목록에서 모든 낱말이 맞는 것을 �
   expect(found.items[0]).toMatchObject({ source: "polyhaven", width: 1920, height: 960 });
   expect(found.next).toBe(2);
   expect((await polyhaven.search("", { ...sky, orientation: "portrait" })).items).toEqual([]);
+  const floor = { ...query, english: "wood floor" };
+  const names = async (kind: Query["kind"]) =>
+    (await polyhaven.search("", { ...floor, kind })).items.map((item) => item.id);
+  expect(await names("texture")).toContain("wood_floor");
+  expect(await names("photo")).not.toContain("wood_floor");
   expect((await polyhaven.search("", { ...sky, english: "fox handshake" })).items).toEqual([]);
   expect(await polyhaven.file("", found.items[0].id)).toContain("height=960");
   expect(await polyhaven.file("", "no_such_asset")).toBeNull();

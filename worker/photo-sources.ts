@@ -10,6 +10,7 @@ import {
   polyhaven,
   wellcome,
 } from "./photo-archives.js";
+import { asksOrigin } from "./photo-words.js";
 import {
   faces,
   json,
@@ -43,20 +44,24 @@ const pixabayLanguages = new Set(
 const pixabayUrl = (key: string, params: Record<string, string>) =>
   withParams("https://pixabay.com/api/", { key, ...params });
 
+/** 한 번에 200장까지 준다. 요청 수는 그대로라 다른 곳보다 많이 받는다. */
+const pixabaySize = 90;
+
 const pixabay: Source = {
   key: (env) => env.PIXABAY_KEY,
   kinds: ["photo", "illustration"],
-  async search(key, { q, kind, orientation, lang, page }) {
-    const language = lang === "nb" ? "no" : lang;
+  async search(key, { q, english, kind, orientation, lang, page }) {
+    const inEnglish = english !== null && asksOrigin(q);
+    const language = inEnglish ? "en" : lang === "nb" ? "no" : lang;
     const answer = await json<PixabayAnswer>(
       pixabayUrl(key, {
-        q,
+        q: inEnglish ? english : q,
         lang: pixabayLanguages.has(language) ? language : "en",
         image_type: kind,
         orientation: { any: "all", landscape: "horizontal", portrait: "vertical" }[orientation],
         safesearch: "true",
         page: String(page),
-        per_page: String(pageSize),
+        per_page: String(pixabaySize),
       }),
     );
     return {
@@ -73,12 +78,79 @@ const pixabay: Source = {
         width: hit.imageWidth,
         height: hit.imageHeight,
       })),
-      next: page * pageSize < answer.totalHits ? page + 1 : null,
+      next: page * pixabaySize < answer.totalHits ? page + 1 : null,
     };
   },
   async file(key, id) {
     const answer = await json<PixabayAnswer>(pixabayUrl(key, { id }));
     return answer.hits[0]?.largeImageURL ?? null;
+  },
+};
+
+// ---- Unsplash: https://unsplash.com/documentation ----
+// 그림 주소를 그대로 쓰고(무늬 서버에 두지 않는다), 넣을 때마다 알리고, 작가와 Unsplash를 링크로 밝히라고 한다.
+
+type UnsplashPhoto = {
+  id: string;
+  width: number;
+  height: number;
+  description: string | null;
+  alt_description: string | null;
+  urls: { regular: string; small: string };
+  links: { html: string; download_location: string };
+  user: { name: string; links: { html: string } };
+};
+
+const unsplashUrl = "https://api.unsplash.com/";
+const unsplashHeaders = (key: string) => ({
+  Authorization: `Client-ID ${key}`,
+  "Accept-Version": "v1",
+});
+const referral = (address: string) =>
+  withParams(address, { utm_source: "munui", utm_medium: "referral" }).href;
+
+const unsplash: Source = {
+  key: (env) => env.UNSPLASH_KEY,
+  kinds: ["photo"],
+  direct: true,
+  async search(key, { q, english, orientation, page }) {
+    const url = withParams(`${unsplashUrl}${q ? "search/photos" : "photos"}`, {
+      page,
+      per_page: pageSize,
+      ...(q && { query: english ?? q, content_filter: "high" }),
+      ...(q && orientation !== "any" && { orientation }),
+    });
+    const answer = await json<UnsplashPhoto[] | { total_pages: number; results: UnsplashPhoto[] }>(
+      url,
+      unsplashHeaders(key),
+    );
+    const photos = Array.isArray(answer) ? answer : answer.results;
+    const more = Array.isArray(answer) ? photos.length === pageSize : page < answer.total_pages;
+    return {
+      items: photos
+        .filter((photo) => faces(photo, orientation))
+        .map((photo) => ({
+          source: "unsplash",
+          id: photo.id,
+          title: photo.alt_description ?? photo.description ?? "",
+          author: photo.user.name,
+          authorUrl: referral(photo.user.links.html),
+          pageUrl: referral(photo.links.html),
+          thumb: photo.urls.small,
+          preview: photo.urls.small,
+          width: photo.width,
+          height: photo.height,
+        })),
+      next: more ? page + 1 : null,
+    };
+  },
+  async file(key, id) {
+    const headers = unsplashHeaders(key);
+    const photo = await jsonOrNull<UnsplashPhoto>(new URL(`${unsplashUrl}photos/${id}`), headers);
+    if (!photo) return null;
+    // 받은 횟수를 세는 곳에 알린다. 알리지 못해도 사진은 준다.
+    await json(new URL(photo.links.download_location), headers).catch(console.error);
+    return photo.urls.regular;
   },
 };
 
@@ -249,6 +321,9 @@ const koreaFiles = "https://tong.visitkorea.or.kr/cms2/website/";
 
 const visitkorea: Source = {
   key: (env) => env.VISITKOREA_KEY,
+  // 꼬리표만 맞는 풍경이 많다("커피"에 전망대). 제목이나 찍은 곳에 찾는 말이 있는 것만 스톡 사진과 섞는다.
+  archive: ({ title }, { korean }) =>
+    !title.replaceAll(" ", "").includes((korean ?? "").replaceAll(" ", "")),
   kinds: ["photo"],
   async search(key, { korean, orientation, page }) {
     // 사진의 크기를 알려 주지 않아 방향을 고르면 뺀다.
@@ -401,6 +476,7 @@ const wikimedia: Source = {
 };
 
 export const sources: Record<PhotoSource, Source> = {
+  unsplash,
   pixabay,
   pexels,
   openverse,

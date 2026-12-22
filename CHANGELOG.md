@@ -18,8 +18,8 @@
 
 ### Added
 
-- 작업창 사진 탭: 스톡 사진과 일러스트를 여러 제공처(Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, 클리블랜드 미술관, Wellcome Collection, PhyloPic, Wikimedia Commons)에서 한 번에 찾아 슬라이드에
-  그림으로 넣거나 복사한다. 갈래와 방향으로 거르고, 넣는 크기는 슬라이드의 25·50·75·100%다. 작가와 출처를 링크로 보인다. 사진
+- 작업창 사진 탭: 스톡 사진과 일러스트를 여러 제공처(Unsplash, Pixabay, Pexels, Openverse, 한국관광공사, iNaturalist, Poly Haven, ambientCG, NASA, 클리블랜드 미술관, Wellcome Collection, PhyloPic, Wikimedia Commons)에서 한 번에 찾아 슬라이드에
+  그림으로 넣거나 복사한다. 갈래(사진·일러스트·텍스처)와 방향으로 거르고, 넣는 크기는 슬라이드의 25·50·75·100%다. 작가와 출처를 링크로 보인다. 사진
   검색어는 무늬 서버를 거쳐 제공처에 가므로 개인정보처리방침에 적는다.
 - 작업창 찾기 탭: 별로 모으는 즐겨찾기(세트 고르기 맨 위의 가상 세트), Shift·Ctrl(⌘) 누르기로 여러 개 골라 한 번에 차례로
   넣기(같은 크기, 고른 수는 숫자로), 넣는 크기 단계(S 24 · M 48 · L 72 · XL 96pt), 최근 쓴 색 견본 8개와 스포이드(브라우저가
