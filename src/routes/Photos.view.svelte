@@ -1,21 +1,19 @@
-<!-- @component 사진 탭: 검색, 갈래와 제공처 고르기, 사진 격자, 고른 사진의 미리보기와 작가·출처, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 열 화면 앞서 다음 쪽을 저절로 받는다. 출처는 제공처의 조건이라 늘 글로 보인다. -->
+<!-- @component 사진 탭: 검색, 갈래·주제·제공처 고르기, 사진 격자, 넣는 크기, 넣기와 복사. 한 번 누르면 고르고, 두 번 누르거나 Enter면 바로 넣는다. 좁은 작업창에서 격자를 넓게 쓰려고 고르는 것은 모두 심볼 한 줄에 두고, 작가와 출처, 제공처는 도움말(PhotoHelp)에 둔다. 열 화면 앞서 다음 쪽을 저절로 받는다. -->
 <script lang="ts">
   import {
     photoKey,
     photoKinds,
     photoQueryMax,
-    photoScale,
     photoScales,
     photoSourceInfo,
     type Photo,
     type PhotoKind,
     type PhotoSource,
   } from "#lib/entities/photo/index.js";
-  import type { ChoiceOption } from "#lib/entities/icon-set/index.js";
-  import { t, tSplit } from "#lib/shared/i18n/index.js";
+  import { t } from "#lib/shared/i18n/index.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
+  import PhotoHelp from "./PhotoHelp.view.svelte";
   import { aheadScreens, ScrollAhead } from "./scroll-ahead.svelte.js";
-  import StepSlider from "./StepSlider.view.svelte";
 
   type Props = {
     query: string;
@@ -24,8 +22,6 @@
     source: PhotoSource | null;
     /** 고를 수 있는 제공처. */
     offered: PhotoSource[];
-    /** 지금 결과를 준 제공처. */
-    sources: PhotoSource[];
     /** 첫 답이 오기 전에는 null. */
     items: Photo[] | null;
     /** 첫 쪽부터 다시 받는 중. 뒤에 붙일 쪽을 받는 동안은 아니다. */
@@ -59,7 +55,6 @@
     kind,
     source,
     offered,
-    sources,
     items,
     busy,
     failure,
@@ -145,29 +140,20 @@
     cells[next].focus();
   }
 
-  const scaleOption: ChoiceOption = $derived({
-    kind: "choice",
-    key: "photoScale",
-    label: t("photo.scale"),
-    default: photoScale,
-    choices: photoScales.map((value) => ({ value, label: `${value}%` })),
-  });
-
   /** 그림은 바탕이 투명하고 검은 것이 많아, 어두운 테마에서도 흰 바탕에 자르지 않고 보인다. */
   const drawn = $derived(kind === "illustration");
 
+  /** 누르면 바로 찾는 업무 주제. 좁으면 뒤의 둘을 감춘다. */
   const photoTopics = [
-    "topic.meeting",
-    "topic.teamwork",
-    "topic.growth",
-    "topic.office",
-    "topic.city",
-    "topic.technology",
-    "topic.nature",
-    "topic.health",
-  ] as const;
+    "meeting",
+    "teamwork",
+    "growth",
+    "city",
+    "technology",
+    "nature",
+  ] as const satisfies readonly GlyphName[];
+  let help = $state<ReturnType<typeof PhotoHelp>>();
 
-  const credit = $derived(tSplit("photo.credit", "source"));
   const focus = "-outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent";
   const cell = ["flex items-center justify-center hover:bg-accent-hover", focus];
 </script>
@@ -199,28 +185,40 @@
   class={["@container/pane flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}
 >
   <header class={["border-b border-line-structure"]}>
-    <label class={["flex h-11"]}>
-      <span class={["sr-only"]}>{t("photo.search")}</span>
-      <input
-        bind:this={searchInput}
-        type="search"
-        dir="auto"
-        maxlength={photoQueryMax}
-        aria-keyshortcuts="/"
-        class={[
-          "w-full border-0 bg-transparent px-3 text-base text-ellipsis placeholder:text-surface-600-400",
-          focus,
-        ]}
-        placeholder={t("photo.search")}
-        value={query}
-        oninput={(event) => typed(event.currentTarget.value)}
-        onkeydown={(event) => {
-          if (event.key === "Enter") typed(event.currentTarget.value, 0);
-        }}
-      />
-    </label>
+    <div class={["flex h-11 items-stretch ps-(--tabs-w,0px)"]}>
+      <label class={["flex min-w-0 flex-1"]}>
+        <span class={["sr-only"]}>{t("photo.search")}</span>
+        <input
+          bind:this={searchInput}
+          type="search"
+          dir="auto"
+          maxlength={photoQueryMax}
+          aria-keyshortcuts="/"
+          class={[
+            "w-full border-0 bg-transparent px-3 text-base text-ellipsis placeholder:text-surface-600-400",
+            focus,
+          ]}
+          placeholder={t("photo.search")}
+          value={query}
+          oninput={(event) => typed(event.currentTarget.value)}
+          onkeydown={(event) => {
+            if (event.key === "Enter") typed(event.currentTarget.value, 0);
+          }}
+        />
+      </label>
+      <button
+        type="button"
+        aria-label={t("help.button")}
+        title={t("help.button")}
+        aria-haspopup="dialog"
+        class={["w-11 shrink-0 border-s border-line-division @max-[19.5rem]/pane:w-9", cell]}
+        onclick={() => help?.open()}
+      >
+        <Glyph name="help" />
+      </button>
+    </div>
     <div class={["flex h-9 items-stretch border-t border-line-division"]}>
-      <div role="radiogroup" aria-label={t("photo.kind")} class={["flex flex-3"]}>
+      <div role="radiogroup" aria-label={t("photo.kind")} class={["flex w-27 shrink-0"]}>
         {#each photoKinds as value (value)}
           {@render choice(
             "photo-kind",
@@ -231,27 +229,63 @@
           )}
         {/each}
       </div>
-      <select
-        aria-label={t("photo.source")}
-        title={t("photo.source")}
-        class={[
-          "min-w-0 flex-4 items-center pick cursor-pointer border-s border-line-division bg-surface-50-950 text-xs text-ellipsis",
-          focus,
-        ]}
-        value={source ?? ""}
-        onchange={(event) =>
-          onSource(offered.find((id) => id === event.currentTarget.value) ?? null)}
+      <div
+        role="group"
+        aria-label={t("photo.topics")}
+        class={["flex min-w-0 flex-1 border-s border-line-division"]}
       >
-        <option value="">{t("photo.source.all")}</option>
-        {#each offered as id (id)}
-          <option value={id}>{photoSourceInfo[id].name}</option>
-        {/each}
-      </select>
+        {#if kind !== "texture"}
+          {#each photoTopics as topic, index (topic)}
+            {const word = $derived(t(`topic.${topic}`))}
+            <button
+              type="button"
+              aria-label={word}
+              title={word}
+              aria-pressed={query === word}
+              class={[
+                "min-w-0 flex-1",
+                cell,
+                index > 3 && "@max-[19.5rem]/pane:hidden",
+                query === word ? "bg-surface-200-800 text-surface-950-50" : "text-surface-700-300",
+              ]}
+              onclick={() => onQuery(query === word ? "" : word)}
+            >
+              <Glyph name={topic} />
+            </button>
+          {/each}
+        {/if}
+      </div>
+      <!-- 심볼 위에 투명한 고르기 칸을 얹는다. 누르면 제공처 목록이 펼쳐진다. -->
+      <div
+        class={[
+          "relative flex w-11 shrink-0 items-center justify-center border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-9",
+          source
+            ? "bg-surface-200-800 text-surface-950-50"
+            : "text-surface-700-300 hover:bg-accent-hover",
+        ]}
+      >
+        <Glyph name="layers" />
+        <select
+          aria-label={t("photo.source")}
+          title={source ? photoSourceInfo[source].name : t("photo.source.all")}
+          class={[
+            "absolute inset-0 pick size-full min-w-0 cursor-pointer overflow-hidden px-0 opacity-0",
+          ]}
+          value={source ?? ""}
+          onchange={(event) =>
+            onSource(offered.find((id) => id === event.currentTarget.value) ?? null)}
+        >
+          <option value="">{t("photo.source.all")}</option>
+          {#each offered as id (id)}
+            <option value={id}>{photoSourceInfo[id].name}</option>
+          {/each}
+        </select>
+      </div>
     </div>
   </header>
 
   <div class={["flex min-h-0 flex-1 flex-col @3xl/pane:flex-row"]}>
-    <main aria-busy={busy} class={["min-h-0 flex-1 overflow-y-auto"]}>
+    <main aria-busy={busy} class={["min-h-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
       {#if failure}
         <div role="alert" class={["flex flex-col items-center gap-3 px-3 py-10 text-center"]}>
           <p class={["text-sm"]}>{failure}</p>
@@ -277,24 +311,6 @@
           <Glyph name="search" />{t("photo.empty")}
         </p>
       {:else}
-        {#if query === "" && kind !== "texture"}
-          <!-- 무엇을 찾을지 떠오르지 않을 때 누르는 업무 주제. 찾기 시작하면 사라진다. -->
-          <div
-            role="group"
-            aria-label={t("photo.topics")}
-            class={["grid grid-cols-4 gap-px border-b border-line-division bg-line-hair"]}
-          >
-            {#each photoTopics as topic (topic)}
-              <button
-                type="button"
-                class={["h-9 truncate bg-surface-50-950 px-1 text-xs hover:bg-accent-hover", focus]}
-                onclick={() => onQuery(t(topic))}
-              >
-                {t(topic)}
-              </button>
-            {/each}
-          </div>
-        {/if}
         <ul
           bind:this={list}
           {@attach ahead.watch}
@@ -341,6 +357,17 @@
                   ></span>
                 {/if}
               </button>
+              {#if on}
+                <!-- 누르기를 가로채지 않게 글만 얹는다. 작가와 출처로 가는 링크는 도움말에 있다. -->
+                <span
+                  aria-hidden="true"
+                  class={[
+                    "pointer-events-none absolute inset-x-[3px] bottom-[3px] truncate bg-surface-950/75 px-1.5 py-0.5 text-xs text-surface-50",
+                  ]}
+                >
+                  {photo.author}
+                </span>
+              {/if}
             </li>
           {/each}
         </ul>
@@ -353,65 +380,13 @@
         "@container border-t border-line-structure @3xl/pane:w-80 @3xl/pane:shrink-0 @3xl/pane:border-s @3xl/pane:border-t-0",
       ]}
     >
-      {#if selected}
-        <div class={["flex items-stretch border-b border-line-division"]}>
-          <!-- 고른 사진이 바뀌면 그림을 새로 만든다. 그대로 두면 새 그림이 올 때까지 앞 사진이 남는다. -->
-          {#key selected.preview}
-            <img
-              src={selected.preview}
-              alt={t("insert.preview", { name: selected.title || selected.author })}
-              class={[
-                "h-24 w-1/2 shrink-0 object-contain",
-                drawn ? "bg-white" : "bg-surface-100-900",
-              ]}
-            />
-          {/key}
-          <div class={["flex min-w-0 flex-1 flex-col justify-center gap-1 px-3 text-xs"]}>
-            <a
-              href={selected.authorUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              title={selected.author}
-              class={["truncate text-sm font-semibold hover:underline"]}
-            >
-              {selected.author}
-            </a>
-            <a
-              href={selected.pageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class={["truncate text-surface-700-300 underline"]}
-            >
-              {photoSourceInfo[selected.source].name}
-            </a>
-            {#if selected.width}
-              <span class={["text-surface-700-300 tabular-nums"]}>
-                {selected.width}×{selected.height}
-              </span>
-            {/if}
-          </div>
-        </div>
-        {#if selected.credit}
-          <p class={["border-b border-line-division px-3 py-1.5 text-xs text-surface-700-300"]}>
-            {t("photo.creditAdded", { credit: selected.credit })}
-          </p>
-        {/if}
-        <div class={["grid min-h-10 border-b border-line-division"]}>
-          <StepSlider
-            option={scaleOption}
-            glyph="size"
-            value={scale}
-            onChange={(value) => onScale(Number(value))}
-          />
-        </div>
-      {/if}
       <div class={["flex h-11 items-stretch"]}>
         <button
           type="button"
           aria-label={t("insert.button")}
           title={canInsert ? t("insert.button") : t("insert.outside")}
           class={[
-            "flex flex-2 items-center justify-center bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
+            "flex min-w-0 flex-1 items-center justify-center bg-accent text-on-tone outline-offset-[-4px] hover:bg-accent-mid focus-visible:outline-2 focus-visible:outline-on-tone disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
           ]}
           disabled={!selected || !canInsert || working}
           onclick={onInsert}
@@ -421,12 +396,46 @@
             {t("insert.label")}
           </span>
         </button>
+        <!-- 슬라이드에서 사진이 차지하는 크기를 그림으로 고른다. -->
+        <div
+          role="radiogroup"
+          aria-label={t("photo.scale")}
+          class={["flex shrink-0 border-e border-line-division"]}
+        >
+          {#each photoScales as step (step)}
+            <label
+              title={`${t("photo.scale")} ${step}%`}
+              class={[
+                "relative flex w-9 items-center justify-center -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent @max-[19.5rem]/pane:w-7",
+                scale === step
+                  ? "bg-surface-200-800 text-surface-950-50"
+                  : "text-surface-600-400 hover:bg-accent-hover",
+              ]}
+            >
+              <input
+                type="radio"
+                name="photo-scale"
+                aria-label={`${step}%`}
+                class={["absolute inset-0 size-full cursor-pointer opacity-0"]}
+                checked={scale === step}
+                onchange={() => onScale(step)}
+              />
+              <span
+                aria-hidden="true"
+                class={["flex h-3.5 w-5.5 items-center justify-center border border-current"]}
+              >
+                <span class={["bg-current"]} style:width={`${step}%`} style:height={`${step}%`}
+                ></span>
+              </span>
+            </label>
+          {/each}
+        </div>
         <button
           type="button"
           aria-label={t("photo.copy")}
           title={t("photo.copy")}
           class={[
-            "flex-1 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
+            "w-11 shrink-0 disabled:bg-surface-100-900 disabled:opacity-100 disabled:text-surface-500",
             cell,
           ]}
           disabled={!selected || working}
@@ -446,27 +455,8 @@
           {error}
         </p>
       {/if}
-      {#if sources.length > 0}
-        <!-- 제공처가 많아도 격자를 가리지 않게 한 줄로 두고, 넘치면 옆으로 민다. -->
-        <p
-          class={[
-            "overflow-x-auto border-t border-line-division px-3 py-1.5 text-xs whitespace-nowrap text-surface-700-300 [scrollbar-width:none]",
-          ]}
-        >
-          {credit[0]}{#each sources as from, index (from)}{index > 0 ? ", " : ""}<a
-              href={photoSourceInfo[from].url}
-              target="_blank"
-              rel="noopener noreferrer"
-              class={["underline"]}
-            >
-              {photoSourceInfo[from].name}
-            </a>{/each}{credit[1]}
-          <!-- Openverse의 이용 조건이 밝히라는 말이다. -->
-          {#if sources.includes("openverse")}<span>
-              · {t("photo.openverse")}
-            </span>{/if}
-        </p>
-      {/if}
     </section>
   </div>
 </div>
+
+<PhotoHelp bind:this={help} {selected} {offered} />

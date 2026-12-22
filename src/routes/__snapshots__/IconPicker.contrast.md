@@ -2,7 +2,6 @@
 | --- | --- | --- | --- | --- |
 | span "Material Symbols" | #0d1116 | #fbfaf7 | 18.14 | 통과 |
 | span "search" | #0d1116 | #fbfaf7 | 18.14 | 통과 |
-| span "#1f1f1f" | #3e4349 | #fbfaf7 | 9.56 | 통과 |
 | span "400 Regular" | #0d1116 | #fbfaf7 | 18.14 | 통과 |
 | span "넣기" | #fbfaf7 | #2256bb | 6.46 | 통과 |
 | dd "검색 칸으로" | #0d1116 | #fbfaf7 | 18.14 | 통과 |

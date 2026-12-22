@@ -65,7 +65,6 @@
   kind={finder.kind}
   source={finder.source}
   offered={finder.offered}
-  sources={finder.sources}
   items={finder.items}
   busy={finder.renewing}
   failure={finder.error}

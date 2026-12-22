@@ -73,13 +73,13 @@
   }: Props = $props();
 
   const size = $derived(look.size ?? insertSize);
-  /** 미리보기 그림 크기(px): 아이콘 56px에 배경 둘레를 더한다. 넣는 크기와 상관없이 같은 크기로 보인다. */
+  /** 미리보기 그림 크기(px): 아이콘 40px에 배경 둘레를 더한다. 넣는 크기와 상관없이 같은 크기로 보인다. */
   const previewSize = $derived(
     preview
       ? Math.round(
-          (56 * svgSize(decodeURIComponent(preview.slice(preview.indexOf(",") + 1)))) / size,
+          (40 * svgSize(decodeURIComponent(preview.slice(preview.indexOf(",") + 1)))) / size,
         )
-      : 56,
+      : 40,
   );
 
   /** 브라우저가 화면에서 색을 따게 해 주면(EyeDropper) 스포이드를 둔다. */
@@ -122,25 +122,28 @@
   ]}
 >
   <div class={["grid auto-rows-[minmax(2.25rem,auto)] grid-cols-4 gap-px bg-line-division"]}>
+    <!-- 미리보기, 이름, 별, 색, 스포이드가 한 줄이다. -->
     <div
-      class={[
-        "col-span-2 row-span-2 flex min-h-20 items-center justify-center bg-surface-50 keyline",
-      ]}
+      class={["col-span-4 flex h-16 items-stretch divide-x divide-line-division bg-surface-50-950"]}
     >
-      {#if preview}
-        <!-- 아이콘은 늘 56px. 배경이 있으면 그림이 둘레만큼 커서 칸 높이를 미리 그만큼 잡아 둔다. -->
-        <img
-          src={preview}
-          alt={t("insert.preview", { name: name ?? "" })}
-          width={previewSize}
-          height={previewSize}
-          style:width={`${previewSize}px`}
-          style:height={`${previewSize}px`}
-        />
-      {/if}
-    </div>
-    <p class={["col-span-2 flex items-stretch bg-surface-50-950"]}>
-      <span class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-sm font-semibold"]}>
+      <div
+        class={[
+          "flex w-20 shrink-0 items-center justify-center overflow-hidden bg-surface-50 keyline",
+        ]}
+      >
+        {#if preview}
+          <!-- 아이콘은 늘 40px. 배경이 있으면 그림이 둘레만큼 커져도 줄 안에 든다. -->
+          <img
+            src={preview}
+            alt={t("insert.preview", { name: name ?? "" })}
+            width={previewSize}
+            height={previewSize}
+            style:width={`${previewSize}px`}
+            style:height={`${previewSize}px`}
+          />
+        {/if}
+      </div>
+      <p class={["flex min-w-0 flex-1 items-center gap-1.5 ps-3 text-sm font-semibold"]}>
         {#if many}
           <span
             class={[
@@ -158,7 +161,7 @@
             </span>
           {/if}
         </span>
-      </span>
+      </p>
       {#if starred !== undefined && name}
         <button
           type="button"
@@ -171,18 +174,22 @@
           <Glyph name={starred ? "starred" : "star"} />
         </button>
       {/if}
-    </p>
-    {#if fixedColor}
-      <p
-        class={["col-span-2 flex items-center bg-surface-50-950 px-3 text-xs text-surface-700-300"]}
-      >
-        {t("insert.fixedColor")}
-      </p>
-    {:else}
-      <div class={["col-span-2 flex items-stretch bg-surface-50-950"]}>
+
+      {#if fixedColor}
+        <span
+          role="img"
+          aria-label={t("insert.fixedColor")}
+          title={t("insert.fixedColor")}
+          class={["flex w-10 shrink-0 items-center justify-center text-surface-700-300"]}
+        >
+          <Glyph name="look-color" />
+        </span>
+      {:else}
         <label
-          title={t("insert.color")}
-          class={["flex flex-1 cursor-pointer items-center gap-2 ps-3 pe-2"]}
+          title={`${t("insert.color")} ${look.color.toUpperCase()}`}
+          class={[
+            "flex w-10 shrink-0 cursor-pointer items-center justify-center hover:bg-accent-hover",
+          ]}
         >
           <input
             type="color"
@@ -191,14 +198,6 @@
             value={look.color}
             oninput={(event) => onLook({ color: event.currentTarget.value })}
           />
-          <span
-            aria-hidden="true"
-            class={[
-              "hidden text-xs text-surface-700-300 uppercase tabular-nums @min-[17.5rem]:inline",
-            ]}
-          >
-            {look.color}
-          </span>
         </label>
         {#if canPick}
           <button
@@ -211,37 +210,8 @@
             <Glyph name="eyedropper" />
           </button>
         {/if}
-      </div>
-    {/if}
-
-    {#if !fixedColor && recentColors.length > 0}
-      <div
-        role="group"
-        aria-label={t("insert.recentColors")}
-        title={t("insert.recentColors")}
-        class={["col-span-4 grid grid-cols-8 bg-surface-50-950"]}
-      >
-        {#each recentColors as color (color)}
-          <button
-            type="button"
-            aria-label={color.toUpperCase()}
-            title={color.toUpperCase()}
-            aria-pressed={color === look.color.toLowerCase()}
-            class={[
-              "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
-              color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
-            ]}
-            onclick={() => onLook({ color })}
-          >
-            <span
-              aria-hidden="true"
-              class={["size-3.5 border border-line-structure"]}
-              style:background-color={color}
-            ></span>
-          </button>
-        {/each}
-      </div>
-    {/if}
+      {/if}
+    </div>
 
     {#each options as option (option.key)}
       <div class={["col-span-4 grid"]}>
@@ -256,6 +226,34 @@
 
     {#if foldable && more}
       <div id={moreId} class={["col-span-4 grid gap-px"]}>
+        {#if !fixedColor && recentColors.length > 0}
+          <div
+            role="group"
+            aria-label={t("insert.recentColors")}
+            title={t("insert.recentColors")}
+            class={["grid h-9 grid-cols-8 bg-surface-50-950"]}
+          >
+            {#each recentColors as color (color)}
+              <button
+                type="button"
+                aria-label={color.toUpperCase()}
+                title={color.toUpperCase()}
+                aria-pressed={color === look.color.toLowerCase()}
+                class={[
+                  "flex items-center justify-center bg-surface-50-950 -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+                  color === look.color.toLowerCase() && "shadow-[inset_0_-2px_0] shadow-accent",
+                ]}
+                onclick={() => onLook({ color })}
+              >
+                <span
+                  aria-hidden="true"
+                  class={["size-3.5 border border-line-structure"]}
+                  style:background-color={color}
+                ></span>
+              </button>
+            {/each}
+          </div>
+        {/if}
         {#if sized}
           <div
             role="radiogroup"

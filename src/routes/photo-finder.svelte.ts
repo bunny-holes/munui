@@ -29,8 +29,6 @@ export class PhotoFinder {
   source = $state<PhotoSource | null>(null);
   /** 지금 갈래에서 고를 수 있는 제공처. */
   offered = $state<PhotoSource[]>([]);
-  /** 지금 결과를 준 제공처. */
-  sources = $state<PhotoSource[]>([]);
   /** 첫 답이 오기 전에는 null. */
   items = $state.raw<Photo[] | null>(null);
   next = $state<number | null>(null);
@@ -106,7 +104,6 @@ export class PhotoFinder {
       this.items = [...before, ...found.items.filter((photo) => !seen.has(photoKey(photo)))];
       this.next = found.next;
       this.offered = found.offered;
-      this.sources = page > 1 ? [...new Set([...this.sources, ...found.sources])] : found.sources;
       if (!this.picked) this.selected = null;
     } catch (error) {
       if (turn !== this.#turn) return;

@@ -521,7 +521,7 @@
   class={["@container/pane flex h-full flex-col bg-surface-50-950 text-surface-950-50"]}
 >
   <header class={["border-b border-line-structure"]}>
-    <div class={["flex h-11 items-stretch"]}>
+    <div class={["flex h-11 items-stretch ps-(--tabs-w,0px)"]}>
       <label class={["group relative flex min-w-0 flex-1"]}>
         <span class={["sr-only"]}>{t("search.label")}</span>
         <input
@@ -530,9 +530,9 @@
           dir="auto"
           aria-keyshortcuts="/"
           class={[
-            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[17.5rem]/pane:pe-2 @max-[17.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-accent",
+            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[19.5rem]/pane:pe-2 @max-[19.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-accent",
           ]}
-          placeholder={t("search.placeholder")}
+          placeholder={t("search.label")}
           value={query}
           oninput={(event) => typed(event.currentTarget.value)}
           onkeydown={(event) => {
@@ -544,7 +544,7 @@
         <kbd
           aria-hidden="true"
           class={[
-            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[17.5rem]/pane:hidden",
+            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[19.5rem]/pane:hidden",
           ]}
         >
           /
@@ -556,7 +556,7 @@
         title={t("history.tooltip")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 @max-[17.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "flex w-11 shrink-0 @max-[19.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={openHistory}
       >
@@ -568,7 +568,7 @@
         title={t("help.button")}
         aria-haspopup="dialog"
         class={[
-          "flex w-11 shrink-0 @max-[17.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
+          "flex w-11 shrink-0 @max-[19.5rem]/pane:w-9 items-center justify-center border-s border-line-division -outline-offset-2 hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-accent",
         ]}
         onclick={() => help?.showModal()}
       >
@@ -603,7 +603,7 @@
           <label
             title={t("columns.choice", { count: choice })}
             class={[
-              "relative flex w-8 items-center justify-center @max-[17.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+              "relative flex w-8 items-center justify-center @max-[19.5rem]/pane:w-7 border-s border-line-division -outline-offset-2 has-focus-visible:outline-2 has-focus-visible:outline-accent",
               choice === columns
                 ? "bg-surface-200-800 text-surface-950-50"
                 : "text-surface-600-400 hover:bg-accent-hover",

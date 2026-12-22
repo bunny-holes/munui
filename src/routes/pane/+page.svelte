@@ -19,7 +19,11 @@
   <meta name="robots" content="noindex" />
 </svelte:head>
 
-<div data-pane class={["flex h-dvh flex-col bg-surface-50-950"]}>
+<!-- 탭은 두 화면의 검색 줄 앞자리에 겹쳐 선다. 화면마다 --tabs-w만큼 비운다. -->
+<div
+  data-pane
+  class={["relative flex h-dvh flex-col overflow-clip bg-surface-50-950 [--tabs-w:4.75rem]"]}
+>
   <PaneTabs
     {tabs}
     {tab}

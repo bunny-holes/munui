@@ -48,13 +48,13 @@ afterEach(async () => {
 describe("화면 언어", () => {
   it("처음에는 한국어 원본이다", async () => {
     await picker();
-    await expect.element(page.getByPlaceholder("아이콘 검색 (한글·영어)")).toBeVisible();
+    await expect.element(page.getByPlaceholder("아이콘 검색")).toBeVisible();
   });
 
   it("일본어로 바꾸면 작업창 글과 세트 설정 이름이 일본어가 되고 문서의 lang도 바뀐다", async () => {
     await setLocale("ja-JP");
     await picker();
-    await expect.element(page.getByPlaceholder("アイコンを検索（日本語・英語）")).toBeVisible();
+    await expect.element(page.getByPlaceholder("アイコンを検索")).toBeVisible();
     await expect.element(page.getByRole("button", { name: "ヘルプ" })).toBeInTheDocument();
     await expect
       .element(page.getByRole("button", { name: "スライドに挿入" }))

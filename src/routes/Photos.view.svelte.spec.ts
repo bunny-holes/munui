@@ -26,7 +26,6 @@ const props = (change: Partial<ComponentProps<typeof Photos>> = {}) =>
     kind: "photo",
     source: null,
     offered: ["unsplash", "pixabay"],
-    sources: ["pixabay"],
     items: [photo(1), photo(2), photo(3), photo(4), photo(5)],
     busy: false,
     failure: null,
@@ -72,12 +71,15 @@ describe("Photos", () => {
     expect(p.onPick).toHaveBeenLastCalledWith(expect.objectContaining({ id: "3" }));
   });
 
-  it("고른 사진의 작가와 출처를 링크로 보인다", async () => {
+  it("고른 사진에는 작가만 얹고, 작가와 출처 링크는 도움말에 둔다", async () => {
     await render(Photos, props({ selected: photo(2) }));
+    await expect.element(page.getByText("작가 2").first()).toBeVisible();
+    expect(page.getByRole("link").elements()).toHaveLength(0);
+    await page.getByRole("button", { name: "도움말" }).click();
     await expect
       .element(page.getByRole("link", { name: "작가 2" }))
       .toHaveAttribute("href", "https://pixabay.com/users/a-2/");
-    await expect.element(page.getByText("사진 제공: Pixabay")).toBeVisible();
+    await page.getByRole("button", { name: "닫기" }).click();
     await expect.element(page.getByRole("button", { name: "슬라이드에 넣기" })).toBeEnabled();
   });
 
@@ -89,12 +91,30 @@ describe("Photos", () => {
     await expect.element(page.getByRole("button", { name: "그림 복사" })).toBeEnabled();
   });
 
-  it("결과를 준 제공처를 모두 링크로 밝힌다", async () => {
-    await render(Photos, props({ sources: ["pixabay", "pexels"] }));
-    await expect.element(page.getByText("사진 제공: Pixabay, Pexels")).toBeVisible();
+  it("제공처는 모두 도움말에 링크로 밝힌다", async () => {
+    await render(Photos, props({ offered: ["pixabay", "pexels"] }));
+    await page.getByRole("button", { name: "도움말" }).click();
     await expect
       .element(page.getByRole("link", { name: "Pexels" }))
       .toHaveAttribute("href", "https://www.pexels.com/");
+  });
+
+  it("주제 심볼을 누르면 그 말로 찾고, 다시 누르면 처음으로 돌아간다", async () => {
+    const p = props();
+    const view = await render(Photos, p);
+    await page.getByRole("button", { name: "회의" }).click();
+    expect(p.onQuery).toHaveBeenLastCalledWith("회의");
+    await view.rerender({ ...p, query: "회의" });
+    await page.getByRole("button", { name: "회의" }).click();
+    expect(p.onQuery).toHaveBeenLastCalledWith("");
+  });
+
+  it("넣는 크기를 심볼로 고른다", async () => {
+    const p = props();
+    await render(Photos, p);
+    await expect.element(page.getByRole("radio", { name: "50%" })).toBeChecked();
+    await page.getByRole("radio", { name: "100%" }).click();
+    expect(p.onScale).toHaveBeenCalledWith(100);
   });
 
   it("제공처 하나만 고르거나 전체로 되돌린다", async () => {

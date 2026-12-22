@@ -42,6 +42,34 @@
         delete window.__munuiHistory;
       }
     </script>
+    <!--
+      새 판을 배포한 뒤 잠깐은 옛 페이지가 이미 없어진 파일을 찾아 화면이 열리지 않는다. 앱 파일을 받지 못하면 3초 뒤에 다시
+      연다. 정말 끊긴 것이면 끝없이 돌지 않게 다섯 번까지만 한다. 1분 넘게 잘 열려 있으면 다시 센다.
+    -->
+    <script>
+      (() => {
+        const key = "munui.reopen";
+        let waiting = false;
+        const reopen = () => {
+          if (waiting) return;
+          const tried = Number(sessionStorage.getItem(key)) || 0;
+          if (tried >= 5) return;
+          waiting = true;
+          sessionStorage.setItem(key, String(tried + 1));
+          setTimeout(() => location.reload(), 3000);
+        };
+        addEventListener("vite:preloadError", reopen);
+        addEventListener(
+          "error",
+          (event) => {
+            const from = event.target?.href || event.target?.src || "";
+            if (from.includes("/_app/immutable/")) reopen();
+          },
+          true,
+        );
+        setTimeout(() => waiting || sessionStorage.removeItem(key), 60000);
+      })();
+    </script>
     %sveltekit.head%
   </head>
   <body data-sveltekit-preload-data="hover">

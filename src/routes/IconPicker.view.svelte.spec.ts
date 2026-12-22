@@ -278,9 +278,11 @@ describe("IconPicker.view", () => {
     await expect.element(page.getByText("별을 누른 아이콘이 여기에 모입니다.")).toBeVisible();
   });
 
-  it("최근 쓴 색 견본을 누르면 그 색이 되고, 넣는 크기는 접힌 설정에서 고른다", async () => {
+  it("최근 쓴 색 견본과 넣는 크기는 접힌 설정에서 고른다", async () => {
     const p = props({ selected: "home", preview: square, recentColors: ["#ff0000", "#1f1f1f"] });
     await render(IconPicker, p);
+    expect(page.getByRole("radiogroup", { name: "넣는 크기" }).elements()).toHaveLength(0);
+    await openSettings();
     const swatches = page.getByRole("group", { name: "최근 쓴 색" });
     await expect
       .element(swatches.getByRole("button", { name: "#1F1F1F" }))
@@ -292,8 +294,6 @@ describe("IconPicker.view", () => {
       "EyeDropper" in window ? 1 : 0,
     );
 
-    expect(page.getByRole("radiogroup", { name: "넣는 크기" }).elements()).toHaveLength(0);
-    await openSettings();
     const size = page.getByRole("radiogroup", { name: "넣는 크기" });
     const now = size.getByRole("radio", { name: "M · 48pt" });
     await expect.element(now).toBeChecked();
@@ -320,7 +320,7 @@ describe("IconPicker.view", () => {
   it("제 색을 쓰는 세트는 색 설정 대신 그렇다고 적고, 고른 칸은 색을 뒤집지 않는다", async () => {
     const logos: IconSetDefinition = { ...set, id: "logos", kind: "logo", fixedColor: true };
     await render(IconPicker, props({ sets: [set, logos], set: logos, selected: "home" }));
-    await expect.element(page.getByText("원래 색을 그대로 씁니다")).toBeVisible();
+    await expect.element(page.getByRole("img", { name: "원래 색을 그대로 씁니다" })).toBeVisible();
     expect(document.querySelector('input[type="color"]:not([title="배경색"])')).toBeNull();
     const chosen = page.getByRole("button", { name: "home", pressed: true });
     expect(chosen.element().querySelector("img")?.className).not.toContain("invert");
