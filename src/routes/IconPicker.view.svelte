@@ -838,11 +838,11 @@
   <dl
     aria-label={t("keys.title")}
     class={[
-      "grid grid-cols-[auto_1fr] gap-px border-b border-line-division bg-line-division text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
+      "grid grid-cols-[minmax(0,auto)_minmax(5rem,1fr)] gap-px border-b border-line-division bg-line-division text-xs *:flex *:min-h-9 *:items-center *:bg-surface-50-950 *:px-3 *:py-1.5",
     ]}
   >
     {#each shortcuts as shortcut (shortcut.label + shortcut.keys.join())}
-      <dt class={["gap-2"]}>
+      <dt class={["flex-wrap gap-2"]}>
         <Glyph name={shortcut.glyph} />
         {#each shortcut.keys as key (key)}
           <kbd
