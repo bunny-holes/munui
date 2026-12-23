@@ -10,14 +10,17 @@
     iconifySpecs,
     fetchSamples,
     fetchSvg,
+    flagSet,
     growthOf,
     iconSets,
+    lookOn,
     pngOfSvg,
     svgBox,
     svgDataUrl,
     withBackground,
     type BackgroundShape,
   } from "#lib/entities/icon-set/index.js";
+  import { flagName, flagsNamed } from "#lib/entities/flag/index.js";
   import { locale, t } from "#lib/shared/i18n/index.js";
   import { readerFor, readingOf, type Reader } from "#lib/shared/meaning/index.js";
   import IconPicker from "./IconPicker.view.svelte";
@@ -61,6 +64,12 @@
     const saved = picked && favorites.find(picked.setId, picked.name);
     if (saved) picker.values = { ...defaultValues(picker.set), ...saved.values };
   }
+  /** 나라 이름을 치면 어느 세트를 보고 있든 격자 맨 앞에 끼우는 국기. */
+  const guests = $derived(
+    picker.scope === "all" || (picker.scope === "set" && picker.setId !== flagSet.id)
+      ? flagsNamed(picker.query, locale.wanted).map((code) => crossKey(flagSet.id, code))
+      : [],
+  );
 
   /** 세트 고르기의 견본. 처음 열 때 받는다. 받지 못하면 견본 자리만 비고 세트는 고를 수 있다. */
   let samples = $state<Awaited<ReturnType<typeof fetchSamples>>>();
@@ -208,11 +217,12 @@
   /** 지금 고른 아이콘과 모양. 넣은 도형에 꼬리표로 단다. */
   function tagNow(): IconTag | null {
     const { picked, values, look } = picker;
-    return picked && { ...picked, values: { ...values }, look: { ...look } };
+    return picked && { ...picked, values: { ...values }, look: { ...lookOn(picker.set, look) } };
   }
 
   /** 화면 낭독기가 읽을 이름: 사용자 언어의 이름, 없으면 아이콘 이름을 띄어 쓴 것. */
   async function altOf({ setId, name }: { setId: string; name: string }): Promise<string> {
+    if (setId === flagSet.id) return t("flag.alt", { name: flagName(name, locale.wanted) });
     const known =
       searchIndex?.[setId]?.find(([other]) => other === name)?.[1][0] ??
       (picker.scope === "set"
@@ -257,6 +267,8 @@
     await slideLink.select(made);
   }
 
+  const setOf = (id: string) => iconSets.find((set) => set.id === id) ?? iconSets[0];
+
   /** 슬라이드에서 고른 무늬 아이콘들에 지금 색과 배경을 입힌다. 같은 세트면 굵기와 스타일도 맞춘다. */
   async function restyle(): Promise<void> {
     const targets = placed;
@@ -271,7 +283,7 @@
       const icon: IconTag = {
         ...shape.icon,
         values: shape.icon.setId === set.id ? { ...values } : shape.icon.values,
-        look: { ...look },
+        look: { ...lookOn(setOf(shape.icon.setId), look) },
       };
       const svg = await picker.drawn(icon, look);
       if (!svg) office.error = t("error.drawing");
@@ -301,7 +313,7 @@
    */
   async function insertMany(): Promise<void> {
     const made = await picker.composedAll((setId, name) => favorites.find(setId, name)?.values);
-    const look = { ...picker.look };
+    const look = picker.look;
     // 한자리에 겹치지 않게 슬라이드 가운데에 줄지어 놓는다.
     const boxes = arrange(
       made.map((icon) => svgBox(icon.svg ?? "")),
@@ -313,7 +325,8 @@
         missing += 1;
         continue;
       }
-      await office.insert(svg, { alt: await altOf(icon), icon: { ...icon, look }, box: boxes[at] });
+      const tag = { ...icon, look: { ...lookOn(setOf(icon.setId), look) } };
+      await office.insert(svg, { alt: await altOf(icon), icon: tag, box: boxes[at] });
       if (office.error) return;
       recent.add({ setId: icon.setId, name: icon.name, values: icon.values });
     }
@@ -352,6 +365,10 @@
   const shared = $derived({
     sets: iconSets,
     set: picker.set,
+    home: picker.home,
+    homeValues: picker.homeValues,
+    guests,
+    valuesFor: picker.startOf,
     query: picker.query,
     values: picker.values,
     look: picker.look,

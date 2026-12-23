@@ -2,7 +2,9 @@
 <script lang="ts">
   import { version } from "$app/env";
   import { untrack, type Snippet } from "svelte";
+  import { flagName } from "#lib/entities/flag/index.js";
   import {
+    flagSet,
     countAcross,
     crossEntries,
     defaultValues,
@@ -25,7 +27,7 @@
     type SearchIndex,
     type SetSamples,
   } from "#lib/entities/icon-set/index.js";
-  import { formatNumber, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
+  import { formatNumber, locale, t, tOr, tSplit, type MessageKey } from "#lib/shared/i18n/index.js";
   import { favoriteSets } from "./icon-picker.svelte.js";
   import Glyph, { type GlyphName } from "./Glyph.view.svelte";
   import Choices from "./Choices.view.svelte";
@@ -40,7 +42,15 @@
 
   type Props = {
     sets: readonly IconSetDefinition[];
+    /** 설정과 넣기가 따르는 세트. 맨 앞에 끼운 국기를 고르면 국기 세트다. */
     set: IconSetDefinition;
+    /** 격자에 보이는 세트와 그 값. 없으면 `set`과 `values`다. */
+    home?: IconSetDefinition;
+    homeValues?: OptionValues;
+    /** 어느 세트를 보든 맨 앞에 끼우는 칸(`flags/kr`). 나라 이름을 쳤을 때 찬다. */
+    guests?: string[];
+    /** 다른 세트의 칸을 그릴 값. 국기는 지난번에 고른 모양이다. */
+    valuesFor?: (set: IconSetDefinition) => OptionValues;
     /** 받는 중이거나 받지 못했으면 undefined. */
     catalog: IconCatalog | undefined;
     /** 목록을 받지 못한 까닭. 있으면 격자 자리에 다시 받기를 둔다. */
@@ -119,6 +129,10 @@
   let {
     sets,
     set,
+    home = set,
+    homeValues,
+    guests = [],
+    valuesFor = defaultValues,
     catalog,
     failure,
     query,
@@ -175,7 +189,12 @@
 
   /** 즐겨찾기에 든 칸인지. 세트 하나에서는 지금 세트, 그 밖에서는 `세트/아이콘`으로 찾는다. */
   const starredKeys = $derived(new Set(favorites.map((item) => `${item.setId}/${item.name}`)));
-  const isStarred = (key: string) => starredKeys.has(crossed ? key : `${set.id}/${key}`);
+  const isStarred = (key: string) => starredKeys.has(splitKey(key) ? key : `${home.id}/${key}`);
+  /** 국기 칸이면 나라 코드. */
+  const flagOf = (key: string) => {
+    const { setId, name } = splitKey(key) ?? { setId: home.id, name: key };
+    return setId === flagSet.id ? name : null;
+  };
   /** 즐겨찾기 격자의 칸들. 검색어가 있으면 이름이나 세트 이름으로 거른다. */
   const favoriteEntries = $derived.by(() => {
     const words = normalizeText(query).split(/\s+/).filter(Boolean);
@@ -183,7 +202,8 @@
       .filter((item) => {
         const owner = sets.find((candidate) => candidate.id === item.setId);
         if (!owner) return false;
-        const text = normalizeText(`${item.name} ${titleOf(owner)}`);
+        const nation = owner.id === flagSet.id ? flagName(item.name, locale.wanted) : "";
+        const text = normalizeText(`${item.name} ${nation} ${titleOf(owner)}`);
         return words.every((word) => text.includes(word));
       })
       .map((item) => ({
@@ -335,7 +355,7 @@
 
   /** 전체 세트의 칸들. 찾기 목록이 오면 한 번만 편다. */
   const allEntries = $derived(everywhere && searchIndex ? crossEntries(searchIndex) : []);
-  const results = $derived<IconEntry[]>(
+  const found = $derived<IconEntry[]>(
     favored
       ? favoriteEntries
       : everywhere
@@ -345,6 +365,15 @@
         : catalog
           ? searchIcons(catalog.icons, query, hint)
           : [],
+  );
+  /** 격자의 칸: 나라 이름을 쳤으면 그 국기가 맨 앞이다. */
+  const results = $derived<IconEntry[]>(
+    guests.length === 0
+      ? found
+      : [
+          ...guests.map((name) => ({ name, tags: [], category: "", popularity: 0 })),
+          ...found.filter((icon) => !guests.includes(icon.name)),
+        ],
   );
   /** 지금 세트에 없을 때 다른 세트에 맞는 수. 찾기 목록을 받기 전이면 undefined. */
   const nothingHere = $derived(
@@ -368,7 +397,7 @@
     void drawn;
     return (key: string) => {
       const found = setOf(key);
-      return found ? found.owner.svgUrl(found.name, defaultValues(found.owner)) : "";
+      return found ? found.owner.svgUrl(found.name, valuesFor(found.owner)) : "";
     };
   });
   /**
@@ -382,27 +411,36 @@
       ),
     ),
   );
-  const localOf = (key: string) => (favored ? undefined : localNames.get(key));
+  const localOf = (key: string) => {
+    const code = flagOf(key);
+    if (code) return flagName(code, locale.wanted);
+    return favored ? undefined : localNames.get(key);
+  };
   /** 넣기 판의 이름과 그 아래 작은 글: 사용자 언어의 이름, 영어 이름과 세트. */
   const panelLocal = (key: string) => {
     // 검색어를 바꿔 고른 아이콘이 결과에서 빠져도 이름은 그대로 둔다.
-    const found = crossed ? setOf(key) : null;
+    const found = setOf(key);
     const row = found && searchIndex?.[found.owner.id]?.find(([name]) => name === found.name);
     return localOf(key) ?? row?.[1][0];
   };
   const panelName = (key: string) => panelLocal(key) ?? setOf(key)?.name ?? key;
   const panelDetail = (key: string) => {
-    const found = crossed ? setOf(key) : null;
+    const found = setOf(key);
+    const code = flagOf(key);
+    if (code) return flagName(code, "en");
     const english = panelLocal(key) ? (found?.name ?? key) : "";
     return [english, found && titleOf(found.owner)].filter(Boolean).join(" · ");
   };
   /** 칸의 툴팁. 이름표가 보이는 넓은 칸에도 같은 글이 선다. */
-  const cellLabel = (key: string) => [localOf(key), key].filter(Boolean).join(" · ");
+  const cellLabel = (key: string) =>
+    [localOf(key), flagOf(key) ? "" : key].filter(Boolean).join(" · ");
   const crossLabel = (key: string) => {
     const found = setOf(key);
     // 같은 이름이 여러 세트에서 나오므로 세트를 앞에 둔다.
     return found
-      ? [titleOf(found.owner), localOf(key), found.name].filter(Boolean).join(" · ")
+      ? [titleOf(found.owner), localOf(key), flagOf(key) ? "" : found.name]
+          .filter(Boolean)
+          .join(" · ")
       : key;
   };
   $effect(() => {
@@ -412,7 +450,7 @@
     if (keys.length > 0) untrack(() => onNeedDrawings?.(keys));
   });
   const elsewhere = $derived(
-    nothingHere && searchIndex ? countAcross(searchIndex, query, set.id, hint) : undefined,
+    nothingHere && searchIndex ? countAcross(searchIndex, query, home.id, hint) : undefined,
   );
 
   /** 세트가 넣기 판에 꺼낸 값과, 접힌 설정에 남는 값. */
@@ -433,7 +471,7 @@
    */
   const settingOptions = $derived(
     setOptions
-      .filter((option) => !(option.kind === "choice" && option.placement === "panel"))
+      .filter((option) => option.placement === undefined)
       .map((option) =>
         option.kind === "choice"
           ? {
@@ -449,6 +487,19 @@
         option.kind === "choice" ? option.choices.length > 1 : works(option.key, !option.default),
       ),
   );
+  /** 배경 자리에 두는 모양 고르기(국기). 고른 국기를 모양마다 그려 견주게 한다. */
+  const shapes = $derived(
+    setOptions.find(
+      (option): option is ChoiceOption => option.kind === "choice" && option.placement === "shape",
+    ),
+  );
+  const outline = $derived(
+    setOptions.find((option) => option.kind === "toggle" && option.placement === "shape"),
+  );
+  const shapeSample = $derived.by(() => {
+    const key = selected ?? results[0]?.name ?? "kr";
+    return splitKey(key)?.name ?? key;
+  });
   const shownValue = (key: string, fallback: OptionValue) =>
     works(key, values[key]) ? values[key] : fallback;
 </script>
@@ -494,6 +545,47 @@
       />
     </label>
   </div>
+{/snippet}
+
+{#snippet shapeRow()}
+  {#if shapes}
+    <div class={["grid h-10 grid-cols-5 gap-px bg-line-division"]}>
+      <Choices
+        label={t("flag.shape")}
+        name="flag-shape"
+        items={shapes.choices.map(({ value }) => ({
+          value: String(value),
+          label: tOr(`flag.shape.${value}`, String(value)),
+        }))}
+        value={String(values[shapes.key])}
+        onChoose={(shape) => onOption(shapes.key, shape)}
+        class="col-span-4 grid grid-cols-subgrid gap-px"
+        cell="bg-surface-50 text-surface-600 has-checked:bg-primary-50 has-checked:shadow-[inset_0_0_0_2px] has-checked:shadow-accent not-has-checked:hover:bg-surface-100"
+      >
+        {#snippet face(item)}
+          <img
+            src={set.svgUrl(shapeSample, { ...values, [shapes.key]: item.value })}
+            alt=""
+            draggable="false"
+            class={["size-6 object-contain"]}
+          />
+        {/snippet}
+      </Choices>
+      {#if outline}
+        {const on = $derived(values[outline.key] === true)}
+        <button
+          type="button"
+          aria-label={t("flag.outline")}
+          title={t("flag.outline")}
+          aria-pressed={on}
+          class={[cell, "w-full", on ? "bg-accent-low text-accent" : "bg-surface-50-950"]}
+          onclick={() => onOption(outline.key, !on)}
+        >
+          <Glyph name="ring" />
+        </button>
+      {/if}
+    </div>
+  {/if}
 {/snippet}
 
 {#snippet lookSettings()}
@@ -608,7 +700,7 @@
         type="button"
         aria-haspopup="dialog"
         aria-label={t("set.button", {
-          set: favored ? t("set.favorites") : everywhere ? t("set.all") : titleOf(set),
+          set: favored ? t("set.favorites") : everywhere ? t("set.all") : titleOf(home),
         })}
         title={t("sets.title")}
         class={[
@@ -623,7 +715,7 @@
             ? t("set.favoritesCount", { count: favorites.length })
             : everywhere
               ? t("set.allCount", { count: sets.length })
-              : titleOf(set)}
+              : titleOf(home)}
         </span>
         <span class={["ms-auto text-surface-700-300"]}><Glyph name="chevron" size="size-4" /></span>
       </button>
@@ -655,7 +747,7 @@
     <main class={["min-h-[min(9rem,40%)] min-w-0 flex-1 overflow-y-auto [scrollbar-width:none]"]}>
       {#if catalog && nothingHere}
         {const [before, after] = $derived(
-          tSplit("elsewhere.nothing", "query", { set: titleOf(set) }),
+          tSplit("elsewhere.nothing", "query", { set: titleOf(home) }),
         )}
         <section aria-label={t("elsewhere.label")} class={["flex flex-col"]}>
           <p class={["px-3 pt-8 pb-2 text-center text-sm"]}>
@@ -728,6 +820,7 @@
             {onPick}
             {onMore}
             fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+            bare={(key) => flagOf(key) !== null}
             label={crossLabel}
             {marked}
             {onMark}
@@ -750,6 +843,7 @@
             {onPick}
             {onMore}
             fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+            bare={(key) => flagOf(key) !== null}
             label={crossLabel}
             {marked}
             {onMark}
@@ -762,11 +856,13 @@
           total={results.length}
           {selected}
           {columns}
-          previewUrl={(name) => set.svgUrl(name, values)}
+          previewUrl={(name) =>
+            splitKey(name) ? crossPreview(name) : home.svgUrl(name, homeValues ?? values)}
           {onSelect}
           {onPick}
           {onMore}
-          fixedColor={set.fixedColor ?? false}
+          fixedColor={(name) => (setOf(name)?.owner ?? home).fixedColor ?? false}
+          bare={(name) => flagOf(name) !== null}
           label={cellLabel}
           {marked}
           {onMark}
@@ -812,7 +908,7 @@
       {onInsert}
       {onCopy}
       fixedColor={set.fixedColor ?? false}
-      {backdrop}
+      backdrop={shapes ? shapeRow : backdrop}
       settings={settingOptions.length > 0 ? lookSettings : undefined}
       sized
       count={Math.max(1, marked.length)}
@@ -917,6 +1013,7 @@
       onPick={restoreRecent}
       onMore={() => {}}
       fixedColor={(key) => setOf(key)?.owner.fixedColor ?? false}
+      bare={(key) => flagOf(key) !== null}
       label={crossLabel}
     />
   {/if}
@@ -925,7 +1022,7 @@
 <PaneDialog bind:this={setsBox} title={t("sets.title")} tall>
   <SetPicker
     {sets}
-    current={favored ? favoriteSets : everywhere ? "*" : set.id}
+    current={favored ? favoriteSets : everywhere ? "*" : home.id}
     favoriteCount={onStar ? favorites.length : undefined}
     {samples}
     filter={setFilter}

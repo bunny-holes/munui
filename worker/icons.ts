@@ -14,6 +14,7 @@ import {
   shardOf,
   variantSuffix,
 } from "../src/lib/entities/icon-set/lib/iconify.util.js";
+import { movedIcon } from "../src/lib/entities/icon-set/lib/flags.util.js";
 import { defaultValues, iconSets } from "../src/lib/entities/icon-set/lib/registry.util.js";
 import type {
   IconCatalog,
@@ -78,7 +79,11 @@ async function rawSvg(
 ): Promise<string | null> {
   const spec = iconifySpecs.find((candidate) => candidate.prefix === set.id);
   if (!spec) {
-    const response = await fetch(set.svgUrl(name, values));
+    const url = set.svgUrl(name, values);
+    // 국기는 우리 정적 파일이고, Material Symbols는 Google이 내준다.
+    const response = url.startsWith("https:")
+      ? await fetch(url)
+      : await assets.fetch(new Request(`https://assets.local/${url}`));
     return response.ok ? response.text() : null;
   }
   const shard = await asset<Drawings>(assets, `shards/${set.id}/${shardOf(name)}.json`);
@@ -130,15 +135,17 @@ export async function drawIcon(
   name: string,
   style: IconStyle,
 ): Promise<string | null> {
-  const set = setOf(setId);
+  // 예전에 나눠 준 국기 주소도 통하게 한다.
+  const moved = movedIcon({ setId, name, values: style.style ? { style: style.style } : {} });
+  const set = setOf(moved.setId);
   if (!set || !/^[\w-]{1,120}$/.test(name)) return null;
-  const values: OptionValues = { ...defaultValues(set) };
+  const values: OptionValues = { ...defaultValues(set), ...moved.values };
   for (const key of ["style", "weight", "fill"] as const) {
-    const value = style[key];
+    const value = moved.setId === setId ? style[key] : undefined;
     if (value !== undefined && set.options.some((option) => option.key === key))
       values[key] = value;
   }
-  const raw = await rawSvg(assets, set, name, values);
+  const raw = await rawSvg(assets, set, moved.name, values);
   return (
     raw &&
     composeSvg(raw, {

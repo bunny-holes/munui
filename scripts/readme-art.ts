@@ -17,7 +17,7 @@ export const shownSets = [
   "fluent-color",
   "fluent-emoji-flat",
   "logos",
-  "circle-flags",
+  "devicon",
 ] as const;
 
 /** 먹 테마의 surface 농담(라이트, 다크). */

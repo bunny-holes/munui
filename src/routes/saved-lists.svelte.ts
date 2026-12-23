@@ -1,5 +1,5 @@
 // 이 기기의 저장소에만 두는 목록: 최근 아이콘, 즐겨찾기(아이콘과 사진), 최근 색.
-import { safeColor, type OptionValues } from "#lib/entities/icon-set/index.js";
+import { crossKey, movedIcon, safeColor, type OptionValues } from "#lib/entities/icon-set/index.js";
 import { isPhotoId, photoKey, photoSources, type Photo } from "#lib/entities/photo/index.js";
 import { SavedList } from "#lib/shared/storage/index.js";
 
@@ -14,8 +14,6 @@ export interface SavedIcon {
 export const recentLimit = 48;
 export const favoritesLimit = 240;
 export const favoritePhotosLimit = 120;
-/** 기억하는 최근 국기 수. */
-export const flagLimit = 8;
 /** 넣기 판에 보이는 최근 쓴 색 수. */
 export const colorLimit = 8;
 
@@ -34,6 +32,17 @@ const isColor = (value: unknown): value is string =>
 
 /** 같은 세트의 같은 아이콘은 하나만 남아 맨 앞으로 온다. */
 class SavedIcons extends SavedList<SavedIcon> {
+  constructor(key: string, limit: number) {
+    super(key, limit, isSavedIcon);
+    // 국기 세트가 셋이던 때의 것을 옮긴다. 같은 국기가 겹치면 앞의 것만 둔다.
+    const moved = new Map<string, SavedIcon>();
+    for (const icon of this.items.map(movedIcon)) {
+      const at = crossKey(icon.setId, icon.name);
+      if (!moved.has(at)) moved.set(at, icon);
+    }
+    this.items = [...moved.values()];
+  }
+
   find = (setId: string, name: string): SavedIcon | undefined =>
     this.items.find((item) => item.setId === setId && item.name === name);
 
@@ -49,23 +58,14 @@ class SavedIcons extends SavedList<SavedIcon> {
 /** 넣거나 복사한 아이콘의 기록. */
 export class RecentIcons extends SavedIcons {
   constructor() {
-    super("munui.recent", recentLimit, isSavedIcon);
+    super("munui.recent", recentLimit);
   }
-}
-
-/** 최근 넣거나 복사한 국기의 코드. 국기 탭의 "자주 쓰는 국기" 앞에 선다. */
-export class RecentFlags extends SavedList<string> {
-  constructor() {
-    super("munui.flags", flagLimit, (value): value is string => typeof value === "string");
-  }
-
-  add = (code: string): void => this.save([code, ...this.items.filter((other) => other !== code)]);
 }
 
 /** 별을 누른 아이콘. 세트 고르기 맨 위의 "즐겨찾기"가 이것을 격자로 보인다. */
 export class FavoriteIcons extends SavedIcons {
   constructor() {
-    super("munui.favorites", favoritesLimit, isSavedIcon);
+    super("munui.favorites", favoritesLimit);
   }
 
   has = (setId: string, name: string): boolean => this.find(setId, name) !== undefined;

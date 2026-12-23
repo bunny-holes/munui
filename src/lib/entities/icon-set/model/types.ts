@@ -73,11 +73,18 @@ export type IconSetOption =
       default: string | number;
       /**
        * "panel"이면 접힌 설정이 아니라 넣기 판에 셀렉트 슬라이더로 둔다. 굵기나 선 두께처럼 넣을 때마다 손대는 값에
-       * 쓰고, 단계는 choices 순서다.
+       * 쓰고, 단계는 choices 순서다. "shape"면 배경 자리에 그 모양으로 그린 그림을 나란히 둔다(국기).
        */
-      placement?: "panel";
+      placement?: "panel" | "shape";
     }
-  | { kind: "toggle"; key: string; label: string; default: boolean };
+  | {
+      kind: "toggle";
+      key: string;
+      label: string;
+      default: boolean;
+      /** 모양 고르기 옆에 둔다. */
+      placement?: "shape";
+    };
 
 /** 단계 중 하나를 고르는 값. 넣기 판의 셀렉트 슬라이더가 받는다. */
 export type ChoiceOption = Extract<IconSetOption, { kind: "choice" }>;

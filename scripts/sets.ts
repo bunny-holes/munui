@@ -8,6 +8,7 @@ import type {
   TermsIndex,
 } from "../src/lib/entities/icon-set/index.js";
 import {
+  flagSet,
   iconifySpecs,
   iconSets,
   normalizeText,
@@ -16,8 +17,7 @@ import {
 } from "../src/lib/entities/icon-set/index.js";
 import { languages as officeLanguages } from "../src/lib/shared/i18n/lib/locale.util.ts";
 import { addLocal, borrowFromMaterial, type LocalEntry } from "./sources/borrow.ts";
-import { writeFlagFiles } from "./sources/flag-files.ts";
-import { nameFlags } from "./sources/flags.ts";
+import { flagEntries, flagSource, writeFlagFiles } from "./sources/flags.ts";
 import * as iconify from "./sources/iconify.ts";
 import { pickSamples } from "./sources/samples.ts";
 import type { SetSamples } from "../src/lib/entities/icon-set/index.js";
@@ -36,6 +36,13 @@ const sources: Record<string, Source> = {
   "material-symbols": {
     url: materialSymbols.url,
     parse: (text) => ({ icons: materialSymbols.parse(text) }),
+  },
+  flags: {
+    url: iconify.url(flagSource),
+    parse: (text) => ({
+      ...iconify.parse(flagSource, text),
+      icons: flagEntries(officeLanguages),
+    }),
   },
   ...Object.fromEntries(
     iconifySpecs.map((spec) => [
@@ -123,7 +130,10 @@ for (const set of iconSets) {
     }),
   );
   const parsed = source.parse(await response.text(), more);
-  const { icons: parsedIcons, ...drawings } = parsed;
+  const { icons: parsedIcons, ...parsedDrawings } = parsed;
+  // 국기는 모양마다 잘라 파일로 내고, 목록에는 그림을 싣지 않는다.
+  if (set.id === flagSet.id) await writeFlagFiles(out, parsedDrawings);
+  const drawings = set.id === flagSet.id ? {} : parsedDrawings;
   let icons: LocalEntry[] = parsedIcons;
   if (icons.length === 0) throw new Error(`${set.id}: 아이콘이 하나도 없다`);
   // 언어별 검색어(scripts/terms.ts가 만든 것)가 있으면 합친다.
@@ -142,10 +152,9 @@ for (const set of iconSets) {
     if (entry && Object.keys(entry).length > 0) icon.inert = entry;
   }
   if (set.id === "material-symbols") material = icons;
-  else if (["circle-flags", "flag", "flagpack"].includes(set.id))
-    icons = nameFlags(icons, officeLanguages);
-  // 로고는 이름이 상표라 낱말 뜻을 빌리지 않는다.
-  else if (set.kind !== "logo") icons = borrowFromMaterial(material, icons);
+  // 로고와 깃발은 이름이 상표와 곳 이름이라 낱말 뜻을 빌리지 않는다.
+  else if (set.kind !== "logo" && !["flags", "circle-flags"].includes(set.id))
+    icons = borrowFromMaterial(material, icons);
   // 목록에는 언어별 검색어를 싣지 않는다. 작업창이 사용자 언어의 파일만 받아 끼운다.
   const catalog: IconCatalog = {
     set: set.id,
@@ -158,7 +167,6 @@ for (const set of iconSets) {
     ...drawings,
   };
   await writeFile(join(out, `${set.id}.json`), JSON.stringify(catalog));
-  if (set.id === "flag") await writeFlagFiles(out, catalog);
   const spec = iconifySpecs.find((candidate) => candidate.prefix === set.id);
   index[set.id] = icons.map((icon) => [icon.name, icon.tags.slice(0, 6), icon.popularity]);
   const setLanguages = new Set(icons.flatMap((icon) => Object.keys(icon.local ?? {})));

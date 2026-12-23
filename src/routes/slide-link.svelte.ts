@@ -1,4 +1,4 @@
-import type { IconLook, OptionValues } from "#lib/entities/icon-set/index.js";
+import { movedIcon, type IconLook, type OptionValues } from "#lib/entities/icon-set/index.js";
 import { wideSlide, type Box, type Size } from "./slide-layout.js";
 
 /** 넣은 아이콘에 달아 두는 꼬리표. 나중에 골랐을 때 무엇을 어떤 모양으로 넣었는지 안다. */
@@ -50,7 +50,7 @@ export function readTag(value: string | undefined): IconTag | null {
       typeof tag.values === "object" &&
       typeof tag.look?.color === "string" &&
       typeof tag.look.background === "string"
-      ? (tag as IconTag)
+      ? movedIcon(tag as IconTag)
       : null;
   } catch {
     return null;

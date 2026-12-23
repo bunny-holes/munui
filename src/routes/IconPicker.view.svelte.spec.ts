@@ -366,6 +366,28 @@ describe("IconPicker.view", () => {
     await expect.element(page.getByText("2개 보기")).toBeVisible();
   });
 
+  it("나라 이름을 치면 국기가 맨 앞에 서고, 고르면 배경 대신 국기 모양을 고른다", async () => {
+    const flags = iconSets.find((item) => item.id === "flags")!;
+    const p = props({ sets: [set, flags], query: "home", guests: ["flags/kr"] });
+    const view = await render(IconPicker, p);
+    const cells = page.getByRole("region", { name: "아이콘" }).getByRole("button");
+    await expect.element(cells.first()).toHaveAttribute("title", "대한민국");
+    await expect.element(page.getByRole("radiogroup", { name: "배경" })).toBeInTheDocument();
+    await cells.first().click();
+    expect(p.onSelect).toHaveBeenCalledWith("flags/kr");
+    await view.rerender({
+      home: set,
+      set: flags,
+      selected: "flags/kr",
+      values: { style: "circle", outline: true },
+    });
+    await expect.element(page.getByRole("radiogroup", { name: "배경" })).not.toBeInTheDocument();
+    await page.getByRole("radio", { name: "정사각형", exact: true }).click({ force: true });
+    expect(p.onOption).toHaveBeenCalledWith("style", "square");
+    await page.getByRole("button", { name: /옅은 테두리/ }).click();
+    expect(p.onOption).toHaveBeenCalledWith("outline", false);
+  });
+
   it("지금 세트에 조금만 맞으면 목록 끝에서 전체 세트로 간다", async () => {
     const p = props({ query: "home" });
     await render(IconPicker, p);

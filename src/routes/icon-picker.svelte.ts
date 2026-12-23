@@ -8,6 +8,9 @@ import {
   type OptionValue,
   type OptionValues,
   crossKey,
+  flagSet,
+  flagShapes,
+  lookOn,
   splitKey,
 } from "#lib/entities/icon-set/index.js";
 import { read, write } from "#lib/shared/storage/index.js";
@@ -34,9 +37,19 @@ const sizeKey = "munui.size";
 
 /** 지난번에 고른 세트(전체 세트면 `allSets`, 즐겨찾기면 `favoriteSets`). 없거나 읽지 못하면 첫 세트다. */
 function savedSet(sets: readonly IconSetDefinition[]): string {
-  const saved = read(setKey);
+  const last = read(setKey);
+  const saved = last === "flag" || last === "flagpack" ? flagSet.id : last;
   if (saved === allSets || saved === favoriteSets) return saved;
   return (sets.find((set) => set.id === saved) ?? sets[0]).id;
+}
+
+const flagShapeKey = "munui.flag.shape";
+const flagOutlineKey = "munui.flag.outline";
+
+/** 지난번에 고른 국기 모양. 국기를 고를 때마다 이 모양으로 시작한다. */
+function savedFlag(): OptionValues {
+  const shape = flagShapes.find((item) => item === read(flagShapeKey));
+  return { ...(shape ? { style: shape } : {}), outline: read(flagOutlineKey) !== "0" };
 }
 
 /** 지난번에 고른 칸 수. 저장소를 막은 환경에서도 작업창은 열려야 해서 읽지 못하면 4칸이다. */
@@ -77,6 +90,11 @@ export class IconPickerState {
   limit = $state(pageSize);
   columns = $state<Columns>(savedColumns());
 
+  /** 국기의 모양과 테두리. 어느 세트에서 고르든 모든 국기가 같은 모양이다. */
+  #flag = $state<OptionValues>(savedFlag());
+  /** 다른 세트의 칸(맨 앞에 끼운 국기)을 고른 동안 맡아 두는, 보고 있는 세트의 값. */
+  #parked = $state<OptionValues | null>(null);
+
   /** 고른 칸의 세트와 아이콘 이름. 전체 세트에서는 `세트/아이콘`을 나눈다. */
   readonly #picked = $derived.by(() => {
     if (!this.selected) return null;
@@ -87,6 +105,14 @@ export class IconPickerState {
     const id = this.#picked?.setId ?? this.setId;
     return this.#sets.find((set) => set.id === id) ?? this.#sets[0];
   });
+  /** 보고 있는 세트. 맨 앞에 끼운 국기를 골라도 바뀌지 않는다. */
+  readonly home = $derived.by(
+    () => this.#sets.find((set) => set.id === this.setId) ?? this.#sets[0],
+  );
+  /** 보고 있는 세트의 값. 격자를 이 값으로 그린다. */
+  get homeValues(): OptionValues {
+    return this.#parked ?? this.values;
+  }
   /** 고른 아이콘의 세트와 이름. 고르지 않았으면 null. */
   get picked(): { setId: string; name: string } | null {
     return this.#picked;
@@ -107,21 +133,33 @@ export class IconPickerState {
     const saved = savedSet(sets);
     this.scope = saved === allSets ? "all" : saved === favoriteSets ? "favorites" : "set";
     this.setId = this.scope === "set" ? saved : sets[0].id;
-    this.values = defaults(this.set);
+    this.values = this.startOf(this.set);
   }
 
-  /** 칸 이름을 세트와 아이콘으로. 세트 하나에서는 지금 세트, 그 밖에서는 `세트/아이콘`을 나눈다. */
+  /** 세트를 고를 때 시작하는 값: 세트의 기본값, 국기는 지난번 모양. */
+  startOf = (set: IconSetDefinition): OptionValues => ({
+    ...this.#defaults(set),
+    ...(set.id === flagSet.id ? this.#flag : {}),
+  });
+
+  /** 칸 이름을 세트와 아이콘으로. `세트/아이콘`이면 나누고, 세트 하나에서는 지금 세트의 아이콘이다. */
   #split(name: string): { setId: string; name: string } | null {
-    if (this.scope === "set") return { setId: this.setId, name };
-    return splitKey(name);
+    return splitKey(name) ?? (this.scope === "set" ? { setId: this.setId, name } : null);
+  }
+
+  /** 고른 것을 풀고, 맡아 둔 세트 값을 되돌린다. */
+  #release(): void {
+    this.selected = null;
+    this.marked = [];
+    if (this.#parked) this.values = this.#parked;
+    this.#parked = null;
   }
 
   /** 세트를 고른다. `values`(세트 고르기에서 거른 디자인의 값)가 있으면 기본값 위에 얹는다. */
   chooseSet = (id: string, values: OptionValues = {}): void => {
     if (id === allSets || id === favoriteSets) {
       this.scope = id === allSets ? "all" : "favorites";
-      this.selected = null;
-      this.marked = [];
+      this.#release();
       this.limit = pageSize;
       write(setKey, id);
       return;
@@ -130,22 +168,21 @@ export class IconPickerState {
     if (!set) return;
     if (this.scope !== "set") {
       this.scope = "set";
-      this.selected = null;
-      this.marked = [];
+      this.#release();
       this.limit = pageSize;
       this.setId = set.id;
-      this.values = { ...this.#defaults(set), ...values };
+      this.values = { ...this.startOf(set), ...values };
       write(setKey, set.id);
       return;
     }
     if (set.id === this.setId) {
+      if (this.#parked) this.#release();
       this.values = { ...this.values, ...values };
       return;
     }
+    this.#release();
     this.setId = set.id;
-    this.values = { ...this.#defaults(set), ...values };
-    this.selected = null;
-    this.marked = [];
+    this.values = { ...this.startOf(set), ...values };
     this.limit = pageSize;
     write(setKey, set.id);
   };
@@ -157,6 +194,12 @@ export class IconPickerState {
 
   setOption = (key: string, value: OptionValue): void => {
     this.values = { ...this.values, [key]: value };
+    if (this.set.id !== flagSet.id) return;
+    this.#flag = { ...this.#flag, [key]: value };
+    write(
+      key === "outline" ? flagOutlineKey : flagShapeKey,
+      key === "outline" ? (value ? "1" : "0") : String(value),
+    );
   };
 
   setLook = (change: Partial<IconLook>): void => {
@@ -181,15 +224,20 @@ export class IconPickerState {
   };
 
   /** 고른 것을 모두 푼다. */
-  clear = (): void => {
-    this.selected = null;
-    this.marked = [];
-  };
+  clear = (): void => this.#release();
 
   #focus(name: string): void {
     const before = this.set.id;
+    const { values } = this;
     this.selected = name;
-    if (this.scope !== "set" && this.set.id !== before) this.values = this.#defaults(this.set);
+    if (this.set.id === before) return;
+    if (this.scope === "set" && this.set.id === this.setId) {
+      this.values = this.#parked ?? values;
+      this.#parked = null;
+      return;
+    }
+    if (this.scope === "set") this.#parked = values;
+    this.values = this.startOf(this.set);
   }
 
   /**
@@ -227,7 +275,7 @@ export class IconPickerState {
     if (!set) return null;
     try {
       const values = { ...this.#defaults(set), ...icon.values };
-      return composeSvg(await fetchSvg(set.svgUrl(icon.name, values)), look);
+      return composeSvg(await fetchSvg(set.svgUrl(icon.name, values)), lookOn(set, look));
     } catch {
       return null;
     }
@@ -249,10 +297,12 @@ export class IconPickerState {
         const chosen =
           icon.setId === current
             ? values
-            : { ...(set ? this.#defaults(set) : {}), ...valuesOf(icon.setId, icon.name) };
+            : this.#parked && icon.setId === this.setId
+              ? this.#parked
+              : { ...(set ? this.startOf(set) : {}), ...valuesOf(icon.setId, icon.name) };
         if (!set) return { ...icon, values: chosen, svg: null };
         try {
-          const svg = composeSvg(await fetchSvg(set.svgUrl(icon.name, chosen)), look);
+          const svg = composeSvg(await fetchSvg(set.svgUrl(icon.name, chosen)), lookOn(set, look));
           return { ...icon, values: chosen, svg };
         } catch {
           return { ...icon, values: chosen, svg: null };
@@ -267,7 +317,7 @@ export class IconPickerState {
    */
   composed = async (): Promise<string | null> => {
     const url = this.svgUrl;
-    const look = this.look;
+    const look = lookOn(this.set, this.look);
     if (!url) return null;
     try {
       return composeSvg(await fetchSvg(url), look);

@@ -1,6 +1,5 @@
-import { normalizeText } from "#lib/entities/icon-set/index.js";
-import { flagCodes, flagsIn, otherNames, ownNames, popularFlags } from "../model/flags.js";
-import type { FlagLook, FlagRegion, FlagShape } from "../model/types.js";
+import { normalizeText, type FlagShape } from "#lib/entities/icon-set/index.js";
+import { flagCodes, otherNames, ownNames, popularFlags } from "../model/flags.js";
 
 /** Intl의 언어 이름. 중국어는 글자로 나눈 이름을 쓴다. */
 const intlTag = (language: string) =>
@@ -34,58 +33,38 @@ export function flagName(code: string, language: string): string {
   );
 }
 
-/** 그 언어의 이름 차례로 놓은 한 대륙의 국기. 국제기구는 정한 차례를 지킨다. */
-export function flagsOf(region: FlagRegion, language: string): string[] {
-  if (region === "world") return flagsIn.world;
-  const { compare } = new Intl.Collator(intlTag(language));
-  return [...flagsIn[region]].sort((a, b) => compare(flagName(a, language), flagName(b, language)));
-}
-
-/** 맨 앞에 보일 국기: 최근 넣은 것, 그다음 흔히 쓰는 것. */
-export function frequentFlags(recent: readonly string[], limit = popularFlags.length): string[] {
-  const known = recent.filter((code) => flagCodes.includes(code));
-  return [...new Set([...known, ...popularFlags])].slice(0, limit);
-}
-
 /** 검색어 앞뒤의 "국기"라는 낱말. "일본 국기", "flag of Japan"으로 쳐도 나라 이름으로 찾는다. */
 const flagWord = /^flags? of (?:the )?|\s*(?:국기|깃발|flags?|国旗|國旗|旗)$/giu;
 
-/** 나라 이름(그 언어, 영어), 다른 이름, 두 글자 코드로 찾는다. 이름이 검색어로 시작하는 것이 앞이다. */
-export function searchFlags(query: string, language: string): string[] {
+/**
+ * 검색어가 바로 가리키는 국기. 나라 이름(그 언어, 영어)이나 다른 이름과 통째로 같을 때만이고, "국기"만 치면 흔히 쓰는 국기다. 어느 세트를 보고
+ * 있든 격자 맨 앞에 끼우므로, 이름의 앞부분이나 두 글자 코드("in", "us")로는 찾지 않는다.
+ */
+export function flagsNamed(query: string, language: string): string[] {
   const text = normalizeText(query).trim();
-  const wanted = text.replaceAll(flagWord, "") || text;
   const squeeze = (value: string) => normalizeText(value).replaceAll(/\s+/g, "");
-  const needle = squeeze(wanted);
+  if (/^(국기|国旗|國旗|flags)$/.test(text)) return popularFlags;
+  const needle = squeeze(text.replaceAll(flagWord, ""));
   if (needle === "") return [];
-  const ranked = flagCodes.flatMap((code) => {
-    const names = [flagName(code, language), flagName(code, "en")].map(squeeze);
-    const words = normalizeText(otherNames[code] ?? "").split(" ");
-    const others = words.join("");
-    if (code === needle || names.includes(needle) || words.includes(needle))
-      return [{ code, rank: 0 }];
-    if (names.some((name) => name.startsWith(needle))) return [{ code, rank: 1 }];
-    if (names.some((name) => name.includes(needle)) || others.includes(needle))
-      return [{ code, rank: 2 }];
-    return [];
-  });
-  return ranked.sort((a, b) => a.rank - b.rank).map(({ code }) => code);
+  return flagCodes.filter(
+    (code) =>
+      [flagName(code, language), flagName(code, "en")].map(squeeze).includes(needle) ||
+      aliasesOf(code).map(squeeze).includes(needle),
+  );
 }
 
-export const ratioOf = (shape: FlagShape): "1x1" | "4x3" =>
-  shape === "circle" || shape === "square" ? "1x1" : "4x3";
-
-/** 국기 그림의 주소. 작업창과 같은 곳에 `vp run sets`가 둔다. */
-export const flagUrl = (code: string, shape: FlagShape): string =>
-  `sets/flags/${ratioOf(shape)}/${code}.svg`;
+/** 흔히 부르는 다른 이름들. */
+export const aliasesOf = (code: string): string[] =>
+  (otherNames[code] ?? "").split(",").filter((name) => name !== "");
 
 /** 테두리 굵기: 긴 변의 1/64. 48pt에서 0.75pt다. */
 const outlineShare = 1 / 64;
 
 /**
- * 국기 원본을 모양대로 잘라 슬라이드에 넣을 SVG를 만든다. 테두리는 검정을 옅게 겹쳐, 짙은 국기에서는 드러나지 않고 흰
- * 국기에서만 가장자리가 보인다. 선은 안쪽에 그려 크기가 바뀌지 않는다.
+ * 국기 원본을 모양대로 자른 SVG. 테두리는 검정을 옅게 겹쳐, 짙은 국기에서는 드러나지 않고 흰 국기에서만 가장자리가 보인다. 선은 안쪽에
+ * 그려 크기가 바뀌지 않는다. 색을 적지 않은 도형은 검정으로 정해, 넣을 때의 아이콘 색을 따라가지 않게 한다.
  */
-export function composeFlag(raw: string, { shape, outline, size }: FlagLook): string {
+export function composeFlag(raw: string, shape: FlagShape, outline: boolean): string {
   const [, , width, height] = (/viewBox="([^"]+)"/.exec(raw)?.[1] ?? "0 0 512 512")
     .split(/\s+/)
     .map(Number);
@@ -97,12 +76,11 @@ export function composeFlag(raw: string, { shape, outline, size }: FlagLook): st
     return `<rect x="${inset}" y="${inset}" width="${width - inset * 2}" height="${height - inset * 2}"${radius}${paint}/>`;
   };
   const line = Math.max(width, height) * outlineShare;
-  const scale = size / Math.max(width, height);
-  const clip = "munui-flag";
+  const clip = `munui-flag-${shape}`;
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${round(width * scale)}" height="${round(height * scale)}" viewBox="0 0 ${width} ${height}">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">`,
     `<defs><clipPath id="${clip}">${frame(0, "")}</clipPath></defs>`,
-    `<g clip-path="url(#${clip})">${inner}</g>`,
+    `<g fill="#000" clip-path="url(#${clip})">${inner}</g>`,
     outline
       ? frame(
           line / 2,
@@ -112,5 +90,3 @@ export function composeFlag(raw: string, { shape, outline, size }: FlagLook): st
     "</svg>",
   ].join("");
 }
-
-const round = (value: number) => Math.round(value * 1000) / 1000;

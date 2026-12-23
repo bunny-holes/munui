@@ -28,10 +28,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/readme/sets.dark.svg" />
-  <img src="docs/readme/sets.light.svg" width="880" alt="세트 열 개의 같은 뜻 견본 여섯(집, 검색, 별, 하트, 설정, 사람): Material Symbols, Tabler Icons, Phosphor, Lucide, Heroicons, Material Design Icons, Fluent UI Color, Fluent Emoji, SVG Logos, Circle Flags. / Six matching samples from ten of the 58 sets." />
+  <img src="docs/readme/sets.light.svg" width="880" alt="세트 열 개의 같은 뜻 견본 여섯(집, 검색, 별, 하트, 설정, 사람): Material Symbols, Tabler Icons, Phosphor, Lucide, Heroicons, Material Design Icons, Fluent UI Color, Fluent Emoji, SVG Logos, Devicon. / Six matching samples from ten of the 57 sets." />
 </picture>
 
-<sub>The same six icons across ten of the 58 sets · 58개 세트 가운데 열 개의 같은 견본 여섯</sub>
+<sub>The same six icons across ten of the 57 sets · 57개 세트 가운데 열 개의 같은 견본 여섯</sub>
 
 </div>
 
@@ -39,24 +39,24 @@
 
 ## English
 
-**munui** (무늬, Korean for _pattern_ — the shape carved on a surface) is an icon specimen book for PowerPoint: 58 icon
+**munui** (무늬, Korean for _pattern_ — the shape carved on a surface) is an icon specimen book for PowerPoint: 57 icon
 sets bound into one task pane. Leaf through them, choose the set that suits your deck, match its weight, color and
 background, and place it on the current slide as crisp SVG.
 
 ### Features
 
-|                                 |                                                                                                                     |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **81,000+ icons, 58 sets**      | Material Symbols, Tabler, Phosphor, Lucide, Fluent UI, Heroicons, brand logos, Fluent Emoji, circle flags and more. |
-| **Search in Korean or English** | Every set is searchable in both languages, on device. Search all sets at once and compare them side by side.        |
-| **Pick by design**              | Filter sets by look — line, fill, two-tone, color, logo — and compare the same six samples across sets.             |
-| **Weight, color, background**   | Step through weights, pick any color, and lay a square, rounded or circle background behind the icon.               |
-| **Insert or copy**              | Double-click or press _Insert_ to place the icon as it looks right now. Copy the SVG to paste anywhere else.        |
-| **Edit on the slide**           | Select an inserted icon to swap it, restyle several at once, or load it back into the pane.                         |
-| **Photos that fit**             | Select a shape or picture and the photo is cropped to its place and ratio.                                          |
-| **Works in AI apps**            | Add `https://munui.xiyo.dev/mcp` to Claude or ChatGPT ([how to](https://munui.xiyo.dev/connect)). No sign-up.       |
-| **History**                     | Icons you inserted or copied are kept on this device with their set and style, ready to pick again.                 |
-| **Sharp at any size**           | Everything lands as SVG, so it stays sharp however far you scale it.                                                |
+|                                 |                                                                                                                       |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **81,000+ icons, 57 sets**      | Material Symbols, Tabler, Phosphor, Lucide, Fluent UI, Heroicons, brand logos, Fluent Emoji, national flags and more. |
+| **Search in Korean or English** | Every set is searchable in both languages, on device. Search all sets at once and compare them side by side.          |
+| **Pick by design**              | Filter sets by look — line, fill, two-tone, color, logo — and compare the same six samples across sets.               |
+| **Weight, color, background**   | Step through weights, pick any color, and lay a square, rounded or circle background behind the icon.                 |
+| **Insert or copy**              | Double-click or press _Insert_ to place the icon as it looks right now. Copy the SVG to paste anywhere else.          |
+| **Edit on the slide**           | Select an inserted icon to swap it, restyle several at once, or load it back into the pane.                           |
+| **Photos that fit**             | Select a shape or picture and the photo is cropped to its place and ratio.                                            |
+| **Works in AI apps**            | Add `https://munui.xiyo.dev/mcp` to Claude or ChatGPT ([how to](https://munui.xiyo.dev/connect)). No sign-up.         |
+| **History**                     | Icons you inserted or copied are kept on this device with their set and style, ready to pick again.                   |
+| **Sharp at any size**           | Everything lands as SVG, so it stays sharp however far you scale it.                                                  |
 
 Only sets that can be used on slides without attribution (MIT, ISC, Apache-2.0, CC0) are included.
 
@@ -120,7 +120,7 @@ Send ideas or problems at <https://munui.xiyo.dev/suggestions> — no sign-up ne
 
 |                             |                                                                                                                                         |
 | --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **58개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 6개. Material Symbols, Tabler, Phosphor, Lucide 등.                              |
+| **57개 세트, 8만 1천여 개** | 아이콘 세트 45개, 로고 세트 7개, 이모지·그림·국기 세트 5개. Material Symbols, Tabler, Phosphor, Lucide 등.                              |
 | **뜻으로 찾기**             | 모든 세트를 한글과 영어로 기기 안에서 찾는다. "비용 절감", "리스크" 같은 업무 말도 그 뜻의 그림으로 잇는다.                             |
 | **사진**                    | Unsplash, Pixabay, 한국관광공사 등 11곳의 사진·일러스트·텍스처를 한 번에 찾아 넣는다.                                                   |
 | **디자인으로 고르기**       | 세트를 선·면·두 톤·컬러·로고로 거르고, 같은 뜻의 견본 여섯으로 견준다.                                                                  |

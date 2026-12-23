@@ -9,6 +9,8 @@ afterEach(() => {
   // 세트를 고르면 저장소에 남아 다음 시험의 첫 세트가 바뀐다.
   localStorage.removeItem("munui.set");
   localStorage.removeItem("munui.size");
+  localStorage.removeItem("munui.flag.shape");
+  localStorage.removeItem("munui.flag.outline");
 });
 
 describe("IconPickerState", () => {
@@ -42,6 +44,28 @@ describe("IconPickerState", () => {
     expect(picker.scope).toBe("set");
     expect(picker.set.id).toBe("lucide");
     expect(picker.selected).toBeNull();
+  });
+
+  it("세트를 보다가 맨 앞에 끼운 국기를 고르면 국기 값을 따르고, 돌아오면 세트 값이 그대로다", () => {
+    const picker = new IconPickerState(iconSets, defaultValues);
+    picker.setOption("weight", 700);
+    picker.select("flags/kr");
+    expect(picker.home.id).toBe("material-symbols");
+    expect(picker.homeValues.weight).toBe(700);
+    expect(picker.svgUrl).toBe("sets/flags/circle/kr.svg");
+    picker.setOption("style", "rect");
+    picker.setOption("outline", false);
+    picker.select("home");
+    expect(picker.values.weight).toBe(700);
+    expect(picker.values.style).toBe("outlined");
+    // 국기 모양은 다음 국기와 다음 작업창에도 남는다.
+    picker.select("flags/jp");
+    expect(picker.svgUrl).toBe("sets/flags/rect-plain/jp.svg");
+    picker.clear();
+    expect(picker.values.weight).toBe(700);
+    const next = new IconPickerState(iconSets, defaultValues);
+    next.chooseSet("flags");
+    expect(next.values).toEqual({ style: "rect", outline: false });
   });
 
   it("기록의 아이콘을 그때 값으로 다시 고른다. 전체 세트에서는 전체 세트에 머문다", () => {

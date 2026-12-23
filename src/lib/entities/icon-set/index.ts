@@ -32,6 +32,7 @@ export {
   withBackground,
 } from "./lib/compose.util.js";
 export { pngOfSvg } from "./lib/raster.util.js";
+export { flagSet, flagShapes, lookOn, movedIcon, type FlagShape } from "./lib/flags.util.js";
 export { defaultValues, iconSets } from "./lib/registry.util.js";
 export { iconifySpecs, shardCount, shardOf, type IconifySpec } from "./lib/iconify.util.js";
 export {

@@ -22,6 +22,8 @@
      * 않고 테두리로 표시하고, 어두운 화면에서는 그림 뒤에 흰 바탕을 깐다.
      */
     fixedColor?: boolean | ((name: string) => boolean);
+    /** 제 모양으로 잘린 그림(국기)이면 true. 어두운 화면에서도 흰 바탕을 깔지 않는다. */
+    bare?: (name: string) => boolean;
     /** 칸에 보이는 이름. 전체 세트에서는 `세트/아이콘` 대신 "아이콘 · 세트"를 보인다. */
     label?: (name: string) => string;
     /** 여러 개 고른 칸들. 둘 이상일 때만 찬다. */
@@ -47,6 +49,7 @@
     onPick,
     onMore,
     fixedColor = false,
+    bare = () => false,
     label = (name) => name,
     marked = [],
     onMark,
@@ -244,7 +247,7 @@
                 class={[
                   "aspect-square w-[44%]",
                   colorFixed(icon.name)
-                    ? "dark:rounded-sm dark:bg-white dark:p-[4%]"
+                    ? !bare(icon.name) && "dark:rounded-sm dark:bg-white dark:p-[4%]"
                     : pressed(icon.name)
                       ? "invert dark:invert-0"
                       : "dark:invert",

@@ -146,7 +146,9 @@
                 loading="lazy"
                 class={[
                   "size-6 justify-self-center object-contain",
-                  set.fixedColor ? "dark:rounded-sm dark:bg-white dark:p-px" : "dark:invert",
+                  !set.fixedColor
+                    ? "dark:invert"
+                    : set.id !== "flags" && "dark:rounded-sm dark:bg-white dark:p-px",
                 ]}
               />
             {/each}

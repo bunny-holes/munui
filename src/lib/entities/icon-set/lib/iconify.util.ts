@@ -1,3 +1,4 @@
+import { nationInCircleFlags } from "./flags.util.js";
 import type {
   DesignLook,
   IconCatalog,
@@ -348,7 +349,7 @@ export const iconifySpecs: readonly IconifySpec[] = [
   {
     prefix: "circle-flags",
     looks: ["color"],
-    title: "Circle Flags (국기)",
+    title: "Circle Flags (지역 깃발)",
     homepage: "https://github.com/HatScripts/circle-flags",
     license: {
       name: "MIT",
@@ -356,6 +357,8 @@ export const iconifySpecs: readonly IconifySpec[] = [
     },
     kind: "picture",
     fixedColor: true,
+    // 나라와 국제기구는 국기 세트에 더 나은 그림이 있다.
+    exclude: nationInCircleFlags,
   },
   {
     prefix: "ion",
@@ -649,28 +652,6 @@ export const iconifySpecs: readonly IconifySpec[] = [
     title: "Iconito Food (음식 그림)",
     homepage: "https://github.com/iconi-to/free-food",
     license: { name: "MIT", url: "https://github.com/iconi-to/free-food/blob/main/LICENSE" },
-    kind: "picture",
-    fixedColor: true,
-  },
-  {
-    prefix: "flag",
-    looks: ["color"],
-    title: "Flag Icons (사각 국기)",
-    homepage: "https://flagicons.lipis.dev",
-    license: { name: "MIT", url: "https://github.com/lipis/flag-icons/blob/main/LICENSE" },
-    kind: "picture",
-    fixedColor: true,
-    variants: [
-      { value: "4x3", label: "4:3", suffix: "-4x3" },
-      { value: "1x1", label: "1:1", suffix: "-1x1" },
-    ],
-  },
-  {
-    prefix: "flagpack",
-    looks: ["color"],
-    title: "Flagpack (국기)",
-    homepage: "https://flagpack.xyz",
-    license: { name: "MIT", url: "https://github.com/Yummygum/flagpack-core/blob/main/LICENSE" },
     kind: "picture",
     fixedColor: true,
   },
