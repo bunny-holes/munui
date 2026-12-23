@@ -210,6 +210,15 @@ describe("뜻 표로 읽은 검색어", () => {
     expect(names(searchIcons(list, "저장", { english: "save", known }))).toEqual(["save"]);
   });
 
+  it("상표는 로고라는 말을 붙여도 이름만 있는 아이콘을 찾는다", () => {
+    const icons = [icon("kakaotalk", 1, [], []), icon("chat", 9, [], [])];
+    const known = () => false;
+    for (const english of ["kakaotalk", "kakaotalk logo design", "kakaotalk logo"])
+      expect(
+        searchIcons(icons, "카카오톡 로고", { english, known }).map(({ name }) => name),
+      ).toEqual(["kakaotalk"]);
+  });
+
   it("그 뜻으로 흔히 그리는 물건으로 찾는다", () => {
     expect(names(searchIcons(list, "채용", { english: "recruitment", known }))).toEqual([
       "person_add",

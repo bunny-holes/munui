@@ -1,0 +1,88 @@
+google|구글|グーグル
+youtube|유튜브,유투브|ユーチューブ
+gmail|지메일|ジーメール
+google drive|구글드라이브|グーグルドライブ
+google chrome|크롬브라우저,구글크롬|グーグルクローム
+google maps|구글지도,구글맵|グーグルマップ
+android|안드로이드|アンドロイド
+apple logo|애플|アップル
+microsoft|마이크로소프트|マイクロソフト
+windows logo|윈도우,윈도우즈|ウィンドウズ
+powerpoint|파워포인트|パワーポイント
+excel|엑셀|エクセル
+microsoft word|워드로고,마이크로소프트워드|ワードロゴ
+microsoft teams|마이크로소프트팀즈,팀즈|チームズ
+outlook logo|아웃룩|アウトルック
+onedrive|원드라이브|ワンドライブ
+kakaotalk|카카오톡,카톡|カカオトーク
+kakao|카카오|カカオ
+naver|네이버|ネイバー
+samsung|삼성,삼성전자|サムスン
+lg|엘지,엘지전자|エルジー
+hyundai|현대자동차,현대차|ヒョンデ,ヒュンダイ
+kia|기아자동차,기아차|キア
+instagram|인스타그램,인스타|インスタグラム,インスタ
+facebook|페이스북|フェイスブック
+messenger|페이스북메신저|フェイスブックメッセンジャー
+whatsapp|왓츠앱,와츠앱|ワッツアップ
+twitter|트위터|ツイッター
+threads logo|스레드앱,쓰레드|スレッズ
+tiktok|틱톡|ティックトック
+telegram|텔레그램|テレグラム
+discord|디스코드|ディスコード
+slack logo|슬랙|スラック
+zoom logo|줌로고|ズームロゴ
+notion logo|노션|ノーション
+figma|피그마|フィグマ
+github|깃허브,깃헙|ギットハブ
+gitlab|깃랩|ギットラボ
+linkedin|링크드인|リンクトイン
+pinterest|핀터레스트|ピンタレスト
+snapchat|스냅챗|スナップチャット
+reddit|레딧|レディット
+netflix|넷플릭스|ネットフリックス
+spotify|스포티파이|スポティファイ
+twitch|트위치|ツイッチ
+amazon|아마존|アマゾン
+aws|아마존웹서비스|アマゾンウェブサービス
+paypal|페이팔|ペイパル
+visa logo|비자카드|ビザカード
+mastercard|마스터카드|マスターカード
+starbucks|스타벅스|スターバックス
+mcdonalds|맥도날드|マクドナルド
+nike|나이키|ナイキ
+adidas|아디다스|アディダス
+tesla|테슬라|テスラ
+toyota|토요타,도요타|トヨタ
+honda|혼다|ホンダ
+bmw|비엠더블유|ビーエムダブリュー
+audi|아우디|アウディ
+volkswagen|폭스바겐|フォルクスワーゲン
+intel|인텔|インテル
+nvidia|엔비디아|エヌビディア
+amd|에이엠디|エーエムディー
+sony|소니|ソニー
+nintendo|닌텐도|ニンテンドー
+playstation|플레이스테이션|プレイステーション
+xbox|엑스박스|エックスボックス
+openai|오픈에이아이|オープンエーアイ
+claude logo|클로드|クロード
+gemini logo|제미나이,제미니|ジェミニ
+docker|도커|ドッカー
+kubernetes|쿠버네티스|クバネティス
+python logo|파이썬|パイソン
+javascript|자바스크립트|ジャバスクリプト
+java logo|자바|ジャバ
+react logo|리액트|リアクト
+wordpress|워드프레스|ワードプレス
+photoshop|포토샵|フォトショップ
+adobe|어도비|アドビ
+airbnb|에어비앤비|エアビーアンドビー
+uber|우버|ウーバー
+dropbox|드롭박스|ドロップボックス
+salesforce|세일즈포스|セールスフォース
+oracle logo|오라클|オラクル
+ibm|아이비엠|アイビーエム
+linux|리눅스|リナックス
+bluetooth|블루투스로고|ブルートゥースロゴ
+ethereum|이더리움|イーサリアム

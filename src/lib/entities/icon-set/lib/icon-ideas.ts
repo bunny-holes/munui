@@ -240,6 +240,8 @@ failure|cancel,mood sad,thumb down,error
 victory|trophy,award,medal,emoji events
 first place|trophy,medal,looks one,military tech
 winner podium|podium,leaderboard,trophy,medal
+excel|excel,spreadsheet,table view
+chatgpt ai|openai,chatgpt,robot
 reservation|event available,calendar check,bookmark
 `;
 
@@ -258,6 +260,9 @@ const ideas: ReadonlyMap<string, readonly string[]> = new Map(
 export function ideasOf(english: string): string[] {
   const known = ideas.get(english);
   if (known) return [...new Set([english, ...known])];
+  // 상표 아이콘의 이름은 "kakaotalk"뿐이라, "카카오톡 로고"는 로고를 떼고 찾는다.
+  const brand = english.replace(/ logo( design)?$/, "");
+  if (brand !== english) return [...new Set([brand, ...(ideas.get(brand) ?? []), english])];
   // 여러 낱말이면 그 안의 아는 표현("recruitment", "strategy")으로 찾는다.
   const inside = [...ideas].flatMap(([key, words]) =>
     ` ${english} `.includes(` ${key} `) ? [key, ...words] : [],

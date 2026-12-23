@@ -350,6 +350,10 @@
   const nothingHere = $derived(
     !crossed && Boolean(catalog) && results.length === 0 && query.trim() !== "",
   );
+  /** 조금만 맞으면 찾던 것이 아니기 쉽다("삼성"에 태블릿 하나). 목록 끝에 전체 세트로 가는 길을 둔다. */
+  const fewHere = $derived(
+    !crossed && query.trim() !== "" && results.length > 0 && results.length <= 24,
+  );
   $effect(() => {
     if ((nothingHere || everywhere) && !searchIndex) onNeedIndex?.();
   });
@@ -768,6 +772,15 @@
           {onMark}
           starred={isStarred}
         />
+        {#if fewHere}
+          <button
+            type="button"
+            class={["h-11 border-y border-line-division text-sm font-semibold", row]}
+            onclick={() => onSetChange("*")}
+          >
+            {t("elsewhere.all")}
+          </button>
+        {/if}
       {:else if failure}
         <div role="alert" class={["flex flex-col gap-2 p-3 text-sm"]}>
           <p class={["font-semibold"]}>{t("failure.catalog")}</p>

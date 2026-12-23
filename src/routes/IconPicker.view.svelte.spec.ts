@@ -366,6 +366,13 @@ describe("IconPicker.view", () => {
     await expect.element(page.getByText("2개 보기")).toBeVisible();
   });
 
+  it("지금 세트에 조금만 맞으면 목록 끝에서 전체 세트로 간다", async () => {
+    const p = props({ query: "home" });
+    await render(IconPicker, p);
+    await page.getByRole("button", { name: "전체 세트에서 보기" }).click();
+    expect(p.onSetChange).toHaveBeenCalledWith("*");
+  });
+
   it("세트 고르기는 디자인으로 거르고 세트마다 견본을 그 디자인으로 그리며, 고르면 그 디자인 값과 함께 알린다", async () => {
     const line: IconSetDefinition = {
       ...set,
