@@ -1,4 +1,4 @@
-<!-- @component 고른 아이콘의 미리보기와 즐겨찾기 별, 색(스포이드, 최근 쓴 색 견본), 세트가 넣기 판에 꺼낸 값(굵기 같은 것), 넣기와 복사. 자주 손대지 않는 모양 설정(배경, 스타일, 채움, 넣는 크기)은 설정 심볼 뒤로 접는다. 이름표는 심볼이고 뜻은 툴팁에 둔다. 위의 아이콘 격자와 같은 네 칸에 맞춘다. -->
+<!-- @component 고른 아이콘의 미리보기와 즐겨찾기 별, 색(스포이드, 최근 쓴 색 견본), 배경, 세트가 넣기 판에 꺼낸 값(굵기 같은 것), 넣기와 복사. 자주 손대지 않는 모양 설정(스타일, 채움, 넣는 크기)은 설정 심볼 뒤로 접는다. 이름표는 심볼이고 뜻은 툴팁에 둔다. 위의 아이콘 격자와 같은 네 칸에 맞춘다. -->
 <script lang="ts">
   import type {
     ChoiceOption,
@@ -7,12 +7,12 @@
     OptionValues,
   } from "#lib/entities/icon-set/index.js";
   import type { Snippet } from "svelte";
-  import { insertSize, insertSizes, svgSize } from "#lib/entities/icon-set/index.js";
+  import { insertSize, svgSize } from "#lib/entities/icon-set/index.js";
   import { t } from "#lib/shared/i18n/index.js";
   import { read, write } from "#lib/shared/storage/index.js";
-  import Choices from "./Choices.view.svelte";
   import { cell, idle, primary } from "./pane-classes.js";
   import Glyph from "./Glyph.view.svelte";
+  import SizeSteps from "./SizeSteps.view.svelte";
   import StepSlider from "./StepSlider.view.svelte";
 
   type Props = {
@@ -37,7 +37,9 @@
     onCopy: () => void;
     /** 그림이 제 색을 지녀(컬러 로고) 색을 바꿀 수 없으면 true. 색 대신 그렇다고 적는다. */
     fixedColor?: boolean;
-    /** 설정 심볼 뒤에 접어 두는 모양 설정(배경, 스타일, 채움). */
+    /** 미리보기 바로 아래에 늘 보이는 배경 고르기. */
+    backdrop?: Snippet;
+    /** 설정 심볼 뒤에 접어 두는 모양 설정(스타일, 채움). */
     settings?: Snippet;
     /** 넣는 크기 단계를 접힌 설정에 둘지. */
     sized?: boolean;
@@ -72,6 +74,7 @@
     onInsert,
     onCopy,
     fixedColor = false,
+    backdrop,
     settings,
     sized = false,
     count = 1,
@@ -264,6 +267,10 @@
       {/if}
     </div>
 
+    {#if backdrop}
+      <div class={["col-span-4 grid"]}>{@render backdrop()}</div>
+    {/if}
+
     {#each options as option (option.key)}
       <div class={["col-span-4 grid"]}>
         <StepSlider
@@ -284,27 +291,7 @@
           {@render swatches(recentColors, t("insert.recentColors"))}
         {/if}
         {#if sized}
-          <div class={["grid h-9 grid-cols-[2.5rem_repeat(4,1fr)] gap-px bg-line-division"]}>
-            <span class={["flex items-center justify-center bg-surface-50-950"]}>
-              <Glyph name="size" />
-            </span>
-            <Choices
-              label={t("insert.size")}
-              name="insert-size"
-              items={insertSizes.map((step) => ({
-                value: step.value,
-                label: `${step.label} · ${step.value}pt`,
-              }))}
-              value={size}
-              onChoose={(value) => onLook({ size: value })}
-              class="col-span-4 grid grid-cols-subgrid gap-px"
-              cell="bg-surface-50-950 text-xs text-surface-700-300 tabular-nums has-checked:font-semibold"
-            >
-              {#snippet face(item)}
-                <span aria-hidden="true">{item.value}pt</span>
-              {/snippet}
-            </Choices>
-          </div>
+          <SizeSteps name="insert-size" {size} onSize={(value) => onLook({ size: value })} />
         {/if}
         {#if settings}
           <div class={["bg-surface-50-950"]}>{@render settings()}</div>

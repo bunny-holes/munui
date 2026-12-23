@@ -14,6 +14,8 @@ export interface SavedIcon {
 export const recentLimit = 48;
 export const favoritesLimit = 240;
 export const favoritePhotosLimit = 120;
+/** 기억하는 최근 국기 수. */
+export const flagLimit = 8;
 /** 넣기 판에 보이는 최근 쓴 색 수. */
 export const colorLimit = 8;
 
@@ -49,6 +51,15 @@ export class RecentIcons extends SavedIcons {
   constructor() {
     super("munui.recent", recentLimit, isSavedIcon);
   }
+}
+
+/** 최근 넣거나 복사한 국기의 코드. 국기 탭의 "자주 쓰는 국기" 앞에 선다. */
+export class RecentFlags extends SavedList<string> {
+  constructor() {
+    super("munui.flags", flagLimit, (value): value is string => typeof value === "string");
+  }
+
+  add = (code: string): void => this.save([code, ...this.items.filter((other) => other !== code)]);
 }
 
 /** 별을 누른 아이콘. 세트 고르기 맨 위의 "즐겨찾기"가 이것을 격자로 보인다. */

@@ -16,6 +16,7 @@ import {
 } from "../src/lib/entities/icon-set/index.js";
 import { languages as officeLanguages } from "../src/lib/shared/i18n/lib/locale.util.ts";
 import { addLocal, borrowFromMaterial, type LocalEntry } from "./sources/borrow.ts";
+import { writeFlagFiles } from "./sources/flag-files.ts";
 import { nameFlags } from "./sources/flags.ts";
 import * as iconify from "./sources/iconify.ts";
 import { pickSamples } from "./sources/samples.ts";
@@ -157,6 +158,7 @@ for (const set of iconSets) {
     ...drawings,
   };
   await writeFile(join(out, `${set.id}.json`), JSON.stringify(catalog));
+  if (set.id === "flag") await writeFlagFiles(out, catalog);
   const spec = iconifySpecs.find((candidate) => candidate.prefix === set.id);
   index[set.id] = icons.map((icon) => [icon.name, icon.tags.slice(0, 6), icon.popularity]);
   const setLanguages = new Set(icons.flatMap((icon) => Object.keys(icon.local ?? {})));

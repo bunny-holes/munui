@@ -108,6 +108,30 @@ export function composeSvg(raw: string, look: IconLook): string {
   ].join("");
 }
 
+const white = "#ffffff";
+
+/**
+ * 배경 모양을 고를 때 함께 바뀌는 색. 처음 배경은 흰색이라 흰 슬라이드에서 보이지 않으므로, 배경을 켜면 지금 아이콘 색이
+ * 배경이 되고 아이콘은 희어진다. 끄면 되돌린다. 배경색을 직접 골랐으면 그 색을 지킨다. 제 색을 지닌 그림(`fixed`)은 옅은
+ * 바탕만 깐다.
+ */
+export function withBackground(
+  look: IconLook,
+  background: BackgroundShape,
+  fixed = false,
+): Partial<IconLook> {
+  const { color, backgroundColor } = look;
+  if (background === "none")
+    return look.background !== "none" && !fixed && color === white && backgroundColor !== white
+      ? { background, color: backgroundColor, backgroundColor: white }
+      : { background };
+  if (look.background !== "none" || backgroundColor !== white) return { background };
+  if (fixed) return { background, backgroundColor: "#e8edf6" };
+  return color === white
+    ? { background, backgroundColor: "#1f1f1f" }
+    : { background, backgroundColor: color, color: white };
+}
+
 /** 배경까지 친 긴 변이 아이콘 긴 변의 몇 배인지. */
 export const growthOf = (look: Pick<IconLook, "background">): number =>
   look.background === "none" ? 1 : 1 / iconShare;

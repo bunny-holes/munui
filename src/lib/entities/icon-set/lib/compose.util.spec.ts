@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { IconLook } from "../model/types.js";
-import { composeSvg, safeColor, svgBox, svgDataUrl, svgSize } from "./compose.util.js";
+import {
+  composeSvg,
+  safeColor,
+  svgBox,
+  svgDataUrl,
+  svgSize,
+  withBackground,
+} from "./compose.util.js";
 
 // Google이 주는 Material Symbols SVG와 같은 모양(viewBox가 음수에서 시작한다).
 const material =
@@ -84,6 +91,32 @@ describe("composeSvg", () => {
 
   it("SVG가 아니면 던진다", () => {
     expect(() => composeSvg("<html></html>", look())).toThrow();
+  });
+});
+
+describe("withBackground", () => {
+  it("처음 켜면 아이콘 색이 배경이 되고 아이콘은 희어지며, 끄면 되돌아온다", () => {
+    const before = look({ color: "#2255bb" });
+    const on = { ...before, ...withBackground(before, "circle") };
+    expect(on).toEqual(
+      look({ color: "#ffffff", background: "circle", backgroundColor: "#2255bb" }),
+    );
+    expect({ ...on, ...withBackground(on, "none") }).toEqual(before);
+  });
+
+  it("모양만 바꾸거나 배경색을 골라 두었으면 색을 건드리지 않는다", () => {
+    const on = look({ background: "circle", backgroundColor: "#ffcc00" });
+    expect(withBackground(on, "square")).toEqual({ background: "square" });
+    expect(withBackground({ ...on, background: "none" }, "square")).toEqual({
+      background: "square",
+    });
+  });
+
+  it("제 색을 지닌 그림은 옅은 바탕만 깔고 아이콘 색은 그대로다", () => {
+    expect(withBackground(look(), "rounded", true)).toEqual({
+      background: "rounded",
+      backgroundColor: "#e8edf6",
+    });
   });
 });
 

@@ -29,6 +29,7 @@ export {
   svgBox,
   svgDataUrl,
   svgSize,
+  withBackground,
 } from "./lib/compose.util.js";
 export { pngOfSvg } from "./lib/raster.util.js";
 export { defaultValues, iconSets } from "./lib/registry.util.js";

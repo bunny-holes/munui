@@ -79,9 +79,9 @@ function props(change: Partial<Props> = {}): Props {
   };
 }
 
-/** 접힌 설정(배경, 스타일, 채움, 넣는 크기)을 펼친다. */
+/** 접힌 설정(스타일, 채움, 넣는 크기)을 펼친다. */
 async function openSettings(): Promise<void> {
-  await page.getByRole("button", { name: "설정 · 배경, 스타일, 넣는 크기" }).click();
+  await page.getByRole("button", { name: "설정 · 스타일, 넣는 크기" }).click();
 }
 
 // ---- 시험 ----
@@ -148,7 +148,11 @@ describe("IconPicker.view", () => {
     await page.getByRole("checkbox", { name: "채움" }).click();
     expect(p.onOption).toHaveBeenCalledWith("fill", true);
     await page.getByRole("radio", { name: "원 배경" }).click();
-    expect(p.onLook).toHaveBeenCalledWith({ background: "circle" });
+    expect(p.onLook).toHaveBeenCalledWith({
+      background: "circle",
+      backgroundColor: "#1f1f1f",
+      color: "#ffffff",
+    });
   });
 
   it("칸 수를 고르면 onColumns를 부르고, 세 칸부터는 이름을 보인다", async () => {
@@ -321,7 +325,7 @@ describe("IconPicker.view", () => {
     const logos: IconSetDefinition = { ...set, id: "logos", kind: "logo", fixedColor: true };
     await render(IconPicker, props({ sets: [set, logos], set: logos, selected: "home" }));
     await expect.element(page.getByRole("img", { name: "원래 색을 그대로 씁니다" })).toBeVisible();
-    expect(document.querySelector('input[type="color"]:not([title="배경색"])')).toBeNull();
+    expect(page.getByLabelText("색", { exact: true }).elements()).toHaveLength(0);
     const chosen = page.getByRole("button", { name: "home", pressed: true });
     expect(chosen.element().querySelector("img")?.className).not.toContain("invert");
   });
@@ -534,18 +538,16 @@ describe("IconPicker.view", () => {
     expect(getComputedStyle(select).appearance).toBe("base-select");
   });
 
-  it("배경은 설정 심볼 뒤에 접혀 있고, 펼치면 미리보기 아래 한 줄이다", async () => {
+  it("배경은 설정을 펼치지 않아도 미리보기 아래 한 줄에 보인다", async () => {
     const look = {
       color: "#1f1f1f",
       background: "circle",
       backgroundColor: "#ffffff",
     } as const;
     await render(IconPicker, props({ look }));
-    expect(page.getByRole("radio", { name: /배경/ }).elements()).toHaveLength(0);
-    const toggle = page.getByRole("button", { name: "설정 · 배경, 스타일, 넣는 크기" });
-    await expect.element(toggle).toHaveAttribute("aria-expanded", "false");
-    await openSettings();
-    await expect.element(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect
+      .element(page.getByRole("button", { name: "설정 · 스타일, 넣는 크기" }))
+      .toHaveAttribute("aria-expanded", "false");
     const radios = page.getByRole("radio", { name: /배경/ }).elements();
     expect(radios).toHaveLength(4);
     expect(new Set(radios.map((radio) => radio.getBoundingClientRect().y)).size).toBe(1);

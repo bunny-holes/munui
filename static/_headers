@@ -18,5 +18,8 @@
 /sample-photo.webp
   Cache-Control: public, max-age=86400
 
+/sets/flags/*
+  Cache-Control: public, max-age=604800
+
 /samples/*
   Cache-Control: public, max-age=86400

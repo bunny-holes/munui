@@ -1,6 +1,7 @@
 <!-- @component 작업창 배선: 세트 목록과 고른 아이콘의 SVG를 받아 IconPicker에 잇고, 넣기와 복사를 PowerPoint에 맡긴다. 여러 개 골랐으면 차례로 넣고, 즐겨찾기와 최근 쓴 색을 이 기기에 남긴다. 목록만 기다려 그리고, 아이콘 그림은 화면을 붙잡지 않고 오는 대로 따라온다. -->
 <script lang="ts">
   import {
+    composeSvg,
     crossKey,
     defaultValues,
     fetchDrawings,
@@ -8,11 +9,14 @@
     fetchLocalCatalog,
     iconifySpecs,
     fetchSamples,
+    fetchSvg,
     growthOf,
     iconSets,
     pngOfSvg,
     svgBox,
     svgDataUrl,
+    withBackground,
+    type BackgroundShape,
   } from "#lib/entities/icon-set/index.js";
   import { locale, t } from "#lib/shared/i18n/index.js";
   import { readerFor, readingOf, type Reader } from "#lib/shared/meaning/index.js";
@@ -153,6 +157,36 @@
     };
   });
   const preview = $derived(shown && shown.name === picker.selected ? svgDataUrl(shown.svg) : null);
+
+  /** 고른 아이콘의 원래 그림. 배경 칸마다 이것을 그려 견주게 한다. */
+  let raw = $state.raw<{ url: string; svg: string } | null>(null);
+  $effect(() => {
+    const url = picker.svgUrl;
+    if (!url) return;
+    let stale = false;
+    fetchSvg(url).then(
+      (svg) => {
+        if (!stale) raw = { url, svg };
+      },
+      () => {},
+    );
+    return () => {
+      stale = true;
+    };
+  });
+  const faces = $derived.by(() => {
+    const { look, set, svgUrl } = picker;
+    if (!raw || raw.url !== svgUrl) return undefined;
+    const { svg } = raw;
+    const face = (background: BackgroundShape) =>
+      svgDataUrl(composeSvg(svg, { ...look, ...withBackground(look, background, set.fixedColor) }));
+    return {
+      none: face("none"),
+      square: face("square"),
+      rounded: face("rounded"),
+      circle: face("circle"),
+    };
+  });
 
   /** 누르는 순간의 모양으로 SVG를 만든다. 받지 못하면 까닭을 알린다. */
   async function current(): Promise<string | null> {
@@ -403,6 +437,7 @@
     {searchIndex}
     {hint}
     {drawn}
+    {faces}
     {catalog}
     failure={null}
     onRetry={() => {}}
@@ -415,6 +450,7 @@
       {searchIndex}
       {hint}
       {drawn}
+      {faces}
       catalog={undefined}
       failure={null}
       onRetry={() => {}}
@@ -428,6 +464,7 @@
       {searchIndex}
       {hint}
       {drawn}
+      {faces}
       catalog={undefined}
       failure={String(error)}
       onRetry={reset}

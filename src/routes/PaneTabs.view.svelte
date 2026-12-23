@@ -23,7 +23,7 @@
 >
   <Tabs.List
     aria-label={t("tabs.label")}
-    class="absolute start-0 top-0 z-10 m-0 flex h-11 w-(--tabs-w,5rem) undefined border-e border-b-0 p-0 border-line-division"
+    class="absolute start-0 top-0 z-10 m-0 flex h-11 w-(--tabs-w,5rem) border-e border-b-0 p-0 border-line-division"
   >
     {#each tabs as item (item.value)}
       <Tabs.Trigger

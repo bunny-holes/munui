@@ -1,4 +1,4 @@
-<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 맨 위에 즐겨찾기, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 옆에 별·색, 아래에 굵기, 설정 심볼 뒤에 배경·스타일·채움·크기). 이름표는 심볼이고 뜻은 툴팁에 둔다. 목록이 오기 전에는 격자 자리에 안내만 둔다. 키보드: "/"는 검색 칸, Ctrl(⌘)+C는 복사, Esc는 고르기 풀기. 격자 안의 화살표와 Enter는 IconGrid가 받는다. -->
+<!-- @component 작업창 전체: 검색과 기록·도움말(대화 상자), 세트 고르기(대화 상자, 맨 위에 즐겨찾기, 디자인으로 거르기), 도움말에서 여는 건의(대화 상자), 칸 수, 아이콘 격자, 넣기 판(미리보기 옆에 별·색, 아래에 배경과 굵기, 설정 심볼 뒤에 스타일·채움·크기). 이름표는 심볼이고 뜻은 툴팁에 둔다. 목록이 오기 전에는 격자 자리에 안내만 둔다. 키보드: "/"는 검색 칸, Ctrl(⌘)+C는 복사, Esc는 고르기 풀기. 격자 안의 화살표와 Enter는 IconGrid가 받는다. -->
 <script lang="ts">
   import { version } from "$app/env";
   import { untrack, type Snippet } from "svelte";
@@ -10,6 +10,7 @@
     searchAcross,
     searchIcons,
     splitKey,
+    withBackground,
     type BackgroundShape,
     type ChoiceOption,
     type DesignLook,
@@ -51,6 +52,8 @@
     limit: number;
     columns: Columns;
     preview: string | null;
+    /** 고른 아이콘에 배경마다 입힌 견본(data URL). 없으면 배경 칸에 도형만 보인다. */
+    faces?: Record<BackgroundShape, string>;
     canInsert: boolean;
     /** 도움말의 건의하기가 여는 대화 상자 안. 열 때만 그린다. */
     suggest?: Snippet;
@@ -125,6 +128,7 @@
     limit,
     columns,
     preview,
+    faces,
     canInsert,
     busy,
     error,
@@ -445,19 +449,31 @@
     works(key, values[key]) ? values[key] : fallback;
 </script>
 
-{#snippet lookSettings()}
-  <div class={["grid h-9 grid-cols-5 gap-px bg-line-division"]}>
+<!-- 칸마다 고른 아이콘을 그 배경으로 그려 보인다. 슬라이드가 대개 희어서 칸도 어두운 화면에서까지 희다. -->
+{#snippet backdrop()}
+  <div class={["grid h-10 grid-cols-5 gap-px bg-line-division"]}>
     <Choices
       label={t("background.label")}
       name="background"
       items={backgrounds.map((item) => ({ ...item, label: t(item.label) }))}
       value={look.background}
-      onChoose={(background) => onLook({ background })}
+      onChoose={(shape) => onLook(withBackground(look, shape, set.fixedColor))}
       class="col-span-4 grid grid-cols-subgrid gap-px"
-      cell="bg-surface-50-950 text-surface-600-400"
+      cell={faces
+        ? "bg-surface-50 text-surface-600 has-checked:bg-primary-50 has-checked:shadow-[inset_0_0_0_2px] has-checked:shadow-accent not-has-checked:hover:bg-surface-100"
+        : "bg-surface-50-950 text-surface-600-400"}
     >
       {#snippet face(item)}
-        <span aria-hidden="true" class={["size-4", item.shape]}></span>
+        {#if faces}
+          <img
+            src={faces[item.value]}
+            alt=""
+            draggable="false"
+            class={[item.value === "none" ? "size-5" : "size-7"]}
+          />
+        {:else}
+          <span aria-hidden="true" class={["size-4", item.shape]}></span>
+        {/if}
       {/snippet}
     </Choices>
     <label
@@ -467,57 +483,58 @@
       <span class={["sr-only"]}>{t("background.color")}</span>
       <input
         type="color"
-        class={["swatch h-5 w-8", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
+        class={["swatch size-5", look.background === "none" ? "opacity-25" : "cursor-pointer"]}
         value={look.backgroundColor}
         disabled={look.background === "none"}
         oninput={(event) => onLook({ backgroundColor: event.currentTarget.value })}
       />
     </label>
   </div>
-  {#if settingOptions.length > 0}
-    <div
-      class={[
-        "grid gap-px border-t border-line-division bg-line-division *:bg-surface-50-950",
-        settingOptions.length > 1 ? "grid-cols-2" : "grid-cols-1",
-      ]}
-    >
-      {#each settingOptions as option (option.key)}
-        {#if option.kind === "choice"}
-          <label class={["flex"]} title={option.label}>
-            <span class={["sr-only"]}>{option.label}</span>
-            <select
-              class={[
-                "h-9 w-full items-center pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
-              ]}
-              value={shownValue(option.key, option.default)}
-              onchange={(event) => {
-                const choice = option.choices[event.currentTarget.selectedIndex];
-                onOption(option.key, choice.value);
-              }}
-            >
-              {#each option.choices as choice (choice.value)}
-                <option value={choice.value}>
-                  {tOr(`choice.${option.key}.${choice.value}`, choice.label)}
-                </option>
-              {/each}
-            </select>
-          </label>
-        {:else}
-          <label class={["flex h-9 cursor-pointer items-center justify-between px-3"]}>
-            <span class={["text-sm"]}>{option.label}</span>
-            <input
-              type="checkbox"
-              class={[
-                "checkbox size-4 cursor-pointer rounded-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
-              ]}
-              checked={shownValue(option.key, option.default) === true}
-              onchange={(event) => onOption(option.key, event.currentTarget.checked)}
-            />
-          </label>
-        {/if}
-      {/each}
-    </div>
-  {/if}
+{/snippet}
+
+{#snippet lookSettings()}
+  <div
+    class={[
+      "grid gap-px bg-line-division *:bg-surface-50-950",
+      settingOptions.length > 1 ? "grid-cols-2" : "grid-cols-1",
+    ]}
+  >
+    {#each settingOptions as option (option.key)}
+      {#if option.kind === "choice"}
+        <label class={["flex"]} title={option.label}>
+          <span class={["sr-only"]}>{option.label}</span>
+          <select
+            class={[
+              "h-9 w-full items-center pick cursor-pointer bg-surface-50-950 text-sm -outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
+            ]}
+            value={shownValue(option.key, option.default)}
+            onchange={(event) => {
+              const choice = option.choices[event.currentTarget.selectedIndex];
+              onOption(option.key, choice.value);
+            }}
+          >
+            {#each option.choices as choice (choice.value)}
+              <option value={choice.value}>
+                {tOr(`choice.${option.key}.${choice.value}`, choice.label)}
+              </option>
+            {/each}
+          </select>
+        </label>
+      {:else}
+        <label class={["flex h-9 cursor-pointer items-center justify-between px-3"]}>
+          <span class={["text-sm"]}>{option.label}</span>
+          <input
+            type="checkbox"
+            class={[
+              "checkbox size-4 cursor-pointer rounded-none outline-offset-2 focus-visible:outline-2 focus-visible:outline-accent",
+            ]}
+            checked={shownValue(option.key, option.default) === true}
+            onchange={(event) => onOption(option.key, event.currentTarget.checked)}
+          />
+        </label>
+      {/if}
+    {/each}
+  </div>
 {/snippet}
 
 <svelte:window onkeydown={onWindowKey} />
@@ -537,7 +554,7 @@
           dir="auto"
           aria-keyshortcuts="/"
           class={[
-            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[19.5rem]/pane:pe-2 @max-[19.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-accent",
+            "peer w-full border-0 bg-transparent ps-3 pe-9 text-base text-ellipsis @max-[24rem]/pane:pe-2 @max-[19.5rem]/pane:text-sm -outline-offset-2 placeholder:text-surface-600-400 focus-visible:outline-2 focus-visible:outline-accent",
           ]}
           placeholder={t("search.label")}
           value={query}
@@ -551,7 +568,7 @@
         <kbd
           aria-hidden="true"
           class={[
-            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[19.5rem]/pane:hidden",
+            "pointer-events-none absolute end-3 top-1/2 flex h-5 w-5 -translate-y-1/2 items-center justify-center border border-surface-400-600 font-sans text-xs text-surface-700-300 peer-focus:hidden peer-[:not(:placeholder-shown)]:hidden @max-[24rem]/pane:hidden",
           ]}
         >
           /
@@ -782,7 +799,8 @@
       {onInsert}
       {onCopy}
       fixedColor={set.fixedColor ?? false}
-      settings={lookSettings}
+      {backdrop}
+      settings={settingOptions.length > 0 ? lookSettings : undefined}
       sized
       count={Math.max(1, marked.length)}
       starred={selected && onStar ? isStarred(selected) : undefined}
